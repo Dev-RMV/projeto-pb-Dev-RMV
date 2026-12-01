@@ -1,0 +1,27 @@
+{
+  "ambiente": "highway-fast-v0",
+  "passos": 300288,
+  "passos_desta_execucao": 300288,
+  "tempo_s": 979.0,
+  "passos_por_segundo": 306.7,
+  "dispositivo": "GPU (NVIDIA GeForce RTX 4070 Ti SUPER)",
+  "gpu": true,
+  "semente": 7,
+  "torch": "2.14.0+cu130",
+  "stable_baselines3": "2.9.2",
+  "gymnasium": "1.4.0",
+  "threads_cpu": 1,
+  "ambientes_em_paralelo": 8,
+  "hiperparametros": {
+    "taxa_de_aprendizado": 0.0005,
+    "passos_por_coleta": 768,
+    "lote": 64,
+    "epocas": 10,
+    "gamma": 0.8,
+    "rede": [
+      256,
+      256
+    ]
+  },
+  "episodios_de_treino": 13022
+}

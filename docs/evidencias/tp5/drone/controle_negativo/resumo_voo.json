@@ -1,0 +1,94 @@
+{
+  "base_de_tempo": "simulacao",
+  "duracao_bag_s": 90.7,
+  "duracao_voo_s": 77.6,
+  "distancia_voada_m": 47.88,
+  "altitude_max_m": 2.98,
+  "profundidade_minima_m": 0.2,
+  "mensagens": {
+    "/mavros/local_position/pose": 2644,
+    "/mavros/state": 89,
+    "/mavros/extended_state": 440,
+    "/mavros/setpoint_position/local": 1563,
+    "/drone/estado": 192,
+    "/drone/distancia_frontal": 899,
+    "/drone/waypoints": 1
+  },
+  "waypoints": [
+    {
+      "n": 1,
+      "x": 12.0,
+      "y": 0.0,
+      "z": 2.5,
+      "alcancado": false,
+      "t_s": null,
+      "erro_m": 2.673
+    },
+    {
+      "n": 2,
+      "x": 12.0,
+      "y": 6.0,
+      "z": 2.5,
+      "alcancado": false,
+      "t_s": null,
+      "erro_m": 5.978
+    },
+    {
+      "n": 3,
+      "x": 0.0,
+      "y": 6.0,
+      "z": 2.5,
+      "alcancado": false,
+      "t_s": null,
+      "erro_m": 3.048
+    },
+    {
+      "n": 4,
+      "x": 0.0,
+      "y": 0.0,
+      "z": 2.5,
+      "alcancado": false,
+      "t_s": null,
+      "erro_m": 0.243
+    }
+  ],
+  "desvios": [],
+  "obstaculos": [
+    {
+      "nome": "obstaculo_muro",
+      "caixa_min": [
+        5.8,
+        -3.0,
+        0.0
+      ],
+      "caixa_max": [
+        6.2,
+        3.0,
+        4.0
+      ],
+      "distancia_minima_m": 0.0,
+      "folga_m": -0.4,
+      "ponto_mais_proximo": [
+        5.87,
+        -0.15,
+        2.37
+      ],
+      "altura_sobre_o_topo_m": -3.256
+    }
+  ],
+  "folga_minima_m": -0.4,
+  "estado_final": "FALHOU",
+  "criterios": {
+    "tolerancia_m": 0.3,
+    "limiar_obstaculo_m": 4.0,
+    "raio_drone_m": 0.4
+  },
+  "validado": {
+    "waypoints": false,
+    "desvio_pela_camera": false,
+    "folga_positiva": false,
+    "pousou": true
+  },
+  "aprovado": false,
+  "bag": "/home/rmv/tp5_repo_test/ros2_ws/log/tp5_extras/drone_sem_desvio/bag_voo"
+}

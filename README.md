@@ -33,12 +33,17 @@ O professor corrige **executando** num clone limpo — mantenha isto funcionando
 ./scripts/setup.sh        # dependências além do setup padrão da disciplina
 ./scripts/reproduzir.sh   # compila, obtém/gera artefatos e roda a demo do TP corrente
 ```
-Demo atual (TP4), em duas partes:
+Demo atual (TP5), em duas partes. **Tudo é simulado**: a montagem física do robô foi descartada (bateria, espaço para os componentes e parte elétrica; ver [docs/decisoes.md](docs/decisoes.md)).
 
-1. **Navegação autônoma do robô** (`navegacao.launch.py`, um comando): Gazebo Classic 11 com a sala dos alvos, o URDF e o Nav2 sobre o mapa salvo no TP3 (AMCL, costmaps global e local, planejador e controlador). O robô patrulha os postos de tiro com goals de pose em sequência, desvia de um caixote que não está no mapa e engaja o alvo em cada posto. Uma behavior tree em Python interrompe a navegação quando o lidar vê um obstáculo a menos de 0,5 m (uma caixa que aparece na frente do robô), espera 2 s e retoma o goal. A sessão é gravada com `ros2 bag record`; em seguida o script mostra o `ros2 bag info`, reproduz o bag offline e valida a pausa, gerando o gráfico da trajetória em `ros2_ws/log/tp4/`.
-2. **Percepção veicular no MetaDrive** (`./scripts/reproduzir_tp4_extras.sh`, chamado no fim; `SEM_EXTRAS=1` pula): detecção de faixas (HSV, Canny, Hough), detecção de formas (Hough Circle, Harris) e uma CNN de estados da via treinada com e sem data augmentation. Fica no pacote `tp4_extras`, separado do robô.
+1. **Sistema integrado do Robô Sniper** (`navegacao.launch.py`, um comando): Gazebo Classic 11 com a sala dos alvos, o URDF e o Nav2 sobre o mapa feito com SLAM (AMCL, costmaps, planejador e controlador). O robô patrulha os postos de tiro, desvia de um caixote que não está no mapa, pausa diante de um obstáculo por decisão de uma behavior tree e, em cada posto, detecta o alvo com a câmera e o engaja com a torre. A sessão é gravada com `ros2 bag record`, reproduzida offline e validada, com o gráfico da trajetória em `ros2_ws/log/tp5/`.
+2. **Itens do TP5 fora do robô** (`./scripts/reproduzir_tp5_extras.sh`, chamado no fim; `SEM_EXTRAS=1` pula), no pacote `tp5_extras`:
+   - `manipulador`: MoveIt 2 no braço Panda com `ros2_control` (`manipulador.launch.py`): Collision Objects, cinemática inversa conferida, três poses destino desviando de um anteparo e pick-and-place de três peças;
+   - `drone`: PX4 SITL + Gazebo Classic + MAVROS (`drone.launch.py`): missão de waypoints com desvio de obstáculo pela câmera de profundidade, gravada em `ros2 bag` e analisada;
+   - `conducao`: no MetaDrive, 1000 quadros com piloto automático, Behavioral Cloning (CNN em Keras) e PID (`simple-pid`), comparados em 10 episódios;
+   - `ppo`: agente PPO (Stable Baselines3) no highway-env por 300 mil passos, avaliado contra duas linhas de base;
+   - `comparar`: tabela e gráfico de barras PID × BC × PPO.
 
-As demos anteriores continuam em `./scripts/reproduzir_tp3.sh` (bringup com SLAM e segmentação) e `./scripts/reproduzir_tp2.sh`. Comandos manuais e detalhes: [`ros2_ws/src/projeto_bloco/README.md`](ros2_ws/src/projeto_bloco/README.md).
+Cada etapa roda sozinha (`./scripts/reproduzir_tp5_extras.sh manipulador`); as saídas ficam em `ros2_ws/log/tp5_extras/` e as da rodada do relatório em [`docs/evidencias/tp5/`](docs/evidencias/tp5/LEIAME.md). As demos anteriores continuam em `./scripts/reproduzir_tp4.sh` (navegação + itens do `tp4_extras`), `./scripts/reproduzir_tp3.sh` (bringup com SLAM e segmentação) e `./scripts/reproduzir_tp2.sh`. Comandos manuais e detalhes: [`ros2_ws/src/projeto_bloco/README.md`](ros2_ws/src/projeto_bloco/README.md) (robô) e [`ros2_ws/src/tp5_extras/README.md`](ros2_ws/src/tp5_extras/README.md) (itens do TP5). O relatório técnico final está em [`docs/relatorios/`](docs/relatorios/) (`Rodrigo_Vianna_PB_TP5(Robotica).pdf`) e os slides da apresentação em [`docs/apresentacao/`](docs/apresentacao/).
 
 ## Fluxo de branches (leia o [consulta/git.md](consulta/git.md))
 - **`main`** — estado atual e estável do projeto (evolui TP a TP; sempre compilável).
@@ -57,7 +62,7 @@ As demos anteriores continuam em `./scripts/reproduzir_tp3.sh` (bringup com SLAM
 | Final | `entrega-final` | `final` | ⬜ | ⬜ |
 
 ## Estrutura (não desmonte — é avaliada)
-`scripts/` (setup, reproduzir, init-branches) · [`ARTEFATOS.md`](ARTEFATOS.md) (links de vídeos/artefatos) · `ros2_ws/src/` (pacotes) · `docs/` (relatórios, evidências, diário, decisões) · `media/` · `consulta/` (cheatsheets) · `exemplos/` (código-base para adaptar).
+`scripts/` (setup, reproduzir, init-branches) · [`ARTEFATOS.md`](ARTEFATOS.md) (links de vídeos/artefatos) · `ros2_ws/src/` (pacotes) · `docs/` (relatórios, evidências, apresentação, diário, decisões) · `media/` · `consulta/` (cheatsheets) · `exemplos/` (código-base para adaptar).
 
 ## Referências da disciplina
 - Material, tutoriais, exemplos e cheatsheets vivos: [PBRoboticos_prof_dacio](https://github.com/Prof-Dacio-INFNET/PBRoboticos_prof_dacio)

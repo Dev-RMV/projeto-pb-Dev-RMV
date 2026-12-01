@@ -1,0 +1,48 @@
+{
+  "duracao_s": 85.6,
+  "percorrido_m": 9.65,
+  "velocidade_max_m_s": 0.253,
+  "mensagens": {
+    "scan": 856,
+    "odom": 2518,
+    "cmd_vel": 1523,
+    "amcl_pose": 176,
+    "arvore_estado": 856,
+    "patrulha_status": 14
+  },
+  "postos_alcancados": 5,
+  "postos_falhos": 0,
+  "disparos": 3,
+  "fim_da_patrulha": "fim postos=5/5 disparos=3/3 percorrido_m=9.65 duracao_s=82.3",
+  "erro_amcl": {
+    "amostras": 175,
+    "medio_m": 0.068,
+    "max_m": 0.107
+  },
+  "pausas": [
+    {
+      "distancia_m": 0.474,
+      "reacao_s": 0.23,
+      "parado_s": 2.07,
+      "pausado_arvore_s": 2.21,
+      "x": 1.007,
+      "y": 1.441,
+      "estado_arvore": "NAVEGANDO",
+      "ok": true,
+      "t_s": 58.29
+    }
+  ],
+  "criterios": {
+    "distancia_parada_m": 0.5,
+    "espera_s": 2.0,
+    "reacao_max_s": 1.5,
+    "setor_graus": 60.0,
+    "pausas_min": 1
+  },
+  "validado": {
+    "pausa_por_obstaculo": true,
+    "estado_da_arvore": true,
+    "postos": true
+  },
+  "aprovado": true
+}

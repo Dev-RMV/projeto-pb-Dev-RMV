@@ -1,0 +1,27 @@
+$ ros2 control list_controllers
+panda_arm_controller    joint_trajectory_controller/JointTrajectoryController  active
+panda_hand_controller   position_controllers/GripperActionController           active
+joint_state_broadcaster joint_state_broadcaster/JointStateBroadcaster          active
+
+$ ros2 control list_hardware_components
+Hardware Component 1
+	name: PandaHandFakeSystem
+	type: system
+	plugin name: mock_components/GenericSystem
+	state: id=3 label=active
+	command interfaces
+		panda_finger_joint1/position [available] [claimed]
+		panda_finger_joint2/position [available] [unclaimed]
+Hardware Component 2
+	name: PandaFakeSystem
+	type: system
+	plugin name: mock_components/GenericSystem
+	state: id=3 label=active
+	command interfaces
+		panda_joint1/position [available] [claimed]
+		panda_joint2/position [available] [claimed]
+		panda_joint3/position [available] [claimed]
+		panda_joint4/position [available] [claimed]
+		panda_joint5/position [available] [claimed]
+		panda_joint6/position [available] [claimed]
+		panda_joint7/position [available] [claimed]

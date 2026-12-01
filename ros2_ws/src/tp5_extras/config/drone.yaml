@@ -1,0 +1,41 @@
+# Parametros do drone (TP5, item 2): no missao_drone. A analise offline (analise_voo) le daqui a
+# tolerancia de chegada, o limiar do obstaculo e o alcance da leitura de profundidade.
+#
+# Coordenadas: referencial local ENU do PX4/MAVROS (x leste, y norte, z para cima, em metros),
+# com a origem onde o drone nasce. Sao os mesmos eixos do mundo worlds/drone_obstaculo.world.
+# O obstaculo NAO aparece aqui: o no so sabe dele pela camera de profundidade.
+/missao_drone:
+  ros__parameters:
+    # ---- rota: x, y, z de cada waypoint, um atras do outro. O muro do mundo corta o primeiro
+    # trecho (da origem ate o waypoint 1); o ultimo waypoint e a volta para cima da base.
+    waypoints: [12.0, 0.0, 2.5,
+                12.0, 6.0, 2.5,
+                0.0, 6.0, 2.5,
+                0.0, 0.0, 2.5]
+    altitude_decolagem_m: 2.5        # sobe na vertical ate aqui antes do primeiro trecho
+    velocidade_m_s: 2.0              # velocidade horizontal do setpoint ao longo do trecho
+    velocidade_vertical_m_s: 1.0     # velocidade vertical do setpoint (decolagem, desvio, descida)
+    giro_graus_s: 45.0               # velocidade do giro que aponta a camera para o waypoint
+    tolerancia_m: 0.3                # distancia 3D ao waypoint para contar como alcancado
+    tolerancia_yaw_graus: 10.0       # erro de rumo aceito antes de comecar o trecho
+    espera_wp_s: 1.0                 # tempo seguido dentro da tolerancia para o waypoint valer
+
+    # ---- desvio de obstaculo com a camera de profundidade
+    desviar: true                    # false = voa as cegas (controle negativo: bate no muro)
+    topico_profundidade: /camera/depth/image_raw   # sensor_msgs/Image 32FC1, em metros
+    janela_fracao: 0.2               # janela central: esta fracao da largura e da altura da imagem
+    alcance_m: 10.0                  # leituras acima disto contam como "nada a frente"
+    limiar_obstaculo_m: 4.0          # menor profundidade na janela abaixo disto = caminho bloqueado
+    histerese_m: 0.5                 # so volta a contar como livre acima de limiar + histerese
+    folga_m: 1.0                     # sobe isto a mais depois que a janela fica livre
+    margem_travessia_m: 2.0          # a frente: anda (distancia lida no bloqueio + margem) antes de descer
+    altitude_max_m: 10.0             # teto do desvio: obstaculo mais alto que isto aborta a missao
+
+    # ---- previa da profundidade para o bag (a imagem inteira tem 1,6 MB por quadro)
+    previa_largura: 160              # largura aproximada da previa mono8, em pixels
+    previa_hz: 2.0
+
+    # ---- tempos maximos (relogio de parede)
+    tempo_max_preparo_s: 90.0        # FCU conectado, EKF pronto, modo OFFBOARD e motores armados
+    tempo_max_trecho_s: 60.0         # decolagem e cada trecho ate um waypoint
+    tempo_max_pouso_s: 60.0          # do pedido de pouso ate o desarme

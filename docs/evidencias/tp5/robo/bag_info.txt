@@ -1,0 +1,23 @@
+
+Files:             bag_patrulha_0.db3
+Bag size:          7.0 MiB
+Storage id:        sqlite3
+Duration:          88.522730339s
+Start:             Nov 30 2026 11:18:50.329930739 (1796048330.329930739)
+End:               Nov 30 2026 11:20:18.852661078 (1796048418.852661078)
+Messages:          11046
+Topic information: Topic: /arvore/distancia_frontal | Type: std_msgs/msg/Float32 | Count: 856 | Serialization Format: cdr
+                   Topic: /tf | Type: tf2_msgs/msg/TFMessage | Count: 4234 | Serialization Format: cdr
+                   Topic: /patrulha/status | Type: std_msgs/msg/String | Count: 14 | Serialization Format: cdr
+                   Topic: /map | Type: nav_msgs/msg/OccupancyGrid | Count: 1 | Serialization Format: cdr
+                   Topic: /scan | Type: sensor_msgs/msg/LaserScan | Count: 856 | Serialization Format: cdr
+                   Topic: /plan | Type: nav_msgs/msg/Path | Count: 6 | Serialization Format: cdr
+                   Topic: /patrulha/rota | Type: nav_msgs/msg/Path | Count: 1 | Serialization Format: cdr
+                   Topic: /amcl_pose | Type: geometry_msgs/msg/PoseWithCovarianceStamped | Count: 176 | Serialization Format: cdr
+                   Topic: /odom | Type: nav_msgs/msg/Odometry | Count: 2518 | Serialization Format: cdr
+                   Topic: /cmd_vel | Type: geometry_msgs/msg/Twist | Count: 1523 | Serialization Format: cdr
+                   Topic: /obstaculo_surpresa/status | Type: std_msgs/msg/String | Count: 1 | Serialization Format: cdr
+                   Topic: /tf_static | Type: tf2_msgs/msg/TFMessage | Count: 1 | Serialization Format: cdr
+                   Topic: /arvore/estado | Type: std_msgs/msg/String | Count: 856 | Serialization Format: cdr
+                   Topic: /arma/disparo | Type: projeto_bloco_interfaces/msg/DeteccaoObj | Count: 3 | Serialization Format: cdr
+

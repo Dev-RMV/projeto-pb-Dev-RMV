@@ -1,0 +1,81 @@
+Tres poses destino, sem e com o anteparo (Collision Object anteparo)
+  coleta     ponta do braco em x 0.46, y -0.30, z 0.235 m, garra para baixo
+  destino_1  ponta do braco em x 0.34, y 0.30, z 0.320 m, garra para baixo
+  destino_2  ponta do braco em x 0.46, y 0.30, z 0.400 m, garra para baixo
+  destino_3  ponta do braco em x 0.58, y 0.30, z 0.480 m, garra para baixo
+===== SEM o anteparo na cena: 5 rodada(s) =====
+          ready -> coleta: planejamento SUCCESS (0.026 s, 27 pontos, 2.78 rad, 2.6 s de movimento), execucao SUCCESS (1)
+rodada 1  coleta -> destino_1: planejamento SUCCESS (0.028 s, 19 pontos, 1.59 rad, 1.7 s de movimento), execucao SUCCESS (1)
+rodada 1  destino_1 -> coleta: planejamento SUCCESS (0.025 s, 27 pontos, 2.53 rad, 2.6 s de movimento), execucao SUCCESS (1)
+rodada 1  coleta -> destino_2: planejamento SUCCESS (0.031 s, 28 pontos, 2.66 rad, 2.6 s de movimento), execucao SUCCESS (1)
+rodada 1  destino_2 -> coleta: planejamento SUCCESS (0.032 s, 28 pontos, 3.56 rad, 2.7 s de movimento), execucao SUCCESS (1)
+rodada 1  coleta -> destino_3: planejamento SUCCESS (0.028 s, 16 pontos, 1.69 rad, 1.5 s de movimento), execucao SUCCESS (1)
+rodada 1  destino_3 -> coleta: planejamento SUCCESS (0.030 s, 17 pontos, 1.70 rad, 1.5 s de movimento), execucao SUCCESS (1)
+rodada 2  coleta -> destino_1: planejamento SUCCESS (0.040 s, 46 pontos, 6.01 rad, 4.5 s de movimento), execucao SUCCESS (1)
+rodada 2  destino_1 -> coleta: planejamento SUCCESS (0.033 s, 37 pontos, 4.03 rad, 3.6 s de movimento), execucao SUCCESS (1)
+rodada 2  coleta -> destino_2: planejamento SUCCESS (0.029 s, 33 pontos, 3.24 rad, 3.1 s de movimento), execucao SUCCESS (1)
+rodada 2  destino_2 -> coleta: planejamento SUCCESS (0.016 s, 17 pontos, 1.59 rad, 1.5 s de movimento), execucao SUCCESS (1)
+rodada 2  coleta -> destino_3: planejamento SUCCESS (0.028 s, 16 pontos, 1.68 rad, 1.5 s de movimento), execucao SUCCESS (1)
+rodada 2  destino_3 -> coleta: planejamento SUCCESS (0.029 s, 28 pontos, 3.15 rad, 2.7 s de movimento), execucao SUCCESS (1)
+rodada 3  coleta -> destino_1: planejamento SUCCESS (0.028 s, 21 pontos, 1.76 rad, 2.0 s de movimento), execucao SUCCESS (1)
+rodada 3  destino_1 -> coleta: planejamento SUCCESS (0.033 s, 23 pontos, 1.95 rad, 2.2 s de movimento), execucao SUCCESS (1)
+rodada 3  coleta -> destino_2: planejamento SUCCESS (0.027 s, 19 pontos, 1.89 rad, 1.8 s de movimento), execucao SUCCESS (1)
+rodada 3  destino_2 -> coleta: planejamento SUCCESS (0.029 s, 20 pontos, 1.93 rad, 1.9 s de movimento), execucao SUCCESS (1)
+rodada 3  coleta -> destino_3: planejamento SUCCESS (0.024 s, 24 pontos, 2.70 rad, 2.3 s de movimento), execucao SUCCESS (1)
+rodada 3  destino_3 -> coleta: planejamento SUCCESS (0.030 s, 23 pontos, 2.58 rad, 2.2 s de movimento), execucao SUCCESS (1)
+rodada 4  coleta -> destino_1: planejamento SUCCESS (0.028 s, 23 pontos, 2.40 rad, 2.2 s de movimento), execucao SUCCESS (1)
+rodada 4  destino_1 -> coleta: planejamento SUCCESS (0.028 s, 23 pontos, 2.41 rad, 2.2 s de movimento), execucao SUCCESS (1)
+rodada 4  coleta -> destino_2: planejamento SUCCESS (0.029 s, 31 pontos, 3.67 rad, 3.0 s de movimento), execucao SUCCESS (1)
+rodada 4  destino_2 -> coleta: planejamento SUCCESS (0.027 s, 20 pontos, 1.88 rad, 1.8 s de movimento), execucao SUCCESS (1)
+rodada 4  coleta -> destino_3: planejamento SUCCESS (0.030 s, 24 pontos, 2.34 rad, 2.2 s de movimento), execucao SUCCESS (1)
+rodada 4  destino_3 -> coleta: planejamento SUCCESS (0.034 s, 26 pontos, 2.31 rad, 2.4 s de movimento), execucao SUCCESS (1)
+rodada 5  coleta -> destino_1: planejamento SUCCESS (0.026 s, 22 pontos, 1.94 rad, 2.1 s de movimento), execucao SUCCESS (1)
+rodada 5  destino_1 -> coleta: planejamento SUCCESS (0.027 s, 20 pontos, 2.26 rad, 1.9 s de movimento), execucao SUCCESS (1)
+rodada 5  coleta -> destino_2: planejamento SUCCESS (0.034 s, 20 pontos, 2.11 rad, 1.8 s de movimento), execucao SUCCESS (1)
+rodada 5  destino_2 -> coleta: planejamento SUCCESS (0.033 s, 35 pontos, 3.74 rad, 3.4 s de movimento), execucao SUCCESS (1)
+rodada 5  coleta -> destino_3: planejamento SUCCESS (0.028 s, 19 pontos, 1.80 rad, 1.8 s de movimento), execucao SUCCESS (1)
+rodada 5  destino_3 -> coleta: planejamento SUCCESS (0.010 s, 35 pontos, 3.55 rad, 3.4 s de movimento), execucao SUCCESS (1)
+===== COM o anteparo na cena: 5 rodada(s) =====
+          ready -> coleta: planejamento SUCCESS (0.034 s, 42 pontos, 4.04 rad, 4.0 s de movimento), execucao SUCCESS (1)
+rodada 1  coleta -> destino_1: planejamento SUCCESS (0.034 s, 52 pontos, 5.88 rad, 5.1 s de movimento), execucao SUCCESS (1)
+rodada 1  destino_1 -> coleta: planejamento SUCCESS (0.024 s, 36 pontos, 3.06 rad, 3.5 s de movimento), execucao SUCCESS (1)
+rodada 1  coleta -> destino_2: planejamento SUCCESS (0.030 s, 26 pontos, 2.15 rad, 2.5 s de movimento), execucao SUCCESS (1)
+rodada 1  destino_2 -> coleta: planejamento SUCCESS (0.034 s, 33 pontos, 2.78 rad, 3.1 s de movimento, na 2a tentativa), execucao SUCCESS (1)
+rodada 1  coleta -> destino_3: planejamento SUCCESS (0.038 s, 31 pontos, 3.04 rad, 3.0 s de movimento), execucao SUCCESS (1)
+rodada 1  destino_3 -> coleta: planejamento SUCCESS (0.034 s, 25 pontos, 2.12 rad, 2.4 s de movimento), execucao SUCCESS (1)
+rodada 2  coleta -> destino_1: planejamento SUCCESS (0.034 s, 36 pontos, 2.89 rad, 3.5 s de movimento), execucao SUCCESS (1)
+rodada 2  destino_1 -> coleta: planejamento SUCCESS (0.035 s, 39 pontos, 3.01 rad, 3.7 s de movimento), execucao SUCCESS (1)
+rodada 2  coleta -> destino_2: planejamento SUCCESS (0.032 s, 33 pontos, 2.72 rad, 3.2 s de movimento), execucao SUCCESS (1)
+rodada 2  destino_2 -> coleta: planejamento SUCCESS (0.036 s, 37 pontos, 4.00 rad, 3.5 s de movimento), execucao SUCCESS (1)
+rodada 2  coleta -> destino_3: planejamento SUCCESS (0.030 s, 35 pontos, 4.12 rad, 3.4 s de movimento), execucao SUCCESS (1)
+rodada 2  destino_3 -> coleta: planejamento SUCCESS (0.035 s, 31 pontos, 2.41 rad, 3.0 s de movimento), execucao SUCCESS (1)
+rodada 3  coleta -> destino_1: planejamento SUCCESS (0.034 s, 37 pontos, 3.95 rad, 3.6 s de movimento), execucao SUCCESS (1)
+rodada 3  destino_1 -> coleta: planejamento SUCCESS (0.037 s, 35 pontos, 4.17 rad, 3.4 s de movimento), execucao SUCCESS (1)
+rodada 3  coleta -> destino_2: planejamento SUCCESS (0.043 s, 32 pontos, 3.03 rad, 3.1 s de movimento), execucao SUCCESS (1)
+rodada 3  destino_2 -> coleta: planejamento SUCCESS (0.039 s, 28 pontos, 2.72 rad, 2.7 s de movimento), execucao SUCCESS (1)
+rodada 3  coleta -> destino_3: planejamento SUCCESS (0.038 s, 35 pontos, 3.91 rad, 3.3 s de movimento), execucao SUCCESS (1)
+rodada 3  destino_3 -> coleta: planejamento SUCCESS (0.031 s, 47 pontos, 4.62 rad, 4.6 s de movimento), execucao SUCCESS (1)
+rodada 4  coleta -> destino_1: planejamento SUCCESS (0.040 s, 58 pontos, 5.43 rad, 5.7 s de movimento), execucao SUCCESS (1)
+rodada 4  destino_1 -> coleta: planejamento SUCCESS (0.032 s, 41 pontos, 3.04 rad, 4.0 s de movimento), execucao SUCCESS (1)
+rodada 4  coleta -> destino_2: planejamento SUCCESS (0.031 s, 38 pontos, 2.21 rad, 3.6 s de movimento), execucao SUCCESS (1)
+rodada 4  destino_2 -> coleta: planejamento SUCCESS (0.039 s, 40 pontos, 3.06 rad, 3.9 s de movimento), execucao SUCCESS (1)
+rodada 4  coleta -> destino_3: planejamento SUCCESS (0.037 s, 44 pontos, 3.96 rad, 4.3 s de movimento), execucao SUCCESS (1)
+rodada 4  destino_3 -> coleta: planejamento SUCCESS (0.031 s, 31 pontos, 2.77 rad, 2.9 s de movimento), execucao SUCCESS (1)
+rodada 5  coleta -> destino_1: planejamento SUCCESS (0.035 s, 38 pontos, 3.59 rad, 3.7 s de movimento), execucao SUCCESS (1)
+rodada 5  destino_1 -> coleta: planejamento SUCCESS (0.038 s, 37 pontos, 3.20 rad, 3.6 s de movimento), execucao SUCCESS (1)
+rodada 5  coleta -> destino_2: planejamento SUCCESS (0.040 s, 39 pontos, 4.07 rad, 3.8 s de movimento), execucao SUCCESS (1)
+rodada 5  destino_2 -> coleta: planejamento SUCCESS (0.035 s, 34 pontos, 2.98 rad, 3.2 s de movimento), execucao SUCCESS (1)
+rodada 5  coleta -> destino_3: planejamento SUCCESS (0.031 s, 46 pontos, 3.68 rad, 4.5 s de movimento), execucao SUCCESS (1)
+rodada 5  destino_3 -> coleta: planejamento SUCCESS (0.034 s, 40 pontos, 3.02 rad, 3.9 s de movimento), execucao SUCCESS (1)
+
+Resumo de 5 rodada(s): faixa (minimo a maximo) por trecho
+trecho                 | SEM o anteparo                     | COM o anteparo                    
+                       | ok  comprimento (rad)  plano (s)   | ok  comprimento (rad)  plano (s)  
+coleta -> destino_1    | 5/5  1.59 a 6.01       0.026 a 0.040 | 5/5  2.89 a 5.88       0.034 a 0.040
+destino_1 -> coleta    | 5/5  1.95 a 4.04       0.025 a 0.033 | 5/5  3.01 a 4.17       0.024 a 0.038
+coleta -> destino_2    | 5/5  1.89 a 3.67       0.027 a 0.034 | 5/5  2.15 a 4.07       0.030 a 0.043
+destino_2 -> coleta    | 5/5  1.59 a 3.74       0.016 a 0.033 | 5/5  2.72 a 4.00       0.034 a 0.039
+coleta -> destino_3    | 5/5  1.68 a 2.70       0.024 a 0.030 | 5/5  3.04 a 4.12       0.030 a 0.038
+destino_3 -> coleta    | 5/5  1.70 a 3.55       0.010 a 0.034 | 5/5  2.12 a 4.62       0.031 a 0.035
+
+60 de 60 trechos planejados e executados com SUCCESS

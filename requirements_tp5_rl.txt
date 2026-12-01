@@ -1,0 +1,16 @@
+# Dependencias Python do PPO do pacote tp5_extras (TP5: Stable Baselines3 no highway-env),
+# instaladas pelo scripts/setup.sh ou pelo scripts/reproduzir_tp5_extras.sh no venv
+# ros2_ws/.venv_tp5_rl. E um venv separado do ros2_ws/.venv_tp4 (TensorFlow): o PyTorch e o
+# TensorFlow fixam versoes diferentes das bibliotecas CUDA do pip.
+# Versoes fixas = as testadas em 30/11/2026 (Ubuntu 22.04, Python 3.10).
+# O torch e instalado ANTES deste arquivo pelo script, que escolhe a variante:
+#   com placa NVIDIA:  pip install torch==2.14.0                    (traz o CUDA 13, ~5 GB)
+#   sem placa:         pip install torch==2.14.0+cpu --index-url https://download.pytorch.org/whl/cpu
+#   ros2_ws/.venv_tp5_rl/bin/pip install -r requirements_tp5_rl.txt
+torch==2.14.0                # 2.15 exige Python 3.11
+stable-baselines3==2.9.2     # PPO
+highway-env==1.12.1          # highway-fast-v0
+gymnasium==1.4.0
+numpy==2.2.6
+matplotlib==3.10.9
+pandas==2.3.3                # dependencia do highway-env

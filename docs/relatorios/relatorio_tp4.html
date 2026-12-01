@@ -72,16 +72,27 @@
 <h2>3. Arquitetura ROS 2 e funcionamento</h2>
 <h3>Navegação e patrulha</h3>
 <pre>navegacao.launch.py  (parâmetros: config/params.yaml + config/navegacao.yaml + config/nav2.yaml)
- 1. gzserver/gzclient (sala_patrulha.world) + robot_state_publisher (URDF)      2. spawn do robô na origem
- 3. Nav2 (nav2_bringup/bringup_launch.py):
-      map_server (maps/sala_alvos.yaml) -> /map       amcl: /scan + /map -> TF map->odom, /amcl_pose
-      planner_server (NavFn + costmap global)   controller_server (Rotation Shim + DWB + costmap local)
-      behavior_server, bt_navigator (action /navigate_to_pose), velocity_smoother -> /cmd_vel
-    patrulha --goal NavigateToPose--> arvore_navegacao (/navegar_com_pausa) --goal--> /navigate_to_pose
-       |  em cada posto de tiro: goal /engajar_alvo (TP2)         ^ /scan: obstáculo a menos de 0,5 m
-       v                                                          |   -> cancela, espera 2 s, reenvia
-    servidor_engajar <- rastreador_yolo <- câmera do Gazebo       obstaculo_surpresa -> /spawn_entity
- 4. ros2 bag record (bag:=pasta) grava a sessão      5. encerrar:=true fecha tudo ao fim da patrulha</pre>
+ 1. Gazebo (sala_patrulha.world) + robot_state_publisher (URDF)      2. spawn do robô na origem
+ 3. depois do spawn: Nav2 (nav2_bringup), percepção do TP2, RViz, arvore_navegacao,
+    obstaculo_surpresa, ros2 bag record (bag:=pasta) e patrulha
+ 4. encerrar:=true fecha tudo quando a patrulha termina
+
+ patrulha                            goals de pose em sequência, um por posto (config/params.yaml)
+    |  action /navegar_com_pausa
+    v
+ arvore_navegacao  &lt;-- /scan, /odom  obstáculo a menos de 0,5 m: cancela o goal, espera 2 s, reenvia
+    |  action /navigate_to_pose
+    v
+ Nav2   bt_navigator -&gt; planner_server (NavFn + costmap global)
+    |                -&gt; controller_server (Rotation Shim + DWB + costmap local) -&gt; velocity_smoother
+    |   map_server (maps/sala_alvos.yaml) -&gt; /map      amcl: /scan + /map -&gt; TF map-&gt;odom, /amcl_pose
+    |  /cmd_vel
+    v
+ Gazebo (robô)  -&gt; /scan (lidar), /odom e TF odom-&gt;base_footprint, /camera/image_raw
+
+ Posto de tiro:   patrulha -- /arma/controle (serviço) e /engajar_alvo (action) --&gt; servidor_engajar
+                  servidor_engajar &lt;-- /vision/deteccoes &lt;-- rastreador_yolo &lt;-- /camera/image_raw
+ Caixa surpresa:  obstaculo_surpresa: robô na zona de gatilho (/odom) -&gt; /spawn_entity do Gazebo</pre>
 <ul>
   <li><b>Mapa e localização:</b> o mapa estático é o que o SLAM Toolbox salvou no TP3 (119 × 119 células de 5 cm). O AMCL parte da pose inicial conhecida (o robô nasce na origem do mapa) e usa o modelo de movimento omnidirecional, porque a esteira escorrega de lado ao girar (seção 6).</li>
   <li><b>Costmaps:</b> o global soma o mapa estático, a camada de obstáculos do lidar e a inflação (0,40 m); o local é uma janela de 3 × 3 m que anda com o robô, só com o lidar. É a camada de obstáculos que faz o caixote e a caixa surpresa, ausentes do mapa, entrarem no planejamento.</li>

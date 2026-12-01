@@ -1,0 +1,19 @@
+
+Files:             bag_voo_0.db3
+Bag size:          2.9 MiB
+Storage id:        sqlite3
+Duration:          77.320444693s
+Start:             Nov 30 2026 11:15:41.092994881 (1796048141.092994881)
+End:               Nov 30 2026 11:16:58.413439574 (1796048218.413439574)
+Messages:          7966
+Topic information: Topic: /drone/waypoints | Type: nav_msgs/msg/Path | Count: 1 | Serialization Format: cdr
+                   Topic: /drone/estado | Type: std_msgs/msg/String | Count: 174 | Serialization Format: cdr
+                   Topic: /drone/distancia_frontal | Type: std_msgs/msg/Float32 | Count: 747 | Serialization Format: cdr
+                   Topic: /clock | Type: rosgraph_msgs/msg/Clock | Count: 753 | Serialization Format: cdr
+                   Topic: /mavros/setpoint_position/local | Type: geometry_msgs/msg/PoseStamped | Count: 1269 | Serialization Format: cdr
+                   Topic: /mavros/extended_state | Type: mavros_msgs/msg/ExtendedState | Count: 370 | Serialization Format: cdr
+                   Topic: /drone/profundidade_previa | Type: sensor_msgs/msg/Image | Count: 131 | Serialization Format: cdr
+                   Topic: /mavros/local_position/pose | Type: geometry_msgs/msg/PoseStamped | Count: 2223 | Serialization Format: cdr
+                   Topic: /mavros/local_position/velocity_local | Type: geometry_msgs/msg/TwistStamped | Count: 2223 | Serialization Format: cdr
+                   Topic: /mavros/state | Type: mavros_msgs/msg/State | Count: 75 | Serialization Format: cdr
+

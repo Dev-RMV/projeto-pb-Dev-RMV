@@ -1,0 +1,15 @@
+Analise offline do voo do drone (lida direto do ros2 bag, sem simulador)
+  voo de 77.6 s (bag de 90.7 s; tempo da simulacao, pelo /clock do bag) | distancia voada 47.88 m | altitude maxima 2.98 m
+  estado final da missao: FALHOU
+  waypoints (tolerancia 0.3 m):
+    1. (12.0, 0.0, 2.5)  NAO ALCANCADO  erro 2.673 m
+    2. (12.0, 6.0, 2.5)  NAO ALCANCADO  erro 5.978 m
+    3. (0.0, 6.0, 2.5)  NAO ALCANCADO  erro 3.048 m
+    4. (0.0, 0.0, 2.5)  NAO ALCANCADO  erro 0.243 m
+  desvios (estados DESVIANDO_*): 0 | menor leitura de profundidade em cruzeiro: 0.2 m
+  obstaculo_muro: distancia minima da trajetoria 0.0 m, em (5.87, -0.15, 2.37); folga -0.4 m com o raio de 0.4 m do drone; BATEU no obstaculo
+  [FALHOU] todos os waypoints alcancados, na ordem
+  [FALHOU] pelo menos um desvio disparado pela camera de profundidade (leitura < 4.0 m)
+  [FALHOU] folga positiva entre a trajetoria e o obstaculo
+  [OK] pousou e desarmou
+  RESULTADO: REPROVADO

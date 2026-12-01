@@ -1,0 +1,22 @@
+treino PPO: highway-fast-v0 em 8 processo(s), alvo 300000 passos (faltam 300000), semente 7
+hiperparametros: taxa 0.0005, 768 passos por coleta, lote 64, 10 epocas, gamma 0.8, rede [256, 256]
+dispositivo: GPU (NVIDIA GeForce RTX 4070 Ti SUPER); PyTorch 2.14.0+cu130, Stable Baselines3 2.9.2, 1 thread(s) de CPU
+a primeira linha de progresso sai em 60 s; Ctrl+C interrompe e grava o modelo
+passos   17792/300000   296.5 passos/s  decorrido 1min 00s  falta ~15min 52s  ultimos 50 ep: recompensa 18.82, bateu 48%
+passos   34632/300000   288.6 passos/s  decorrido 2min 00s  falta ~15min 20s  ultimos 50 ep: recompensa 17.34, bateu 60%
+passos   51792/300000   287.7 passos/s  decorrido 3min 00s  falta ~14min 23s  ultimos 50 ep: recompensa 17.11, bateu 50%
+passos   69784/300000   290.7 passos/s  decorrido 4min 00s  falta ~13min 12s  ultimos 50 ep: recompensa 17.20, bateu 50%
+passos   87816/300000   292.7 passos/s  decorrido 5min 00s  falta ~12min 05s  ultimos 50 ep: recompensa 18.15, bateu 44%
+passos  106320/300000   295.3 passos/s  decorrido 6min 00s  falta ~10min 56s  ultimos 50 ep: recompensa 16.46, bateu 54%
+passos  124232/300000   295.8 passos/s  decorrido 7min 00s  falta ~9min 54s  ultimos 50 ep: recompensa 17.63, bateu 50%
+passos  141712/300000   295.2 passos/s  decorrido 8min 00s  falta ~8min 56s  ultimos 50 ep: recompensa 20.63, bateu 32%
+passos  159752/300000   295.8 passos/s  decorrido 9min 00s  falta ~7min 54s  ultimos 50 ep: recompensa 17.17, bateu 54%
+passos  179360/300000   298.9 passos/s  decorrido 10min 00s  falta ~6min 44s  ultimos 50 ep: recompensa 17.33, bateu 50%
+passos  198152/300000   300.0 passos/s  decorrido 11min 00s  falta ~5min 39s  ultimos 50 ep: recompensa 19.54, bateu 34%
+passos  217312/300000   301.6 passos/s  decorrido 12min 00s  falta ~4min 34s  ultimos 50 ep: recompensa 19.63, bateu 38%
+passos  236552/300000   303.0 passos/s  decorrido 13min 01s  falta ~3min 29s  ultimos 50 ep: recompensa 19.85, bateu 28%
+passos  255752/300000   304.2 passos/s  decorrido 14min 01s  falta ~2min 25s  ultimos 50 ep: recompensa 20.18, bateu 34%
+passos  275720/300000   306.0 passos/s  decorrido 15min 01s  falta ~1min 19s  ultimos 50 ep: recompensa 18.77, bateu 46%
+passos  294760/300000   306.7 passos/s  decorrido 16min 01s  falta ~0min 17s  ultimos 50 ep: recompensa 19.61, bateu 34%
+passos  300288/300000   306.7 passos/s  decorrido 16min 19s  falta ~0min 00s  ultimos 50 ep: recompensa 18.94, bateu 42%
+fim: 300288 passos em 16min 19s (306.7 passos/s) em GPU (NVIDIA GeForce RTX 4070 Ti SUPER); modelo em /home/rmv/tp5_repo_test/ros2_ws/log/tp5_extras/ppo/modelo_final.zip

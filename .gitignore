@@ -8,6 +8,7 @@ __pycache__/
 venv/
 .venv/
 .venv_tp4/
+.venv_tp5_rl/
 .env
 *.h5
 *.pt
@@ -15,6 +16,7 @@ venv/
 *.pth
 *.keras
 !ros2_ws/src/projeto_bloco/modelos/*.pt
+!docs/evidencias/tp5/conducao/bc.keras
 datasets/
 *.bag
 rosbag2*/
@@ -22,5 +24,6 @@ rosbag2*/
 !ros2_ws/midia/demo.mp4
 !ros2_ws/midia/alvos_dv20.mp4
 *.zip
+!docs/evidencias/tp5/ppo/modelo_final.zip
 .DS_Store
 Thumbs.db

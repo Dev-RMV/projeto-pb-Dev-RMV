@@ -1,0 +1,45 @@
+{
+  "dataset": "/home/rmv/tp5_repo_test/ros2_ws/log/tp5_extras/sem_perturbacao/conducao/dataset",
+  "quadros": 1000,
+  "episodios": 5,
+  "piloto": [
+    "pid"
+  ],
+  "quadros_de_treino": 1788,
+  "espelhamento": true,
+  "quadros_de_validacao": 106,
+  "episodio_de_validacao": 4,
+  "validacao_reta_curva": [
+    64,
+    42
+  ],
+  "entrada": [
+    35,
+    80,
+    3
+  ],
+  "parametros": 187889,
+  "epocas": 40,
+  "lote": 32,
+  "taxa_de_aprendizado": 0.0003,
+  "escala_do_rotulo": 10.0,
+  "semente": 42,
+  "melhor_epoca": 40,
+  "tempo_treino_s": 47.8,
+  "dispositivo": "GPU (NVIDIA GeForce RTX 4070 Ti SUPER)",
+  "gpu": true,
+  "tensorflow": "2.21.0",
+  "mae_treino": 0.0054,
+  "mae_validacao": 0.0049,
+  "mae_validacao_reta": 0.0023,
+  "mae_validacao_curva": 0.009,
+  "linha_de_base_media": {
+    "valor": -0.007,
+    "mae": 0.0289,
+    "mae_reta": 0.007,
+    "mae_curva": 0.0622
+  },
+  "linha_de_base_zero": {
+    "mae": 0.0274
+  }
+}

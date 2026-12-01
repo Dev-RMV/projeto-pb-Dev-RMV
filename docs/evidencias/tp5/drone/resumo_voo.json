@@ -1,0 +1,108 @@
+{
+  "base_de_tempo": "simulacao",
+  "duracao_bag_s": 75.2,
+  "duracao_voo_s": 63.2,
+  "distancia_voada_m": 49.82,
+  "altitude_max_m": 5.62,
+  "profundidade_minima_m": 3.31,
+  "mensagens": {
+    "/mavros/local_position/pose": 2223,
+    "/mavros/state": 75,
+    "/mavros/extended_state": 370,
+    "/mavros/setpoint_position/local": 1269,
+    "/drone/estado": 174,
+    "/drone/distancia_frontal": 747,
+    "/drone/waypoints": 1
+  },
+  "waypoints": [
+    {
+      "n": 1,
+      "x": 12.0,
+      "y": 0.0,
+      "z": 2.5,
+      "alcancado": true,
+      "t_s": 31.32,
+      "erro_m": 0.078
+    },
+    {
+      "n": 2,
+      "x": 12.0,
+      "y": 6.0,
+      "z": 2.5,
+      "alcancado": true,
+      "t_s": 38.68,
+      "erro_m": 0.021
+    },
+    {
+      "n": 3,
+      "x": 0.0,
+      "y": 6.0,
+      "z": 2.5,
+      "alcancado": true,
+      "t_s": 52.45,
+      "erro_m": 0.064
+    },
+    {
+      "n": 4,
+      "x": 0.0,
+      "y": 0.0,
+      "z": 2.5,
+      "alcancado": true,
+      "t_s": 59.92,
+      "erro_m": 0.051
+    }
+  ],
+  "desvios": [
+    {
+      "t_inicio_s": 17.37,
+      "t_fim_s": 27.0,
+      "duracao_s": 9.62,
+      "leitura_no_inicio_m": 3.97,
+      "disparado_pela_camera": true,
+      "posicao_no_inicio": [
+        1.59,
+        -0.02,
+        2.38
+      ],
+      "altitude_max_m": 5.62
+    }
+  ],
+  "obstaculos": [
+    {
+      "nome": "obstaculo_muro",
+      "caixa_min": [
+        5.8,
+        -3.0,
+        0.0
+      ],
+      "caixa_max": [
+        6.2,
+        3.0,
+        4.0
+      ],
+      "distancia_minima_m": 1.617,
+      "folga_m": 1.217,
+      "ponto_mais_proximo": [
+        5.84,
+        -0.07,
+        5.62
+      ],
+      "altura_sobre_o_topo_m": 1.617
+    }
+  ],
+  "folga_minima_m": 1.217,
+  "estado_final": "CONCLUIDO",
+  "criterios": {
+    "tolerancia_m": 0.3,
+    "limiar_obstaculo_m": 4.0,
+    "raio_drone_m": 0.4
+  },
+  "validado": {
+    "waypoints": true,
+    "desvio_pela_camera": true,
+    "folga_positiva": true,
+    "pousou": true
+  },
+  "aprovado": true,
+  "bag": "/home/rmv/tp5_repo_test/ros2_ws/log/tp5_extras/drone/bag_voo"
+}

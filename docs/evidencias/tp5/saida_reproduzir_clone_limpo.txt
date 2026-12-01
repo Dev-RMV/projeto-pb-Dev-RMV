@@ -1,0 +1,1071 @@
+[reproduzir] ===== PARTE 1: sistema integrado do Robô Sniper (navegação + percepção + engajamento) =====
+Starting >>> projeto_bloco_description
+Starting >>> projeto_bloco_interfaces
+Starting >>> tp4_extras
+Starting >>> tp5_extras
+Finished <<< tp4_extras [0.88s]
+Finished <<< tp5_extras [0.88s]
+Finished <<< projeto_bloco_description [6.74s]
+Finished <<< projeto_bloco_interfaces [20.0s]
+Starting >>> projeto_bloco
+Finished <<< projeto_bloco [2.96s]
+
+Summary: 5 packages finished [23.2s]
+
+[reproduzir] ===== 1) patrulha com Nav2 + behavior tree, gravando o bag (log em ros2_ws/log/tp5/reproduzir.log) =====
+   [INFO] [launch.user]: [navegacao] 1/3 Gazebo + robot_state_publisher
+   [INFO] [launch.user]: [navegacao] 2/3 spawn do robo (aguarda o gzserver)
+   [INFO] [launch.user]: [navegacao] robo no Gazebo: subindo Nav2, percepcao, RViz, arvore, obstaculo surpresa, gravacao e patrulha
+   [INFO] [obstaculo_surpresa]: gatilho em (0.80, 1.37), raio 0.30 m; caixa a 0.55 m do lidar
+   [INFO] [arvore_navegacao]: Arvore no ar. Tick a cada 0.10 s; pausa de 2.0 s com obstaculo a menos de 0.50 m no setor frontal de 60 graus. Goals em /navegar_com_pausa.
+   [INFO] [patrulha]: rota: posto_alvo_2 -> posto_alvo_1 -> posto_alvo_3 -> vigia_oeste -> base (1 volta(s)), goals em /navegar_com_pausa
+   [INFO] [lifecycle_manager_localization]: Managed nodes are active
+   [INFO] [patrulha]: lifecycle_manager_localization: ativo
+   [INFO] [lifecycle_manager_navigation]: Managed nodes are active
+   [INFO] [patrulha]: lifecycle_manager_navigation: ativo
+   [INFO] [patrulha]: localizado no mapa: (0.00, 0.00), 0 graus
+   [INFO] [patrulha]: [1/5] indo para posto_alvo_2: (1.30, -1.61), 23 graus
+   [INFO] [arvore_navegacao]: goal recebido: (1.30, -1.61) no frame map
+   [INFO] [arvore_navegacao]: NavegarParaPose: RUNNING  (goal (1.30, -1.61) enviado ao Nav2)
+   [INFO] [arvore_navegacao]: --- raiz: RUNNING ---  (NAVEGANDO)
+   [INFO] [arvore_navegacao]: NavegarParaPose: SUCCESS  (o Nav2 chegou ao goal)
+   [INFO] [arvore_navegacao]: --- raiz: SUCCESS ---  (CHEGOU)
+   [INFO] [patrulha]: [1/5] CHEGOU em posto_alvo_2 em 15.1 s (erro 0.224 m, 8.0 graus)
+   [INFO] [patrulha]: /arma/controle: arma ARMADA: goals de /engajar_alvo liberados
+   [INFO] [patrulha]: posto_alvo_2: DISPARO em 0.9 s (erro final 4.5 px, alvo #17)
+   [INFO] [patrulha]: [2/5] indo para posto_alvo_1: (0.70, 0.30), 0 graus
+   [INFO] [arvore_navegacao]: goal recebido: (0.70, 0.30) no frame map
+   [INFO] [arvore_navegacao]: NavegarParaPose: RUNNING  (goal (0.70, 0.30) enviado ao Nav2)
+   [INFO] [arvore_navegacao]: --- raiz: RUNNING ---  (NAVEGANDO)
+   [INFO] [arvore_navegacao]: NavegarParaPose: SUCCESS  (o Nav2 chegou ao goal)
+   [INFO] [arvore_navegacao]: --- raiz: SUCCESS ---  (CHEGOU)
+   [INFO] [patrulha]: [2/5] CHEGOU em posto_alvo_1 em 14.3 s (erro 0.296 m, -8.4 graus)
+   [INFO] [patrulha]: posto_alvo_1: DISPARO em 0.5 s (erro final 6.8 px, alvo #46)
+   [INFO] [patrulha]: [3/5] indo para posto_alvo_3: (1.44, 1.60), 0 graus
+   [INFO] [arvore_navegacao]: goal recebido: (1.44, 1.60) no frame map
+   [INFO] [arvore_navegacao]: NavegarParaPose: RUNNING  (goal (1.44, 1.60) enviado ao Nav2)
+   [INFO] [arvore_navegacao]: --- raiz: RUNNING ---  (NAVEGANDO)
+   [INFO] [arvore_navegacao]: NavegarParaPose: SUCCESS  (o Nav2 chegou ao goal)
+   [INFO] [arvore_navegacao]: --- raiz: SUCCESS ---  (CHEGOU)
+   [INFO] [patrulha]: [3/5] CHEGOU em posto_alvo_3 em 11.4 s (erro 0.179 m, -7.9 graus)
+   [INFO] [patrulha]: posto_alvo_3: DISPARO em 0.7 s (erro final 6.0 px, alvo #67)
+   [INFO] [patrulha]: [4/5] indo para vigia_oeste: (-0.80, 0.80), 180 graus
+   [INFO] [arvore_navegacao]: goal recebido: (-0.80, 0.80) no frame map
+   [INFO] [arvore_navegacao]: NavegarParaPose: RUNNING  (goal (-0.80, 0.80) enviado ao Nav2)
+   [INFO] [arvore_navegacao]: --- raiz: RUNNING ---  (NAVEGANDO)
+   [WARN] [obstaculo_surpresa]: robo em (1.06, 1.52) a 0.25 m/s: criando caixa_surpresa em (0.45, 1.50), a 0.55 m do lidar
+   [INFO] [obstaculo_surpresa]: caixa_surpresa criada no Gazebo
+   [WARN] [arvore_navegacao]: CaminhoLivre: FAILURE  (obstaculo a 0.48 m, limite 0.50 m)
+   [WARN] [arvore_navegacao]: NavegarParaPose: interrompido - goal cancelado no Nav2
+   [INFO] [arvore_navegacao]: --- raiz: RUNNING ---  (PAUSADO)
+   [INFO] [arvore_navegacao]: InterromperNavegacao: SUCCESS  (robo parado em 0.20 s)
+   [INFO] [arvore_navegacao]: Esperar: RUNNING  (0.0/2.0 s)
+   [INFO] [arvore_navegacao]: Esperar: SUCCESS  (2.0 s parado)
+   [INFO] [arvore_navegacao]: RetomarGoal: SUCCESS  (pausa 1 encerrada)
+   [INFO] [arvore_navegacao]: NavegarParaPose: RUNNING  (goal (-0.80, 0.80) retomado, envio 2)
+   [INFO] [arvore_navegacao]: --- raiz: RUNNING ---  (NAVEGANDO)
+   [INFO] [arvore_navegacao]: CaminhoLivre: SUCCESS  (setor livre de novo, 2.06 m)
+   [INFO] [arvore_navegacao]: NavegarParaPose: SUCCESS  (o Nav2 chegou ao goal)
+   [INFO] [arvore_navegacao]: --- raiz: SUCCESS ---  (CHEGOU)
+   [INFO] [patrulha]: [4/5] CHEGOU em vigia_oeste em 17.5 s (erro 0.232 m, 2.4 graus)
+   [INFO] [patrulha]: [5/5] indo para base: (0.00, 0.00), 0 graus
+   [INFO] [arvore_navegacao]: goal recebido: (0.00, 0.00) no frame map
+   [INFO] [arvore_navegacao]: NavegarParaPose: RUNNING  (goal (0.00, 0.00) enviado ao Nav2)
+   [INFO] [arvore_navegacao]: --- raiz: RUNNING ---  (NAVEGANDO)
+   [INFO] [arvore_navegacao]: NavegarParaPose: SUCCESS  (o Nav2 chegou ao goal)
+   [INFO] [arvore_navegacao]: --- raiz: SUCCESS ---  (CHEGOU)
+   [INFO] [patrulha]: [5/5] CHEGOU em base em 10.3 s (erro 0.153 m, 8.1 graus)
+   [INFO] [patrulha]: patrulha concluida: 5/5 postos alcancados, 3/3 disparos, 9.6 m em 81 s
+   [INFO] [launch.user]: [navegacao] patrulha terminou: encerrando o launch
+
+[reproduzir] ===== 2) ros2 bag info ros2_ws/log/tp5/bag_patrulha =====
+   
+   Files:             bag_patrulha_0.db3
+   Bag size:          6.8 MiB
+   Storage id:        sqlite3
+   Duration:          84.065912067s
+   Start:             Nov 30 2026 11:25:40.635673530 (1796048740.635673530)
+   End:               Nov 30 2026 11:27:04.701585597 (1796048824.701585597)
+   Messages:          10771
+   Topic information: Topic: /arvore/distancia_frontal | Type: std_msgs/msg/Float32 | Count: 839 | Serialization Format: cdr
+                      Topic: /arma/disparo | Type: projeto_bloco_interfaces/msg/DeteccaoObj | Count: 3 | Serialization Format: cdr
+                      Topic: /obstaculo_surpresa/status | Type: std_msgs/msg/String | Count: 1 | Serialization Format: cdr
+                      Topic: /cmd_vel | Type: geometry_msgs/msg/Twist | Count: 1438 | Serialization Format: cdr
+                      Topic: /amcl_pose | Type: geometry_msgs/msg/PoseWithCovarianceStamped | Count: 174 | Serialization Format: cdr
+                      Topic: /odom | Type: nav_msgs/msg/Odometry | Count: 2468 | Serialization Format: cdr
+                      Topic: /patrulha/rota | Type: nav_msgs/msg/Path | Count: 1 | Serialization Format: cdr
+                      Topic: /map | Type: nav_msgs/msg/OccupancyGrid | Count: 1 | Serialization Format: cdr
+                      Topic: /patrulha/status | Type: std_msgs/msg/String | Count: 14 | Serialization Format: cdr
+                      Topic: /arvore/estado | Type: std_msgs/msg/String | Count: 839 | Serialization Format: cdr
+                      Topic: /tf_static | Type: tf2_msgs/msg/TFMessage | Count: 1 | Serialization Format: cdr
+                      Topic: /plan | Type: nav_msgs/msg/Path | Count: 6 | Serialization Format: cdr
+                      Topic: /scan | Type: sensor_msgs/msg/LaserScan | Count: 839 | Serialization Format: cdr
+                      Topic: /tf | Type: tf2_msgs/msg/TFMessage | Count: 4147 | Serialization Format: cdr
+   
+
+[reproduzir] ===== 3) reprodução offline (ros2 bag play a 2.0x, sem Gazebo nem Nav2) + analise_bag =====
+   Validacao offline da sessao de navegacao (dados do ros2 bag play)
+     duracao 83.9 s | percorrido 9.59 m | velocidade maxima 0.253 m/s
+     mensagens: {'scan': 839, 'odom': 2468, 'cmd_vel': 1438, 'amcl_pose': 174, 'arvore_estado': 839, 'patrulha_status': 14}
+     patrulha: 5 postos alcancados, 0 falhos, 3 disparos | fim postos=5/5 disparos=3/3 percorrido_m=9.59 duracao_s=81.0
+     AMCL x pose real (/odom do Gazebo): erro medio 0.068 m, maximo 0.11 m em 174 amostras
+     obstaculos a menos de 0.5 m no setor frontal de 60 graus: 1
+       1. t=56.69 s  distancia 0.476 m  arvore NAVEGANDO  parou em 0.2 s  ficou parado 2.14 s (PAUSADO 2.21 s)  em (0.98, 1.516)  -> OK
+     [OK] toda deteccao a menos de 0.5 m parou o robo em ate 1.5 s por pelo menos 2.0 s (minimo de 1 pausa)
+     [OK] /arvore/estado ficou PAUSADO nesses intervalos
+     [OK] todos os postos da patrulha alcancados
+     RESULTADO: APROVADO
+[reproduzir] saídas em ros2_ws/log/tp5:
+   analise_bag.log
+   bag_patrulha
+   bag_play.log
+   patrulha.csv
+   pausa_obstaculo.png
+   reproduzir.log
+   trajetoria.png
+   validacao.json
+   validacao.txt
+
+[reproduzir] para navegar à mão (outro terminal: source ros2_ws/ambiente.sh):
+   ros2 launch projeto_bloco navegacao.launch.py patrulhar:=false surpresa:=false   # e use 2D Goal Pose no RViz
+   ros2 run projeto_bloco patrulha --ros-args --params-file ros2_ws/src/projeto_bloco/config/params.yaml -p use_sim_time:=true
+[reproduzir] concluído
+
+[reproduzir] ===== PARTE 2: itens do TP5 no pacote tp5_extras =====
+[tp4_extras] venv pronto: /home/rmv/tp5_clone_limpo/ros2_ws/.venv_tp4
+[tp5_extras] criando o venv /home/rmv/tp5_clone_limpo/ros2_ws/.venv_tp5_rl (requirements_tp5_rl.txt; alguns minutos)
+[tp5_extras] placa NVIDIA encontrada: PyTorch com CUDA (~5 GB)
+[px4] PX4 v1.16.2 ja compilado em /home/rmv/PX4-Autopilot (nada a fazer)
+
+[tp5_extras] ===== manipulador =====
+[manipulador] subindo o MoveIt 2 com o Panda (RViz2: true); log em /home/rmv/tp5_clone_limpo/ros2_ws/log/tp5_extras/manipulador/manipulador.log
+   [poses_destino]: Cinematica inversa (servico /compute_ik, solver KDL, grupo panda_arm, ponta panda_link8)
+   [poses_destino]: orientacao pedida: garra para baixo (a do estado `ready`); cena com o anteparo
+   [poses_destino]: 
+   [poses_destino]: pose                 x, y, z (m)            IK checando colisao                  IK sem checar colisao
+   [poses_destino]: coleta               0.46, -0.30, 0.24      SUCCESS (1), erro FK 0.00 mm         SUCCESS (1)
+   [poses_destino]:                      juntas (graus): 0.3, 21.0, -33.0, -127.0, 19.0, 143.3, -1.3
+   [poses_destino]: destino_1            0.34, 0.30, 0.32       SUCCESS (1), erro FK 0.00 mm         SUCCESS (1)
+   [poses_destino]:                      juntas (graus): 50.0, -6.5, -8.6, -144.3, -1.4, 137.8, 87.5
+   [poses_destino]: destino_2            0.46, 0.30, 0.40       SUCCESS (1), erro FK 0.00 mm         SUCCESS (1)
+   [poses_destino]:                      juntas (graus): -0.3, 2.5, 33.7, -120.8, -1.6, 122.8, 79.3
+   [poses_destino]: destino_3            0.58, 0.30, 0.48       SUCCESS (1), erro FK 0.00 mm         SUCCESS (1)
+   [poses_destino]:                      juntas (graus): 6.5, 18.8, 24.8, -88.1, -8.1, 105.1, 77.2
+   [poses_destino]: dentro_do_anteparo   0.48, 0.00, 0.30       NO_IK_SOLUTION (-31)                 SUCCESS (1)
+   [poses_destino]:                      sem colisao nao ha postura; ignorando a colisao, juntas (graus): 0.0, 0.0, 0.0, -140.1, 0.0, 140.2, 45.0
+   [poses_destino]: fora_de_alcance      1.20, 0.00, 0.40       NO_IK_SOLUTION (-31)                 NO_IK_SOLUTION (-31)
+   [poses_destino]: 
+   [poses_destino]: planejar ate a pose dentro do anteparo: planejamento FAILURE (99999)
+   [poses_destino]: saida gravada em /home/rmv/tp5_clone_limpo/ros2_ws/log/tp5_extras/manipulador/cinematica_inversa.txt
+   [poses_destino]: Tres poses destino, sem e com o anteparo (Collision Object anteparo)
+   [poses_destino]:   coleta     ponta do braco em x 0.46, y -0.30, z 0.235 m, garra para baixo
+   [poses_destino]:   destino_1  ponta do braco em x 0.34, y 0.30, z 0.320 m, garra para baixo
+   [poses_destino]:   destino_2  ponta do braco em x 0.46, y 0.30, z 0.400 m, garra para baixo
+   [poses_destino]:   destino_3  ponta do braco em x 0.58, y 0.30, z 0.480 m, garra para baixo
+   [poses_destino]: ===== SEM o anteparo na cena: 3 rodada(s) =====
+   [poses_destino]:           ready -> coleta: planejamento SUCCESS (0.026 s, 24 pontos, 2.78 rad, 2.2 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 1  coleta -> destino_1: planejamento SUCCESS (0.017 s, 34 pontos, 3.61 rad, 3.2 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 1  destino_1 -> coleta: planejamento SUCCESS (0.026 s, 26 pontos, 2.57 rad, 2.4 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 1  coleta -> destino_2: planejamento SUCCESS (0.029 s, 27 pontos, 2.76 rad, 2.5 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 1  destino_2 -> coleta: planejamento SUCCESS (0.031 s, 36 pontos, 3.49 rad, 3.5 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 1  coleta -> destino_3: planejamento SUCCESS (0.027 s, 24 pontos, 2.23 rad, 2.3 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 1  destino_3 -> coleta: planejamento SUCCESS (0.027 s, 24 pontos, 2.21 rad, 2.2 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 2  coleta -> destino_1: planejamento SUCCESS (0.027 s, 36 pontos, 3.40 rad, 3.4 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 2  destino_1 -> coleta: planejamento SUCCESS (0.029 s, 24 pontos, 2.42 rad, 2.2 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 2  coleta -> destino_2: planejamento SUCCESS (0.028 s, 23 pontos, 1.94 rad, 2.2 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 2  destino_2 -> coleta: planejamento SUCCESS (0.032 s, 30 pontos, 2.74 rad, 2.8 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 2  coleta -> destino_3: planejamento SUCCESS (0.017 s, 16 pontos, 1.76 rad, 1.5 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 2  destino_3 -> coleta: planejamento SUCCESS (0.028 s, 27 pontos, 2.67 rad, 2.5 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 3  coleta -> destino_1: planejamento SUCCESS (0.027 s, 22 pontos, 1.99 rad, 2.1 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 3  destino_1 -> coleta: planejamento SUCCESS (0.016 s, 29 pontos, 2.48 rad, 2.7 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 3  coleta -> destino_2: planejamento SUCCESS (0.029 s, 49 pontos, 5.36 rad, 4.7 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 3  destino_2 -> coleta: planejamento SUCCESS (0.026 s, 21 pontos, 1.75 rad, 2.0 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 3  coleta -> destino_3: planejamento SUCCESS (0.026 s, 22 pontos, 2.22 rad, 2.1 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 3  destino_3 -> coleta: planejamento SUCCESS (0.027 s, 50 pontos, 4.95 rad, 4.9 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: ===== COM o anteparo na cena: 3 rodada(s) =====
+   [poses_destino]:           ready -> coleta: planejamento SUCCESS (0.031 s, 29 pontos, 1.87 rad, 2.7 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 1  coleta -> destino_1: planejamento SUCCESS (0.031 s, 30 pontos, 2.94 rad, 2.8 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 1  destino_1 -> coleta: planejamento SUCCESS (0.035 s, 45 pontos, 3.84 rad, 4.3 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 1  coleta -> destino_2: planejamento SUCCESS (0.030 s, 35 pontos, 2.99 rad, 3.3 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 1  destino_2 -> coleta: planejamento SUCCESS (0.034 s, 45 pontos, 3.10 rad, 4.3 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 1  coleta -> destino_3: planejamento SUCCESS (0.031 s, 35 pontos, 2.93 rad, 3.3 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 1  destino_3 -> coleta: planejamento SUCCESS (0.031 s, 29 pontos, 2.83 rad, 2.8 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 2  coleta -> destino_1: planejamento SUCCESS (0.032 s, 35 pontos, 3.42 rad, 3.4 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 2  destino_1 -> coleta: planejamento SUCCESS (0.035 s, 42 pontos, 3.81 rad, 4.0 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 2  coleta -> destino_2: planejamento SUCCESS (0.034 s, 36 pontos, 3.51 rad, 3.4 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 2  destino_2 -> coleta: planejamento SUCCESS (0.033 s, 37 pontos, 3.02 rad, 3.5 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 2  coleta -> destino_3: planejamento SUCCESS (0.031 s, 39 pontos, 3.78 rad, 3.7 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 2  destino_3 -> coleta: planejamento SUCCESS (0.033 s, 40 pontos, 4.02 rad, 3.9 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 3  coleta -> destino_1: planejamento SUCCESS (0.035 s, 38 pontos, 3.95 rad, 3.7 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 3  destino_1 -> coleta: planejamento SUCCESS (0.034 s, 44 pontos, 4.42 rad, 4.3 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 3  coleta -> destino_2: planejamento SUCCESS (0.035 s, 37 pontos, 4.73 rad, 3.5 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 3  destino_2 -> coleta: planejamento SUCCESS (0.031 s, 37 pontos, 2.88 rad, 3.6 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 3  coleta -> destino_3: planejamento SUCCESS (0.030 s, 22 pontos, 2.16 rad, 2.1 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 3  destino_3 -> coleta: planejamento SUCCESS (0.030 s, 31 pontos, 3.03 rad, 2.9 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: 
+   [poses_destino]: Resumo de 3 rodada(s): faixa (minimo a maximo) por trecho
+   [poses_destino]: trecho                 | SEM o anteparo                     | COM o anteparo                    
+   [poses_destino]:                        | ok  comprimento (rad)  plano (s)   | ok  comprimento (rad)  plano (s)  
+   [poses_destino]: coleta -> destino_1    | 3/3  1.99 a 3.61       0.017 a 0.027 | 3/3  2.94 a 3.95       0.031 a 0.035
+   [poses_destino]: destino_1 -> coleta    | 3/3  2.42 a 2.57       0.016 a 0.029 | 3/3  3.81 a 4.42       0.034 a 0.035
+   [poses_destino]: coleta -> destino_2    | 3/3  1.94 a 5.36       0.028 a 0.029 | 3/3  2.99 a 4.73       0.030 a 0.035
+   [poses_destino]: destino_2 -> coleta    | 3/3  1.75 a 3.49       0.026 a 0.033 | 3/3  2.88 a 3.10       0.031 a 0.034
+   [poses_destino]: coleta -> destino_3    | 3/3  1.76 a 2.23       0.017 a 0.027 | 3/3  2.16 a 3.78       0.030 a 0.031
+   [poses_destino]: destino_3 -> coleta    | 3/3  2.21 a 4.95       0.027 a 0.028 | 3/3  2.83 a 4.02       0.030 a 0.033
+   [poses_destino]: 
+   [poses_destino]: 36 de 36 trechos planejados e executados com SUCCESS
+   [poses_destino]: saida gravada em /home/rmv/tp5_clone_limpo/ros2_ws/log/tp5_extras/manipulador/poses_destino.txt
+   [pegar_e_soltar]: Pick-and-place: 3 peca(s) da coleta (y = -0.30) para os suportes (y = +0.30), com o anteparo no meio
+   [pegar_e_soltar]: inicio: ready planejamento SUCCESS (0.013 s, 2 pontos, 0.00 rad, 0.1 s de movimento), execucao SUCCESS (1)
+   [pegar_e_soltar]: cena: bancada, anteparo, 3 suportes e 3 pecas: success = True
+   [pegar_e_soltar]: peca_1 passo  1 abrir   garra -> 0.040 m por dedo: chegou
+   [pegar_e_soltar]: peca_1 passo  2 acima   planejamento SUCCESS (0.031 s, 29 pontos, 2.46 rad, 2.8 s de movimento), execucao SUCCESS (1)
+   [pegar_e_soltar]: peca_1 passo  3 descer  planejamento SUCCESS (0.002 s, 13 pontos, 0.70 rad, 1.1 s de movimento), execucao SUCCESS (1)
+   [pegar_e_soltar]: peca_1 passo  4 anexar  peca presa a mao: success = True
+   [pegar_e_soltar]: peca_1 passo  5 fechar  garra -> 0.021 m por dedo: chegou
+   [pegar_e_soltar]: peca_1 passo  6 subir   planejamento SUCCESS (0.002 s, 13 pontos, 0.71 rad, 1.2 s de movimento), execucao SUCCESS (1)
+   [pegar_e_soltar]: peca_1 passo  7 levar   planejamento SUCCESS (0.033 s, 45 pontos, 4.94 rad, 4.3 s de movimento), execucao SUCCESS (1)
+   [pegar_e_soltar]: peca_1 passo  8 descer  planejamento SUCCESS (0.002 s, 14 pontos, 0.85 rad, 1.3 s de movimento), execucao SUCCESS (1)
+   [pegar_e_soltar]: peca_1 passo  9 abrir   garra -> 0.040 m por dedo: chegou
+   [pegar_e_soltar]: peca_1 passo 10 soltar  peca de volta a cena, no suporte_1: success = True
+   [pegar_e_soltar]: peca_1 passo 11 recuar  planejamento SUCCESS (0.002 s, 15 pontos, 0.86 rad, 1.3 s de movimento), execucao SUCCESS (1)
+   [pegar_e_soltar]: peca_2 passo  1 abrir   garra -> 0.040 m por dedo: chegou
+   [pegar_e_soltar]: peca_2 passo  2 acima   planejamento SUCCESS (0.034 s, 42 pontos, 2.76 rad, 4.0 s de movimento), execucao SUCCESS (1)
+   [pegar_e_soltar]: peca_2 passo  3 descer  planejamento SUCCESS (0.002 s, 11 pontos, 0.46 rad, 1.0 s de movimento), execucao SUCCESS (1)
+   [pegar_e_soltar]: peca_2 passo  4 anexar  peca presa a mao: success = True
+   [pegar_e_soltar]: peca_2 passo  5 fechar  garra -> 0.021 m por dedo: chegou
+   [pegar_e_soltar]: peca_2 passo  6 subir   planejamento SUCCESS (0.002 s, 11 pontos, 0.46 rad, 1.0 s de movimento), execucao SUCCESS (1)
+   [pegar_e_soltar]: peca_2 passo  7 levar   planejamento SUCCESS (0.034 s, 37 pontos, 3.09 rad, 3.5 s de movimento), execucao SUCCESS (1)
+   [pegar_e_soltar]: peca_2 passo  8 descer  planejamento SUCCESS (0.002 s, 10 pontos, 0.31 rad, 0.8 s de movimento), execucao SUCCESS (1)
+   [pegar_e_soltar]: peca_2 passo  9 abrir   garra -> 0.040 m por dedo: chegou
+   [pegar_e_soltar]: peca_2 passo 10 soltar  peca de volta a cena, no suporte_2: success = True
+   [pegar_e_soltar]: peca_2 passo 11 recuar  planejamento SUCCESS (0.002 s, 10 pontos, 0.32 rad, 0.8 s de movimento), execucao SUCCESS (1)
+   [pegar_e_soltar]: peca_3 passo  1 abrir   garra -> 0.040 m por dedo: chegou
+   [pegar_e_soltar]: peca_3 passo  2 acima   planejamento SUCCESS (0.036 s, 28 pontos, 2.53 rad, 2.7 s de movimento), execucao SUCCESS (1)
+   [pegar_e_soltar]: peca_3 passo  3 descer  planejamento SUCCESS (0.002 s, 10 pontos, 0.30 rad, 0.9 s de movimento), execucao SUCCESS (1)
+   [pegar_e_soltar]: peca_3 passo  4 anexar  peca presa a mao: success = True
+   [pegar_e_soltar]: peca_3 passo  5 fechar  garra -> 0.021 m por dedo: chegou
+   [pegar_e_soltar]: peca_3 passo  6 subir   planejamento SUCCESS (0.002 s, 10 pontos, 0.30 rad, 0.9 s de movimento), execucao SUCCESS (1)
+   [pegar_e_soltar]: peca_3 passo  7 levar   planejamento SUCCESS (0.034 s, 29 pontos, 2.70 rad, 2.8 s de movimento), execucao SUCCESS (1)
+   [pegar_e_soltar]: peca_3 passo  8 descer  planejamento SUCCESS (0.002 s, 8 pontos, 0.30 rad, 0.7 s de movimento), execucao SUCCESS (1)
+   [pegar_e_soltar]: peca_3 passo  9 abrir   garra -> 0.040 m por dedo: chegou
+   [pegar_e_soltar]: peca_3 passo 10 soltar  peca de volta a cena, no suporte_3: success = True
+   [pegar_e_soltar]: peca_3 passo 11 recuar  planejamento SUCCESS (0.002 s, 8 pontos, 0.29 rad, 0.7 s de movimento), execucao SUCCESS (1)
+   [pegar_e_soltar]: fim: ready planejamento SUCCESS (0.017 s, 25 pontos, 2.65 rad, 2.3 s de movimento), execucao SUCCESS (1)
+   [pegar_e_soltar]: pecas entregues nos suportes: 3 de 3. Isto conta respostas do move_group e dos controladores; as pecas nos suportes aparecem no RViz2.
+   [pegar_e_soltar]: saida gravada em /home/rmv/tp5_clone_limpo/ros2_ws/log/tp5_extras/manipulador/pegar_e_soltar.txt
+
+[manipulador] controladores do ros2_control:
+   $ ros2 control list_controllers
+   joint_state_broadcaster joint_state_broadcaster/JointStateBroadcaster          active
+   panda_hand_controller   position_controllers/GripperActionController           active
+   panda_arm_controller    joint_trajectory_controller/JointTrajectoryController  active
+   
+   $ ros2 control list_hardware_components
+   Hardware Component 1
+   	name: PandaHandFakeSystem
+   	type: system
+   	plugin name: mock_components/GenericSystem
+   	state: id=3 label=active
+   	command interfaces
+   		panda_finger_joint1/position [available] [claimed]
+   		panda_finger_joint2/position [available] [unclaimed]
+   Hardware Component 2
+   	name: PandaFakeSystem
+   	type: system
+   	plugin name: mock_components/GenericSystem
+   	state: id=3 label=active
+   	command interfaces
+   		panda_joint1/position [available] [claimed]
+   		panda_joint2/position [available] [claimed]
+   		panda_joint3/position [available] [claimed]
+   		panda_joint4/position [available] [claimed]
+   		panda_joint5/position [available] [claimed]
+   		panda_joint6/position [available] [claimed]
+   		panda_joint7/position [available] [claimed]
+[manipulador] concluido: 36 de 36 trechos planejados e executados com SUCCESS; 3 de 3
+
+[tp5_extras] ===== drone =====
+[drone] subindo Gazebo + PX4 SITL + MAVROS + missao (janela do Gazebo: true); log em /home/rmv/tp5_clone_limpo/ros2_ws/log/tp5_extras/drone/drone.log
+   [INFO] [launch.user]: [drone] 1/3 Gazebo (PX4 em /home/rmv/PX4-Autopilot)
+   [INFO] [launch.user]: [drone] 2/3 spawn do drone (aguarda o gzserver)
+   [INFO] [launch.user]: [drone] 3/3 drone no Gazebo: subindo PX4, MAVROS, missao e gravacao
+   [missao_drone]: rota de 4 waypoints: (12.0, 0.0, 2.5) -> (12.0, 6.0, 2.5) -> (0.0, 6.0, 2.5) -> (0.0, 0.0, 2.5); desvio pela profundidade LIGADO (limiar 4.0 m)
+   [missao_drone]: PX4: conectado=True armado=False modo=CMODE(50593792)
+   [missao_drone]: estado: PREPARANDO (PX4 conectado, posicao local e camera no ar)
+   [missao_drone]: PX4: conectado=True armado=False modo=AUTO.LOITER
+   [missao_drone]: pedindo o modo OFFBOARD
+   [missao_drone]: PX4: conectado=True armado=False modo=OFFBOARD
+   [missao_drone]: pedindo para armar os motores
+   [missao_drone]: PX4: conectado=True armado=True modo=OFFBOARD
+   [missao_drone]: estado: DECOLANDO (de (0.00, -0.01, 0.22) ate 2.5 m)
+   [missao_drone]:   DECOLANDO: posicao (0.00, -0.01, 0.22) m, rumo -0 graus, profundidade a frente 0.52 m
+   [missao_drone]:   DECOLANDO: posicao (0.05, 0.02, 1.91) m, rumo -1 graus, profundidade a frente 5.65 m
+   [missao_drone]: estado: GIRANDO wp=1/4 (waypoint 1 em (12.0, 0.0, 2.5), rumo 0 graus)
+   [missao_drone]: estado: VOANDO wp=1/4
+   [missao_drone]: estado: DESVIANDO_SUBIDA wp=1/4 (obstaculo a 3.94 m na camera, em (1.59, -0.02, 2.37): subindo)
+   [missao_drone]:   DESVIANDO_SUBIDA wp=1/4: posicao (2.72, -0.02, 2.82) m, rumo 0 graus, profundidade a frente 2.92 m
+   [missao_drone]:   janela livre a 4.72 m de altitude: subindo mais 1.0 m de folga
+   [missao_drone]: estado: DESVIANDO_TRAVESSIA wp=1/4 (passando por cima a 5.62 m)
+   [missao_drone]:   DESVIANDO_TRAVESSIA wp=1/4: posicao (1.67, -0.08, 5.66) m, rumo 0 graus, profundidade a frente 10.00 m
+   [missao_drone]: estado: VOANDO wp=1/4 (obstaculo ultrapassado (6.0 m desde o bloqueio): descendo para 2.5 m)
+   [missao_drone]:   VOANDO wp=1/4: posicao (11.47, -0.03, 4.65) m, rumo 0 graus, profundidade a frente 10.00 m
+   [missao_drone]: estado: PAIRANDO wp=1/4 (a 0.29 m do waypoint)
+   [missao_drone]:   waypoint 1 alcancado: erro 0.13 m
+   [missao_drone]: estado: GIRANDO wp=2/4 (waypoint 2 em (12.0, 6.0, 2.5), rumo 89 graus)
+   [missao_drone]:   GIRANDO wp=2/4: posicao (11.89, -0.00, 2.51) m, rumo 73 graus, profundidade a frente 10.00 m
+   [missao_drone]: estado: VOANDO wp=2/4
+   [missao_drone]: estado: PAIRANDO wp=2/4 (a 0.30 m do waypoint)
+   [missao_drone]:   PAIRANDO wp=2/4: posicao (12.01, 6.48, 2.49) m, rumo 89 graus, profundidade a frente 10.00 m
+   [missao_drone]:   waypoint 2 alcancado: erro 0.01 m
+   [missao_drone]: estado: GIRANDO wp=3/4 (waypoint 3 em (0.0, 6.0, 2.5), rumo 180 graus)
+   [missao_drone]: estado: VOANDO wp=3/4
+   [missao_drone]:   VOANDO wp=3/4: posicao (11.94, 6.05, 2.49) m, rumo 179 graus, profundidade a frente 10.00 m
+   [missao_drone]:   VOANDO wp=3/4: posicao (2.88, 5.96, 2.48) m, rumo 180 graus, profundidade a frente 10.00 m
+   [missao_drone]: estado: PAIRANDO wp=3/4 (a 0.27 m do waypoint)
+   [missao_drone]:   waypoint 3 alcancado: erro 0.10 m
+   [missao_drone]: estado: GIRANDO wp=4/4 (waypoint 4 em (0.0, 0.0, 2.5), rumo -90 graus)
+   [missao_drone]:   GIRANDO wp=4/4: posicao (0.08, 5.91, 2.49) m, rumo -174 graus, profundidade a frente 10.00 m
+   [missao_drone]: estado: VOANDO wp=4/4
+   [missao_drone]:   VOANDO wp=4/4: posicao (0.06, 1.93, 2.48) m, rumo -90 graus, profundidade a frente 10.00 m
+   [missao_drone]: estado: PAIRANDO wp=4/4 (a 0.28 m do waypoint)
+   [missao_drone]:   waypoint 4 alcancado: erro 0.01 m
+   [missao_drone]: estado: POUSANDO (4 waypoints alcancados, 1 desvio(s))
+   [missao_drone]: pedindo o modo AUTO.LAND
+   [missao_drone]: PX4: conectado=True armado=True modo=AUTO.LAND
+   [missao_drone]: PX4: conectado=True armado=False modo=OFFBOARD
+   [missao_drone]: pousado e desarmado: missao concluida
+   [missao_drone]: estado: CONCLUIDO
+   [INFO] [launch.user]: [drone] missao terminou: encerrando o launch
+
+[drone] ros2 bag info /home/rmv/tp5_clone_limpo/ros2_ws/log/tp5_extras/drone/bag_voo
+   
+   Files:             bag_voo_0.db3
+   Bag size:          2.9 MiB
+   Storage id:        sqlite3
+   Duration:          75.413266354s
+   Start:             Nov 30 2026 11:31:43.020807447 (1796049103.020807447)
+   End:               Nov 30 2026 11:32:58.434073801 (1796049178.434073801)
+   Messages:          7971
+   Topic information: Topic: /drone/waypoints | Type: nav_msgs/msg/Path | Count: 1 | Serialization Format: cdr
+                      Topic: /mavros/state | Type: mavros_msgs/msg/State | Count: 75 | Serialization Format: cdr
+                      Topic: /mavros/local_position/velocity_local | Type: geometry_msgs/msg/TwistStamped | Count: 2226 | Serialization Format: cdr
+                      Topic: /drone/profundidade_previa | Type: sensor_msgs/msg/Image | Count: 135 | Serialization Format: cdr
+                      Topic: /mavros/local_position/pose | Type: geometry_msgs/msg/PoseStamped | Count: 2226 | Serialization Format: cdr
+                      Topic: /mavros/setpoint_position/local | Type: geometry_msgs/msg/PoseStamped | Count: 1261 | Serialization Format: cdr
+                      Topic: /mavros/extended_state | Type: mavros_msgs/msg/ExtendedState | Count: 371 | Serialization Format: cdr
+                      Topic: /drone/estado | Type: std_msgs/msg/String | Count: 169 | Serialization Format: cdr
+                      Topic: /drone/distancia_frontal | Type: std_msgs/msg/Float32 | Count: 753 | Serialization Format: cdr
+                      Topic: /clock | Type: rosgraph_msgs/msg/Clock | Count: 754 | Serialization Format: cdr
+   
+
+[drone] analise offline do bag (sem simulador)
+   Analise offline do voo do drone (lida direto do ros2 bag, sem simulador)
+     voo de 63.6 s (bag de 75.3 s; tempo da simulacao, pelo /clock do bag) | distancia voada 51.2 m | altitude maxima 5.7 m
+     estado final da missao: CONCLUIDO
+     waypoints (tolerancia 0.3 m):
+       1. (12.0, 0.0, 2.5)  chegada em t=30.88 s  erro 0.072 m
+       2. (12.0, 6.0, 2.5)  chegada em t=38.18 s  erro 0.023 m
+       3. (0.0, 6.0, 2.5)  chegada em t=50.92 s  erro 0.083 m
+       4. (0.0, 0.0, 2.5)  chegada em t=60.28 s  erro 0.067 m
+     desvios (estados DESVIANDO_*): 1 | menor leitura de profundidade em cruzeiro: 2.88 m
+       1. t=16.76 a 26.51 s (9.75 s)  leitura 3.94 m em (1.61, -0.02, 2.37)  subiu ate 5.7 m  -> pela camera
+     obstaculo_muro: distancia minima da trajetoria 1.695 m, em (5.87, -0.08, 5.7); folga 1.295 m com o raio de 0.4 m do drone; passou 1.695 m acima do topo
+     [OK] todos os waypoints alcancados, na ordem
+     [OK] pelo menos um desvio disparado pela camera de profundidade (leitura < 4.0 m)
+     [OK] folga positiva entre a trajetoria e o obstaculo
+     [OK] pousou e desarmou
+     RESULTADO: APROVADO
+
+[tp5_extras] ===== conducao =====
+[regua] | so proporcional | 0.2 | 0 | 0 | 0 | 40 | 0/10 | 10/10 | 35.5 | 0.524 | 3.46 | 0.0201 | 3.65 (0/10 concluiram) |
+[regua] | so proporcional | 0.6 | 0 | 0 | 0 | 40 | 0/10 | 10/10 | 33.8 | 0.403 | 3.37 | 0.0374 | 3.59 (0/10 concluiram) |
+[regua] | so proporcional | 1 | 0 | 0 | 0 | 40 | 0/10 | 10/10 | 32.9 | 0.432 | 3.18 | 0.0423 | 3.09 (0/10 concluiram) |
+[regua] | proporcional + derivativo | 0.2 | 0 | 0.1 | 0 | 40 | 10/10 | 0/10 | 38.1 | 0.108 | 0.66 | 0.0019 | 1.34 (10/10 concluiram) |
+[regua] | proporcional + derivativo | 0.4 | 0 | 0.2 | 0 | 40 | 10/10 | 0/10 | 38.1 | 0.054 | 0.33 | 0.0030 | 1.36 (10/10 concluiram) |
+[regua] | proporcional + derivativo **(escolhido)** | 0.6 | 0 | 0.25 | 0 | 40 | 10/10 | 0/10 | 38.1 | 0.038 | 0.27 | 0.0051 | 1.39 (10/10 concluiram) |
+[regua] | proporcional + derivativo | 0.8 | 0 | 0.3 | 0 | 40 | 10/10 | 0/10 | 38.0 | 0.030 | 0.24 | 0.0090 | 1.39 (10/10 concluiram) |
+[regua] | proporcional + derivativo | 1 | 0 | 0.4 | 0 | 40 | 10/10 | 0/10 | 37.5 | 0.035 | 0.25 | 0.0797 | 1.39 (10/10 concluiram) |
+[regua] | derivativo demais | 0.6 | 0 | 0.6 | 0 | 40 | 10/10 | 0/10 | 36.7 | 0.070 | 0.40 | 0.1399 | 1.39 (10/10 concluiram) |
+[regua] | com integral | 0.6 | 0.02 | 0.25 | 0 | 40 | 10/10 | 0/10 | 38.1 | 0.043 | 0.28 | 0.0051 | 1.39 (10/10 concluiram) |
+[regua] | com integral | 0.6 | 0.1 | 0.25 | 0 | 40 | 10/10 | 0/10 | 38.1 | 0.044 | 0.28 | 0.0053 | 1.39 (10/10 concluiram) |
+[regua] | termo de rumo no lugar do derivativo | 0.5 | 0 | 0 | 5 | 40 | 10/10 | 0/10 | 38.0 | 0.021 | 0.24 | 0.0100 | 1.38 (10/10 concluiram) |
+[regua] | outras velocidades | 0.6 | 0 | 0.25 | 0 | 30 | 10/10 | 0/10 | 29.2 | 0.036 | 0.21 | 0.0017 | 0.77 (10/10 concluiram) |
+[regua] | outras velocidades | 0.6 | 0 | 0.25 | 0 | 50 | 10/10 | 0/10 | 45.7 | 0.095 | 1.13 | 0.0260 | 2.09 (10/10 concluiram) |
+[regua] | outras velocidades | 0.6 | 0 | 0.25 | 0 | 60 | 3/10 | 7/10 | 49.7 | 0.201 | 3.14 | 0.0630 | 3.22 (4/10 concluiram) |
+[regua] varredura salva em /home/rmv/tp5_clone_limpo/ros2_ws/log/tp5_extras/conducao/resultados/pid_varredura.md
+[coletar] 1000 quadros, um a cada 2 passos, piloto pid+perturbacao (pid kp=0.6 ki=0 kd=0.25 olhar=0 v=40); pasta /home/rmv/tp5_clone_limpo/ros2_ws/log/tp5_extras/conducao/dataset
+Xlib:  extension "XFree86-DGA" missing on display ":0".
+[coletar] episodio 0 (semente 0): 238 quadros, fim por arrive_dest; total 238
+[coletar] episodio 1 (semente 1): 212 quadros, fim por arrive_dest; total 450
+[coletar] episodio 2 (semente 2): 226 quadros, fim por arrive_dest; total 676
+[coletar] episodio 3 (semente 3): 231 quadros, fim por arrive_dest; total 907
+[coletar] episodio 4 (semente 4): 93 quadros, fim por dataset completo; total 1000
+[coletar] 1000 quadros em 33 s (30.4 quadros/s) em /home/rmv/tp5_clone_limpo/ros2_ws/log/tp5_extras/conducao/dataset
+# Dataset do Behavioral Cloning
+
+Relato do que ha em `dataset/acoes.csv`.
+
+| item | valor |
+|---|---|
+| quadros | 1000 |
+| episodios (sementes) | 5 (0 a 4) |
+| quadros por episodio | 238, 212, 226, 231, 93 |
+| piloto | pid+perturbacao (1000 quadros) |
+| abs(direcao) < 0.02 | 573 quadros (57%) |
+| esquerda (>= 0.02) / direita (<= -0.02) | 133 / 294 |
+| direcao: media, minimo, maximo | -0.0139, -1.000, +1.000 |
+| angulo das rodas: minimo, maximo | -40.0, +40.0 graus |
+| velocidade: media, minimo, maximo | 37.3, 0.0, 40.0 km/h |
+| quadros com o volante empurrado pelo coletor | 75 (8%) |
+| quadros em que o rotulo difere do volante aplicado | 75 |
+| desvio do centro: media de abs, maximo | 0.114 m, 3.26 m |
+| quadros a mais de 0,25 m / 0,5 m / 1,0 m do centro | 91 / 49 / 20 |
+
+Distribuicao da direcao (faixas de 0.02):
+
+```
+[-1.00, -0.98)     9 #
+[-0.94, -0.92)     1 
+[-0.90, -0.88)     1 
+[-0.84, -0.82)     1 
+[-0.80, -0.78)     1 
+[-0.76, -0.74)     1 
+[-0.74, -0.72)     1 
+[-0.68, -0.66)     2 
+[-0.66, -0.64)     1 
+[-0.64, -0.62)     1 
+[-0.58, -0.56)     1 
+[-0.54, -0.52)     2 
+[-0.52, -0.50)     3 
+[-0.50, -0.48)     2 
+[-0.46, -0.44)     2 
+[-0.44, -0.42)     1 
+[-0.42, -0.40)     1 
+[-0.40, -0.38)     1 
+[-0.36, -0.34)     4 
+[-0.32, -0.30)     2 
+[-0.30, -0.28)     5 #
+[-0.28, -0.26)     2 
+[-0.26, -0.24)     2 
+[-0.24, -0.22)     4 
+[-0.22, -0.20)     3 
+[-0.20, -0.18)     4 
+[-0.18, -0.16)     7 #
+[-0.16, -0.14)     5 #
+[-0.14, -0.12)     8 #
+[-0.12, -0.10)     7 #
+[-0.10, -0.08)     8 #
+[-0.08, -0.06)   179 ######################
+[-0.06, -0.04)    13 ##
+[-0.04, -0.02)     9 #
+[-0.02, +0.00)   414 ##################################################
+[+0.00, +0.02)   159 ###################
+[+0.02, +0.04)     4 
+[+0.04, +0.06)    14 ##
+[+0.06, +0.08)     9 #
+[+0.08, +0.10)     6 #
+[+0.10, +0.12)    17 ##
+[+0.12, +0.14)     9 #
+[+0.14, +0.16)    14 ##
+[+0.16, +0.18)     3 
+[+0.18, +0.20)     8 #
+[+0.22, +0.24)     4 
+[+0.24, +0.26)     4 
+[+0.26, +0.28)     2 
+[+0.28, +0.30)     3 
+[+0.30, +0.32)     4 
+[+0.32, +0.34)     4 
+[+0.36, +0.38)     1 
+[+0.38, +0.40)     1 
+[+0.40, +0.42)     2 
+[+0.42, +0.44)     2 
+[+0.44, +0.46)     3 
+[+0.46, +0.48)     2 
+[+0.48, +0.50)     1 
+[+0.50, +0.52)     1 
+[+0.58, +0.60)     1 
+[+0.60, +0.62)     1 
+[+0.64, +0.66)     2 
+[+0.68, +0.70)     3 
+[+0.74, +0.76)     1 
+[+0.88, +0.90)     1 
+[+0.98, +1.00)     6 #
+```
+
+[histograma] saidas em /home/rmv/tp5_clone_limpo/ros2_ws/log/tp5_extras/conducao (dataset.md, histograma.png)
+[bc] TensorFlow 2.21.0, dispositivo: GPU (NVIDIA GeForce RTX 4070 Ti SUPER)
+[bc] dataset /home/rmv/tp5_clone_limpo/ros2_ws/log/tp5_extras/conducao/dataset: 1000 quadros de 5 episodios, piloto pid+perturbacao; treino 1814 quadros (com os espelhados), validacao 93 (episodio 4)
+Epoch 1/40
+E0000 00:00:1796049313.108558    5271 node_def_util.cc:682] NodeDef mentions attribute use_unbounded_threadpool which is not in the op definition: Op<name=MapDataset; signature=input_dataset:variant, other_arguments: -> handle:variant; attr=f:func; attr=Targuments:list(type),min=0; attr=output_types:list(type),min=1; attr=output_shapes:list(shape),min=1; attr=use_inter_op_parallelism:bool,default=true; attr=preserve_cardinality:bool,default=false; attr=force_synchronous:bool,default=false; attr=metadata:string,default=""> This may be expected if your graph generating binary is newer  than this binary. Unknown attributes will be ignored. NodeDef: {{node ParallelMapDatasetV2/_15}}
+Epoch 2/40
+Epoch 3/40
+Epoch 4/40
+Epoch 5/40
+Epoch 6/40
+Epoch 7/40
+Epoch 8/40
+Epoch 9/40
+Epoch 10/40
+Epoch 11/40
+Epoch 12/40
+Epoch 13/40
+Epoch 14/40
+Epoch 15/40
+Epoch 16/40
+Epoch 17/40
+Epoch 18/40
+Epoch 19/40
+Epoch 20/40
+Epoch 21/40
+Epoch 22/40
+Epoch 23/40
+Epoch 24/40
+Epoch 25/40
+Epoch 26/40
+Epoch 27/40
+Epoch 28/40
+Epoch 29/40
+Epoch 30/40
+Epoch 31/40
+Epoch 32/40
+Epoch 33/40
+Epoch 34/40
+Epoch 35/40
+Epoch 36/40
+Epoch 37/40
+Epoch 38/40
+Epoch 39/40
+Epoch 40/40
+E0000 00:00:1796049393.481649    5271 node_def_util.cc:682] NodeDef mentions attribute use_unbounded_threadpool which is not in the op definition: Op<name=MapDataset; signature=input_dataset:variant, other_arguments: -> handle:variant; attr=f:func; attr=Targuments:list(type),min=0; attr=output_types:list(type),min=1; attr=output_shapes:list(shape),min=1; attr=use_inter_op_parallelism:bool,default=true; attr=preserve_cardinality:bool,default=false; attr=force_synchronous:bool,default=false; attr=metadata:string,default=""> This may be expected if your graph generating binary is newer  than this binary. Unknown attributes will be ignored. NodeDef: {{node ParallelMapDatasetV2/_14}}
+
+Behavioral Cloning: CNN que preve a direcao (MAE em unidades de volante)
+dados    : 1000 quadros, 5 episodios, piloto pid+perturbacao
+treino   : 1814 quadros (com os espelhados); validacao: episodio 4, 93 quadros (57 de reta, 36 de curva)
+rede     : 187889 parametros; entrada 35x80x3; 40 epocas (melhor: 33); lote 32; Adam 0.0003; GPU (NVIDIA GeForce RTX 4070 Ti SUPER); TensorFlow 2.21.0; 80 s
+
+                      MAE treino   MAE validacao     reta    curva
+rede (BC)                 0.0176          0.0365   0.0072   0.0829
+sempre a media (-0.007)        -          0.0854   0.0078   0.2084
+sempre zero                    -          0.0839
+
+[bc] saidas em /home/rmv/tp5_clone_limpo/ros2_ws/log/tp5_extras/conducao/bc
+[regua] pid kp=0.6 ki=0 kd=0.25 olhar=0 v=40: 10 episodios, sementes 100 a 109; MetaDrive, mapa SCSCS, 3 faixas, trafego 0, horizonte de 1000 passos
+[regua] ep 0 semente 100: arrive_dest  rota 0.991  vel 38.1 km/h  erro lateral medio 0.040 m (max 0.40)  461 passos em 0 s
+[regua] ep 1 semente 101: arrive_dest  rota 0.991  vel 38.3 km/h  erro lateral medio 0.036 m (max 0.21)  471 passos em 0 s
+[regua] ep 2 semente 102: arrive_dest  rota 0.989  vel 38.1 km/h  erro lateral medio 0.039 m (max 0.16)  445 passos em 0 s
+[regua] ep 3 semente 103: arrive_dest  rota 0.994  vel 38.6 km/h  erro lateral medio 0.040 m (max 0.10)  611 passos em 0 s
+[regua] ep 4 semente 104: arrive_dest  rota 0.991  vel 38.3 km/h  erro lateral medio 0.040 m (max 0.18)  465 passos em 0 s
+[regua] ep 5 semente 105: arrive_dest  rota 0.986  vel 37.5 km/h  erro lateral medio 0.033 m (max 0.37)  336 passos em 0 s
+[regua] ep 6 semente 106: arrive_dest  rota 0.992  vel 38.2 km/h  erro lateral medio 0.036 m (max 0.37)  469 passos em 0 s
+[regua] ep 7 semente 107: arrive_dest  rota 0.989  vel 37.9 km/h  erro lateral medio 0.041 m (max 0.25)  382 passos em 0 s
+[regua] ep 8 semente 108: arrive_dest  rota 0.987  vel 37.6 km/h  erro lateral medio 0.035 m (max 0.42)  334 passos em 0 s
+[regua] ep 9 semente 109: arrive_dest  rota 0.991  vel 38.0 km/h  erro lateral medio 0.036 m (max 0.23)  437 passos em 0 s
+
+# Regua da conducao: pid
+
+Controlador: `pid kp=0.6 ki=0 kd=0.25 olhar=0 v=40`. Cenario: MetaDrive, mapa SCSCS, 3 faixas, trafego 0, horizonte de 1000 passos. Sementes 100 a 109.
+
+| medida | valor |
+|---|---|
+| episodios | 10 |
+| concluiu (intervalo de 95% de Wilson) | 10/10 (72% a 100%) |
+| colidiu | 0/10 (0% a 28%) |
+| saiu_da_pista | 0/10 (0% a 28%) |
+| vel_media (media ± desvio-padrao) | 38.1 ± 0.3 km/h |
+| passos (media ± desvio-padrao) | 441 ± 80 |
+| recompensa (media ± desvio-padrao) | 495.6 ± 92.7 |
+| fracao_rota (media ± desvio-padrao) | 0.990 ± 0.002 |
+| erro_lat_medio_m (media ± desvio-padrao) | 0.038 ± 0.003 m |
+| erro_lat_max_m (media ± desvio-padrao) | 0.269 ± 0.113 m |
+| var_direcao (media ± desvio-padrao) | 0.0051 ± 0.0026 |
+
+Fim de cada episodio: 100 arrive_dest, 101 arrive_dest, 102 arrive_dest, 103 arrive_dest, 104 arrive_dest, 105 arrive_dest, 106 arrive_dest, 107 arrive_dest, 108 arrive_dest, 109 arrive_dest.
+
+[regua] 10 episodios em 4 s; saidas em /home/rmv/tp5_clone_limpo/ros2_ws/log/tp5_extras/conducao/resultados (pid.csv, pid_resumo.md)
+[regua] constante direcao=0 v=40: 10 episodios, sementes 100 a 109; MetaDrive, mapa SCSCS, 3 faixas, trafego 0, horizonte de 1000 passos
+[regua] ep 0 semente 100: out_of_road  rota 0.257  vel 33.9 km/h  erro lateral medio 0.198 m (max 3.77)  132 passos em 0 s
+[regua] ep 1 semente 101: out_of_road  rota 0.251  vel 34.1 km/h  erro lateral medio 0.188 m (max 3.70)  131 passos em 0 s
+[regua] ep 2 semente 102: out_of_road  rota 0.281  vel 34.1 km/h  erro lateral medio 0.143 m (max 3.48)  137 passos em 0 s
+[regua] ep 3 semente 103: out_of_road  rota 0.220  vel 34.5 km/h  erro lateral medio 0.165 m (max 3.64)  151 passos em 0 s
+[regua] ep 4 semente 104: out_of_road  rota 0.227  vel 33.6 km/h  erro lateral medio 0.153 m (max 3.52)  121 passos em 0 s
+[regua] ep 5 semente 105: out_of_road  rota 0.341  vel 33.7 km/h  erro lateral medio 0.130 m (max 3.55)  127 passos em 0 s
+[regua] ep 6 semente 106: out_of_road  rota 0.291  vel 34.6 km/h  erro lateral medio 0.162 m (max 3.62)  150 passos em 0 s
+[regua] ep 7 semente 107: out_of_road  rota 0.271  vel 33.3 km/h  erro lateral medio 0.204 m (max 3.70)  116 passos em 0 s
+[regua] ep 8 semente 108: out_of_road  rota 0.316  vel 33.6 km/h  erro lateral medio 0.116 m (max 3.17)  117 passos em 0 s
+[regua] ep 9 semente 109: out_of_road  rota 0.278  vel 33.8 km/h  erro lateral medio 0.158 m (max 3.44)  135 passos em 0 s
+
+# Regua da conducao: constante
+
+Controlador: `constante direcao=0 v=40`. Cenario: MetaDrive, mapa SCSCS, 3 faixas, trafego 0, horizonte de 1000 passos. Sementes 100 a 109.
+
+| medida | valor |
+|---|---|
+| episodios | 10 |
+| concluiu (intervalo de 95% de Wilson) | 0/10 (0% a 28%) |
+| colidiu | 0/10 (0% a 28%) |
+| saiu_da_pista | 10/10 (72% a 100%) |
+| vel_media (media ± desvio-padrao) | 33.9 ± 0.4 km/h |
+| passos (media ± desvio-padrao) | 132 ± 12 |
+| recompensa (media ± desvio-padrao) | 122.3 ± 13.6 |
+| fracao_rota (media ± desvio-padrao) | 0.273 ± 0.038 |
+| erro_lat_medio_m (media ± desvio-padrao) | 0.162 ± 0.028 m |
+| erro_lat_max_m (media ± desvio-padrao) | 3.559 ± 0.172 m |
+| var_direcao (media ± desvio-padrao) | 0.0000 ± 0.0000 |
+
+Fim de cada episodio: 100 out_of_road, 101 out_of_road, 102 out_of_road, 103 out_of_road, 104 out_of_road, 105 out_of_road, 106 out_of_road, 107 out_of_road, 108 out_of_road, 109 out_of_road.
+
+[regua] 10 episodios em 3 s; saidas em /home/rmv/tp5_clone_limpo/ros2_ws/log/tp5_extras/conducao/resultados (constante.csv, constante_resumo.md)
+E0000 00:00:1796049404.311547    9883 cuda_platform.cc:52] failed call to cuInit: INTERNAL: CUDA error: Failed call to cuInit: CUDA_ERROR_NO_DEVICE: no CUDA-capable device is detected
+[regua] bc bc.keras v=40: 10 episodios, sementes 100 a 109; MetaDrive, mapa SCSCS, 3 faixas, trafego 0, horizonte de 1000 passos
+Xlib:  extension "XFree86-DGA" missing on display ":0".
+[regua] ep 0 semente 100: arrive_dest  rota 0.991  vel 38.2 km/h  erro lateral medio 0.055 m (max 0.32)  460 passos em 7 s
+[regua] ep 1 semente 101: arrive_dest  rota 0.991  vel 38.3 km/h  erro lateral medio 0.060 m (max 0.43)  471 passos em 7 s
+[regua] ep 2 semente 102: arrive_dest  rota 0.991  vel 38.1 km/h  erro lateral medio 0.091 m (max 0.64)  446 passos em 6 s
+[regua] ep 3 semente 103: arrive_dest  rota 0.994  vel 38.6 km/h  erro lateral medio 0.105 m (max 0.93)  611 passos em 8 s
+[regua] ep 4 semente 104: arrive_dest  rota 0.990  vel 38.2 km/h  erro lateral medio 0.147 m (max 1.42)  465 passos em 6 s
+[regua] ep 5 semente 105: arrive_dest  rota 0.985  vel 37.3 km/h  erro lateral medio 0.106 m (max 1.40)  338 passos em 6 s
+[regua] ep 6 semente 106: arrive_dest  rota 0.991  vel 38.1 km/h  erro lateral medio 0.061 m (max 0.44)  469 passos em 8 s
+[regua] ep 7 semente 107: arrive_dest  rota 0.990  vel 37.9 km/h  erro lateral medio 0.063 m (max 0.36)  382 passos em 6 s
+[regua] ep 8 semente 108: arrive_dest  rota 0.986  vel 37.6 km/h  erro lateral medio 0.085 m (max 0.84)  334 passos em 5 s
+[regua] ep 9 semente 109: arrive_dest  rota 0.991  vel 38.0 km/h  erro lateral medio 0.074 m (max 0.28)  437 passos em 8 s
+
+# Regua da conducao: bc
+
+Controlador: `bc bc.keras v=40`. Cenario: MetaDrive, mapa SCSCS, 3 faixas, trafego 0, horizonte de 1000 passos. Sementes 100 a 109.
+
+| medida | valor |
+|---|---|
+| episodios | 10 |
+| concluiu (intervalo de 95% de Wilson) | 10/10 (72% a 100%) |
+| colidiu | 0/10 (0% a 28%) |
+| saiu_da_pista | 0/10 (0% a 28%) |
+| vel_media (media ± desvio-padrao) | 38.0 ± 0.4 km/h |
+| passos (media ± desvio-padrao) | 441 ± 80 |
+| recompensa (media ± desvio-padrao) | 495.6 ± 92.8 |
+| fracao_rota (media ± desvio-padrao) | 0.990 ± 0.003 |
+| erro_lat_medio_m (media ± desvio-padrao) | 0.085 ± 0.029 m |
+| erro_lat_max_m (media ± desvio-padrao) | 0.708 ± 0.429 m |
+| var_direcao (media ± desvio-padrao) | 0.0172 ± 0.0017 |
+
+Fim de cada episodio: 100 arrive_dest, 101 arrive_dest, 102 arrive_dest, 103 arrive_dest, 104 arrive_dest, 105 arrive_dest, 106 arrive_dest, 107 arrive_dest, 108 arrive_dest, 109 arrive_dest.
+
+Inferencia da rede: 1.9 ms por quadro (mediana de 4413 quadros, CPU).
+
+[regua] 10 episodios em 93 s; saidas em /home/rmv/tp5_clone_limpo/ros2_ws/log/tp5_extras/conducao/resultados (bc.csv, bc_resumo.md)
+[regua] pid kp=0.6 ki=0 kd=0.25 olhar=0 v=40: 10 episodios, sementes 100 a 109; MetaDrive, mapa SCSCS, 3 faixas, trafego 0, horizonte de 1000 passos, empurrao de +0.06 no volante do passo 40 ao 49
+[regua] ep 0 semente 100: arrive_dest  rota 0.991  vel 37.9 km/h  erro lateral medio 0.071 m (max 1.38)  464 passos em 0 s
+[regua] ep 1 semente 101: arrive_dest  rota 0.991  vel 38.1 km/h  erro lateral medio 0.068 m (max 1.41)  474 passos em 0 s
+[regua] ep 2 semente 102: arrive_dest  rota 0.991  vel 37.9 km/h  erro lateral medio 0.072 m (max 1.37)  449 passos em 0 s
+[regua] ep 3 semente 103: arrive_dest  rota 0.993  vel 38.4 km/h  erro lateral medio 0.064 m (max 1.36)  614 passos em 0 s
+[regua] ep 4 semente 104: arrive_dest  rota 0.991  vel 38.1 km/h  erro lateral medio 0.073 m (max 1.41)  468 passos em 0 s
+[regua] ep 5 semente 105: arrive_dest  rota 0.986  vel 37.2 km/h  erro lateral medio 0.078 m (max 1.39)  339 passos em 0 s
+[regua] ep 6 semente 106: arrive_dest  rota 0.990  vel 37.9 km/h  erro lateral medio 0.068 m (max 1.37)  472 passos em 0 s
+[regua] ep 7 semente 107: arrive_dest  rota 0.989  vel 37.6 km/h  erro lateral medio 0.081 m (max 1.40)  385 passos em 0 s
+[regua] ep 8 semente 108: arrive_dest  rota 0.987  vel 37.3 km/h  erro lateral medio 0.081 m (max 1.42)  337 passos em 0 s
+[regua] ep 9 semente 109: arrive_dest  rota 0.990  vel 37.8 km/h  erro lateral medio 0.070 m (max 1.36)  440 passos em 0 s
+
+# Regua da conducao: pid_empurrao
+
+Controlador: `pid kp=0.6 ki=0 kd=0.25 olhar=0 v=40`. Cenario: MetaDrive, mapa SCSCS, 3 faixas, trafego 0, horizonte de 1000 passos, empurrao de +0.06 no volante do passo 40 ao 49. Sementes 100 a 109.
+
+| medida | valor |
+|---|---|
+| episodios | 10 |
+| concluiu (intervalo de 95% de Wilson) | 10/10 (72% a 100%) |
+| colidiu | 0/10 (0% a 28%) |
+| saiu_da_pista | 0/10 (0% a 28%) |
+| vel_media (media ± desvio-padrao) | 37.8 ± 0.4 km/h |
+| passos (media ± desvio-padrao) | 444 ± 80 |
+| recompensa (media ± desvio-padrao) | 495.6 ± 92.6 |
+| fracao_rota (media ± desvio-padrao) | 0.990 ± 0.002 |
+| erro_lat_medio_m (media ± desvio-padrao) | 0.073 ± 0.006 m |
+| erro_lat_max_m (media ± desvio-padrao) | 1.386 ± 0.022 m |
+| var_direcao (media ± desvio-padrao) | 0.0127 ± 0.0038 |
+
+Fim de cada episodio: 100 arrive_dest, 101 arrive_dest, 102 arrive_dest, 103 arrive_dest, 104 arrive_dest, 105 arrive_dest, 106 arrive_dest, 107 arrive_dest, 108 arrive_dest, 109 arrive_dest.
+
+[regua] 10 episodios em 5 s; saidas em /home/rmv/tp5_clone_limpo/ros2_ws/log/tp5_extras/conducao/resultados (pid_empurrao.csv, pid_empurrao_resumo.md)
+E0000 00:00:1796049504.778572   10087 cuda_platform.cc:52] failed call to cuInit: INTERNAL: CUDA error: Failed call to cuInit: CUDA_ERROR_NO_DEVICE: no CUDA-capable device is detected
+[regua] bc bc.keras v=40: 10 episodios, sementes 100 a 109; MetaDrive, mapa SCSCS, 3 faixas, trafego 0, horizonte de 1000 passos, empurrao de +0.06 no volante do passo 40 ao 49
+Xlib:  extension "XFree86-DGA" missing on display ":0".
+[regua] ep 0 semente 100: arrive_dest  rota 0.991  vel 38.1 km/h  erro lateral medio 0.086 m (max 1.31)  461 passos em 9 s
+[regua] ep 1 semente 101: arrive_dest  rota 0.991  vel 38.2 km/h  erro lateral medio 0.095 m (max 1.38)  472 passos em 9 s
+[regua] ep 2 semente 102: arrive_dest  rota 0.991  vel 38.0 km/h  erro lateral medio 0.111 m (max 1.15)  447 passos em 7 s
+[regua] ep 3 semente 103: arrive_dest  rota 0.994  vel 38.5 km/h  erro lateral medio 0.120 m (max 1.11)  612 passos em 11 s
+[regua] ep 4 semente 104: arrive_dest  rota 0.992  vel 38.1 km/h  erro lateral medio 0.178 m (max 1.43)  467 passos em 8 s
+[regua] ep 5 semente 105: arrive_dest  rota 0.986  vel 37.3 km/h  erro lateral medio 0.126 m (max 1.26)  338 passos em 6 s
+[regua] ep 6 semente 106: arrive_dest  rota 0.992  vel 38.1 km/h  erro lateral medio 0.085 m (max 1.21)  470 passos em 9 s
+[regua] ep 7 semente 107: arrive_dest  rota 0.990  vel 37.8 km/h  erro lateral medio 0.105 m (max 1.29)  383 passos em 8 s
+[regua] ep 8 semente 108: arrive_dest  rota 0.985  vel 37.4 km/h  erro lateral medio 0.167 m (max 1.31)  336 passos em 6 s
+[regua] ep 9 semente 109: arrive_dest  rota 0.990  vel 37.9 km/h  erro lateral medio 0.102 m (max 1.10)  438 passos em 8 s
+
+# Regua da conducao: bc_empurrao
+
+Controlador: `bc bc.keras v=40`. Cenario: MetaDrive, mapa SCSCS, 3 faixas, trafego 0, horizonte de 1000 passos, empurrao de +0.06 no volante do passo 40 ao 49. Sementes 100 a 109.
+
+| medida | valor |
+|---|---|
+| episodios | 10 |
+| concluiu (intervalo de 95% de Wilson) | 10/10 (72% a 100%) |
+| colidiu | 0/10 (0% a 28%) |
+| saiu_da_pista | 0/10 (0% a 28%) |
+| vel_media (media ± desvio-padrao) | 38.0 ± 0.4 km/h |
+| passos (media ± desvio-padrao) | 442 ± 80 |
+| recompensa (media ± desvio-padrao) | 495.7 ± 92.8 |
+| fracao_rota (media ± desvio-padrao) | 0.990 ± 0.003 |
+| erro_lat_medio_m (media ± desvio-padrao) | 0.117 ± 0.032 m |
+| erro_lat_max_m (media ± desvio-padrao) | 1.254 ± 0.111 m |
+| var_direcao (media ± desvio-padrao) | 0.0223 ± 0.0031 |
+
+Fim de cada episodio: 100 arrive_dest, 101 arrive_dest, 102 arrive_dest, 103 arrive_dest, 104 arrive_dest, 105 arrive_dest, 106 arrive_dest, 107 arrive_dest, 108 arrive_dest, 109 arrive_dest.
+
+Inferencia da rede: 1.9 ms por quadro (mediana de 4424 quadros, CPU).
+
+[regua] 10 episodios em 106 s; saidas em /home/rmv/tp5_clone_limpo/ros2_ws/log/tp5_extras/conducao/resultados (bc_empurrao.csv, bc_empurrao_resumo.md)
+[coletar] 1000 quadros, um a cada 2 passos, piloto pid (pid kp=0.6 ki=0 kd=0.25 olhar=0 v=40); pasta /home/rmv/tp5_clone_limpo/ros2_ws/log/tp5_extras/sem_perturbacao/conducao/dataset
+Xlib:  extension "XFree86-DGA" missing on display ":0".
+[coletar] episodio 0 (semente 0): 233 quadros, fim por arrive_dest; total 233
+[coletar] episodio 1 (semente 1): 211 quadros, fim por arrive_dest; total 444
+[coletar] episodio 2 (semente 2): 221 quadros, fim por arrive_dest; total 665
+[coletar] episodio 3 (semente 3): 229 quadros, fim por arrive_dest; total 894
+[coletar] episodio 4 (semente 4): 106 quadros, fim por dataset completo; total 1000
+[coletar] 1000 quadros em 47 s (21.1 quadros/s) em /home/rmv/tp5_clone_limpo/ros2_ws/log/tp5_extras/sem_perturbacao/conducao/dataset
+# Dataset do Behavioral Cloning
+
+Relato do que ha em `dataset/acoes.csv`.
+
+| item | valor |
+|---|---|
+| quadros | 1000 |
+| episodios (sementes) | 5 (0 a 4) |
+| quadros por episodio | 233, 211, 221, 229, 106 |
+| piloto | pid (1000 quadros) |
+| abs(direcao) < 0.02 | 685 quadros (68%) |
+| esquerda (>= 0.02) / direita (<= -0.02) | 61 / 254 |
+| direcao: media, minimo, maximo | -0.0092, -0.294, +0.405 |
+| angulo das rodas: minimo, maximo | -11.8, +16.2 graus |
+| velocidade: media, minimo, maximo | 37.8, 0.0, 40.0 km/h |
+| quadros com o volante empurrado pelo coletor | 0 (0%) |
+| quadros em que o rotulo difere do volante aplicado | 0 |
+| desvio do centro: media de abs, maximo | 0.038 m, 0.44 m |
+| quadros a mais de 0,25 m / 0,5 m / 1,0 m do centro | 17 / 0 / 0 |
+
+Distribuicao da direcao (faixas de 0.02):
+
+```
+[-0.30, -0.28)     1 
+[-0.24, -0.22)     2 
+[-0.22, -0.20)     1 
+[-0.20, -0.18)     1 
+[-0.16, -0.14)     1 
+[-0.14, -0.12)     1 
+[-0.12, -0.10)     3 
+[-0.10, -0.08)     2 
+[-0.08, -0.06)   230 #######################
+[-0.06, -0.04)     6 #
+[-0.04, -0.02)     6 #
+[-0.02, +0.00)   502 ##################################################
+[+0.00, +0.02)   183 ##################
+[+0.02, +0.04)     6 #
+[+0.04, +0.06)     2 
+[+0.06, +0.08)     2 
+[+0.08, +0.10)     6 #
+[+0.10, +0.12)    20 ##
+[+0.12, +0.14)     7 #
+[+0.14, +0.16)     5 
+[+0.16, +0.18)     2 
+[+0.18, +0.20)     1 
+[+0.22, +0.24)     2 
+[+0.24, +0.26)     1 
+[+0.26, +0.28)     1 
+[+0.28, +0.30)     3 
+[+0.34, +0.36)     1 
+[+0.36, +0.38)     1 
+[+0.40, +0.42)     1 
+```
+
+[histograma] saidas em /home/rmv/tp5_clone_limpo/ros2_ws/log/tp5_extras/sem_perturbacao/conducao (dataset.md, histograma.png)
+[bc] TensorFlow 2.21.0, dispositivo: GPU (NVIDIA GeForce RTX 4070 Ti SUPER)
+[bc] dataset /home/rmv/tp5_clone_limpo/ros2_ws/log/tp5_extras/sem_perturbacao/conducao/dataset: 1000 quadros de 5 episodios, piloto pid; treino 1788 quadros (com os espelhados), validacao 106 (episodio 4)
+Epoch 1/40
+E0000 00:00:1796049664.646836   10326 node_def_util.cc:682] NodeDef mentions attribute use_unbounded_threadpool which is not in the op definition: Op<name=MapDataset; signature=input_dataset:variant, other_arguments: -> handle:variant; attr=f:func; attr=Targuments:list(type),min=0; attr=output_types:list(type),min=1; attr=output_shapes:list(shape),min=1; attr=use_inter_op_parallelism:bool,default=true; attr=preserve_cardinality:bool,default=false; attr=force_synchronous:bool,default=false; attr=metadata:string,default=""> This may be expected if your graph generating binary is newer  than this binary. Unknown attributes will be ignored. NodeDef: {{node ParallelMapDatasetV2/_15}}
+E0000 00:00:1796049670.546734   10326 node_def_util.cc:682] NodeDef mentions attribute use_unbounded_threadpool which is not in the op definition: Op<name=MapDataset; signature=input_dataset:variant, other_arguments: -> handle:variant; attr=f:func; attr=Targuments:list(type),min=0; attr=output_types:list(type),min=1; attr=output_shapes:list(shape),min=1; attr=use_inter_op_parallelism:bool,default=true; attr=preserve_cardinality:bool,default=false; attr=force_synchronous:bool,default=false; attr=metadata:string,default=""> This may be expected if your graph generating binary is newer  than this binary. Unknown attributes will be ignored. NodeDef: {{node ParallelMapDatasetV2/_15}}
+Epoch 2/40
+Epoch 3/40
+Epoch 4/40
+Epoch 5/40
+Epoch 6/40
+Epoch 7/40
+Epoch 8/40
+Epoch 9/40
+Epoch 10/40
+Epoch 11/40
+Epoch 12/40
+Epoch 13/40
+Epoch 14/40
+Epoch 15/40
+Epoch 16/40
+Epoch 17/40
+Epoch 18/40
+Epoch 19/40
+Epoch 20/40
+Epoch 21/40
+Epoch 22/40
+Epoch 23/40
+Epoch 24/40
+Epoch 25/40
+Epoch 26/40
+Epoch 27/40
+Epoch 28/40
+Epoch 29/40
+Epoch 30/40
+Epoch 31/40
+Epoch 32/40
+Epoch 33/40
+Epoch 34/40
+Epoch 35/40
+Epoch 36/40
+Epoch 37/40
+Epoch 38/40
+Epoch 39/40
+Epoch 40/40
+E0000 00:00:1796049825.734729   10326 node_def_util.cc:682] NodeDef mentions attribute use_unbounded_threadpool which is not in the op definition: Op<name=MapDataset; signature=input_dataset:variant, other_arguments: -> handle:variant; attr=f:func; attr=Targuments:list(type),min=0; attr=output_types:list(type),min=1; attr=output_shapes:list(shape),min=1; attr=use_inter_op_parallelism:bool,default=true; attr=preserve_cardinality:bool,default=false; attr=force_synchronous:bool,default=false; attr=metadata:string,default=""> This may be expected if your graph generating binary is newer  than this binary. Unknown attributes will be ignored. NodeDef: {{node ParallelMapDatasetV2/_14}}
+
+Behavioral Cloning: CNN que preve a direcao (MAE em unidades de volante)
+dados    : 1000 quadros, 5 episodios, piloto pid
+treino   : 1788 quadros (com os espelhados); validacao: episodio 4, 106 quadros (64 de reta, 42 de curva)
+rede     : 187889 parametros; entrada 35x80x3; 40 epocas (melhor: 38); lote 32; Adam 0.0003; GPU (NVIDIA GeForce RTX 4070 Ti SUPER); TensorFlow 2.21.0; 161 s
+
+                      MAE treino   MAE validacao     reta    curva
+rede (BC)                 0.0058          0.0048   0.0020   0.0090
+sempre a media (-0.007)        -          0.0289   0.0070   0.0622
+sempre zero                    -          0.0274
+
+[bc] saidas em /home/rmv/tp5_clone_limpo/ros2_ws/log/tp5_extras/sem_perturbacao/conducao/bc
+E0000 00:00:1796049829.040789   14796 cuda_platform.cc:52] failed call to cuInit: INTERNAL: CUDA error: Failed call to cuInit: CUDA_ERROR_NO_DEVICE: no CUDA-capable device is detected
+[regua] bc bc.keras v=40: 10 episodios, sementes 100 a 109; MetaDrive, mapa SCSCS, 3 faixas, trafego 0, horizonte de 1000 passos
+Xlib:  extension "XFree86-DGA" missing on display ":0".
+[regua] ep 0 semente 100: out_of_road  rota 0.449  vel 36.2 km/h  erro lateral medio 0.267 m (max 3.76)  214 passos em 4 s
+[regua] ep 1 semente 101: out_of_road  rota 0.290  vel 34.8 km/h  erro lateral medio 0.292 m (max 3.74)  148 passos em 3 s
+[regua] ep 2 semente 102: arrive_dest  rota 0.991  vel 38.1 km/h  erro lateral medio 0.220 m (max 0.89)  447 passos em 8 s
+[regua] ep 3 semente 103: out_of_road  rota 0.269  vel 35.4 km/h  erro lateral medio 0.279 m (max 3.86)  180 passos em 3 s
+[regua] ep 4 semente 104: arrive_dest  rota 0.992  vel 38.3 km/h  erro lateral medio 0.097 m (max 0.62)  466 passos em 8 s
+[regua] ep 5 semente 105: arrive_dest  rota 0.987  vel 37.6 km/h  erro lateral medio 0.124 m (max 0.81)  336 passos em 6 s
+[regua] ep 6 semente 106: out_of_road  rota 0.344  vel 35.3 km/h  erro lateral medio 0.254 m (max 3.77)  173 passos em 3 s
+[regua] ep 7 semente 107: out_of_road  rota 0.303  vel 33.9 km/h  erro lateral medio 0.278 m (max 3.81)  127 passos em 3 s
+[regua] ep 8 semente 108: arrive_dest  rota 0.986  vel 37.7 km/h  erro lateral medio 0.108 m (max 0.76)  333 passos em 6 s
+[regua] ep 9 semente 109: out_of_road  rota 0.313  vel 34.4 km/h  erro lateral medio 0.269 m (max 3.74)  149 passos em 3 s
+
+# Regua da conducao: bc_sem_perturbacao
+
+Controlador: `bc bc.keras v=40`. Cenario: MetaDrive, mapa SCSCS, 3 faixas, trafego 0, horizonte de 1000 passos. Sementes 100 a 109.
+
+| medida | valor |
+|---|---|
+| episodios | 10 |
+| concluiu (intervalo de 95% de Wilson) | 4/10 (17% a 69%) |
+| colidiu | 0/10 (0% a 28%) |
+| saiu_da_pista | 6/10 (31% a 83%) |
+| vel_media (media ± desvio-padrao) | 36.2 ± 1.7 km/h |
+| passos (media ± desvio-padrao) | 257 ± 128 |
+| recompensa (media ± desvio-padrao) | 273.7 ± 155.3 |
+| fracao_rota (media ± desvio-padrao) | 0.592 ± 0.345 |
+| erro_lat_medio_m (media ± desvio-padrao) | 0.219 ± 0.078 m |
+| erro_lat_max_m (media ± desvio-padrao) | 2.574 ± 1.555 m |
+| var_direcao (media ± desvio-padrao) | 0.0059 ± 0.0012 |
+
+Fim de cada episodio: 100 out_of_road, 101 out_of_road, 102 arrive_dest, 103 out_of_road, 104 arrive_dest, 105 arrive_dest, 106 out_of_road, 107 out_of_road, 108 arrive_dest, 109 out_of_road.
+
+Inferencia da rede: 1.9 ms por quadro (mediana de 2573 quadros, CPU).
+
+[regua] 10 episodios em 76 s; saidas em /home/rmv/tp5_clone_limpo/ros2_ws/log/tp5_extras/conducao/resultados (bc_sem_perturbacao.csv, bc_sem_perturbacao_resumo.md)
+E0000 00:00:1796049907.060902   14941 cuda_platform.cc:52] failed call to cuInit: INTERNAL: CUDA error: Failed call to cuInit: CUDA_ERROR_NO_DEVICE: no CUDA-capable device is detected
+[regua] bc bc.keras v=40: 10 episodios, sementes 100 a 109; MetaDrive, mapa SCSCS, 3 faixas, trafego 0, horizonte de 1000 passos, empurrao de +0.06 no volante do passo 40 ao 49
+Xlib:  extension "XFree86-DGA" missing on display ":0".
+[regua] ep 0 semente 100: out_of_road  rota 0.249  vel 33.8 km/h  erro lateral medio 1.978 m (max 3.96)  129 passos em 2 s
+[regua] ep 1 semente 101: out_of_road  rota 0.239  vel 33.9 km/h  erro lateral medio 1.999 m (max 4.11)  126 passos em 2 s
+[regua] ep 2 semente 102: arrive_dest  rota 0.989  vel 38.1 km/h  erro lateral medio 0.807 m (max 3.70)  446 passos em 9 s
+[regua] ep 3 semente 103: out_of_road  rota 0.218  vel 34.5 km/h  erro lateral medio 2.227 m (max 4.09)  151 passos em 3 s
+[regua] ep 4 semente 104: out_of_road  rota 0.258  vel 34.3 km/h  erro lateral medio 1.800 m (max 3.72)  137 passos em 2 s
+[regua] ep 5 semente 105: out_of_road  rota 0.358  vel 34.0 km/h  erro lateral medio 1.913 m (max 3.80)  133 passos em 2 s
+[regua] ep 6 semente 106: out_of_road  rota 0.290  vel 34.5 km/h  erro lateral medio 2.176 m (max 4.03)  150 passos em 3 s
+[regua] ep 7 semente 107: out_of_road  rota 0.259  vel 33.0 km/h  erro lateral medio 1.870 m (max 4.03)  112 passos em 2 s
+[regua] ep 8 semente 108: out_of_road  rota 0.338  vel 34.0 km/h  erro lateral medio 1.819 m (max 3.91)  125 passos em 2 s
+[regua] ep 9 semente 109: out_of_road  rota 0.270  vel 33.7 km/h  erro lateral medio 2.030 m (max 3.98)  132 passos em 3 s
+
+# Regua da conducao: bc_sem_perturbacao_empurrao
+
+Controlador: `bc bc.keras v=40`. Cenario: MetaDrive, mapa SCSCS, 3 faixas, trafego 0, horizonte de 1000 passos, empurrao de +0.06 no volante do passo 40 ao 49. Sementes 100 a 109.
+
+| medida | valor |
+|---|---|
+| episodios | 10 |
+| concluiu (intervalo de 95% de Wilson) | 1/10 (2% a 40%) |
+| colidiu | 0/10 (0% a 28%) |
+| saiu_da_pista | 9/10 (60% a 98%) |
+| vel_media (media ± desvio-padrao) | 34.4 ± 1.4 km/h |
+| passos (media ± desvio-padrao) | 164 ± 100 |
+| recompensa (media ± desvio-padrao) | 160.9 ± 119.4 |
+| fracao_rota (media ± desvio-padrao) | 0.347 ± 0.230 |
+| erro_lat_medio_m (media ± desvio-padrao) | 1.862 ± 0.396 m |
+| erro_lat_max_m (media ± desvio-padrao) | 3.933 ± 0.148 m |
+| var_direcao (media ± desvio-padrao) | 0.0078 ± 0.0015 |
+
+Fim de cada episodio: 100 out_of_road, 101 out_of_road, 102 arrive_dest, 103 out_of_road, 104 out_of_road, 105 out_of_road, 106 out_of_road, 107 out_of_road, 108 out_of_road, 109 out_of_road.
+
+Inferencia da rede: 1.9 ms por quadro (mediana de 1641 quadros, CPU).
+
+[regua] 10 episodios em 58 s; saidas em /home/rmv/tp5_clone_limpo/ros2_ws/log/tp5_extras/conducao/resultados (bc_sem_perturbacao_empurrao.csv, bc_sem_perturbacao_empurrao_resumo.md)
+[regua] figura em /home/rmv/tp5_clone_limpo/ros2_ws/log/tp5_extras/conducao/resultados/empurrao.png
+
+[tp5_extras] ===== ppo =====
+/home/rmv/tp5_clone_limpo/ros2_ws/.venv_tp5_rl/lib/python3.10/site-packages/stable_baselines3/common/on_policy_algorithm.py:150: UserWarning: You are trying to run PPO on the GPU, but it is primarily intended to run on the CPU when not using a CNN policy (you are using ActorCriticPolicy which should be a MlpPolicy). See https://github.com/DLR-RM/stable-baselines3/issues/1245 for more info. You can pass `device='cpu'` or `export CUDA_VISIBLE_DEVICES=` to force using the CPU.Note: The model will train, but the GPU utilization will be poor and the training might take longer than on CPU.
+  warnings.warn(
+[ppo] treino PPO: highway-fast-v0 em 8 processo(s), alvo 300000 passos (faltam 300000), semente 7
+[ppo] hiperparametros: taxa 0.0005, 768 passos por coleta, lote 64, 10 epocas, gamma 0.8, rede [256, 256]
+[ppo] dispositivo: GPU (NVIDIA GeForce RTX 4070 Ti SUPER); PyTorch 2.14.0+cu130, Stable Baselines3 2.9.2, 1 thread(s) de CPU
+[ppo] a primeira linha de progresso sai em 60 s; Ctrl+C interrompe e grava o modelo
+[ppo] passos    4992/300000    83.2 passos/s  decorrido 1min 00s  falta ~59min 07s  ultimos 50 ep: recompensa 16.64, bateu 58%
+[ppo] passos   10320/300000    86.0 passos/s  decorrido 2min 00s  falta ~56min 10s  ultimos 50 ep: recompensa 17.62, bateu 48%
+[ppo] passos   15368/300000    83.8 passos/s  decorrido 3min 03s  falta ~56min 38s  ultimos 50 ep: recompensa 18.47, bateu 36%
+[ppo] passos   21200/300000    87.1 passos/s  decorrido 4min 04s  falta ~53min 22s  ultimos 50 ep: recompensa 18.15, bateu 40%
+[ppo] passos   27656/300000    90.6 passos/s  decorrido 5min 05s  falta ~50min 07s  ultimos 50 ep: recompensa 17.17, bateu 48%
+[ppo] passos   34568/300000    93.5 passos/s  decorrido 6min 10s  falta ~47min 18s  ultimos 50 ep: recompensa 17.36, bateu 58%
+[ppo] passos   41112/300000    95.7 passos/s  decorrido 7min 10s  falta ~45min 05s  ultimos 50 ep: recompensa 16.82, bateu 50%
+[ppo] passos   46960/300000    95.9 passos/s  decorrido 8min 10s  falta ~43min 58s  ultimos 50 ep: recompensa 16.06, bateu 52%
+[ppo] passos   53000/300000    95.8 passos/s  decorrido 9min 13s  falta ~42min 59s  ultimos 50 ep: recompensa 17.98, bateu 50%
+[ppo] passos   59144/300000    95.4 passos/s  decorrido 10min 20s  falta ~42min 05s  ultimos 50 ep: recompensa 18.51, bateu 40%
+[ppo] passos   65136/300000    95.8 passos/s  decorrido 11min 20s  falta ~40min 52s  ultimos 50 ep: recompensa 17.24, bateu 46%
+[ppo] passos   70152/300000    94.8 passos/s  decorrido 12min 20s  falta ~40min 24s  ultimos 50 ep: recompensa 17.92, bateu 44%
+[ppo] passos   75760/300000    94.7 passos/s  decorrido 13min 20s  falta ~39min 28s  ultimos 50 ep: recompensa 19.25, bateu 34%
+[ppo] passos   81416/300000    94.4 passos/s  decorrido 14min 22s  falta ~38min 35s  ultimos 50 ep: recompensa 20.09, bateu 32%
+[ppo] passos   87160/300000    94.5 passos/s  decorrido 15min 22s  falta ~37min 32s  ultimos 50 ep: recompensa 18.56, bateu 40%
+[ppo] passos   94544/300000    96.3 passos/s  decorrido 16min 22s  falta ~35min 34s  ultimos 50 ep: recompensa 17.03, bateu 48%
+[ppo] passos  101384/300000    97.0 passos/s  decorrido 17min 25s  falta ~34min 07s  ultimos 50 ep: recompensa 20.63, bateu 36%
+[ppo] passos  108296/300000    98.0 passos/s  decorrido 18min 25s  falta ~32min 37s  ultimos 50 ep: recompensa 18.57, bateu 50%
+[ppo] passos  115608/300000    99.2 passos/s  decorrido 19min 25s  falta ~30min 59s  ultimos 50 ep: recompensa 16.50, bateu 52%
+[ppo] passos  122120/300000    99.6 passos/s  decorrido 20min 26s  falta ~29min 46s  ultimos 50 ep: recompensa 19.98, bateu 38%
+[ppo] passos  127616/300000    99.2 passos/s  decorrido 21min 26s  falta ~28min 57s  ultimos 50 ep: recompensa 19.39, bateu 40%
+[ppo] passos  134992/300000   100.3 passos/s  decorrido 22min 26s  falta ~27min 25s  ultimos 50 ep: recompensa 18.91, bateu 34%
+[ppo] passos  142696/300000   101.5 passos/s  decorrido 23min 26s  falta ~25min 50s  ultimos 50 ep: recompensa 19.74, bateu 32%
+[ppo] passos  149184/300000   101.8 passos/s  decorrido 24min 26s  falta ~24min 42s  ultimos 50 ep: recompensa 16.09, bateu 58%
+[ppo] passos  160520/300000   105.1 passos/s  decorrido 25min 27s  falta ~22min 07s  ultimos 50 ep: recompensa 17.17, bateu 58%
+[ppo] passos  167432/300000   105.3 passos/s  decorrido 26min 30s  falta ~20min 59s  ultimos 50 ep: recompensa 19.07, bateu 40%
+[ppo] passos  172808/300000   104.6 passos/s  decorrido 27min 33s  falta ~20min 16s  ultimos 50 ep: recompensa 16.91, bateu 56%
+[ppo] passos  178184/300000   103.6 passos/s  decorrido 28min 39s  falta ~19min 35s  ultimos 50 ep: recompensa 18.07, bateu 46%
+[ppo] passos  183376/300000   103.1 passos/s  decorrido 29min 39s  falta ~18min 52s  ultimos 50 ep: recompensa 16.92, bateu 54%
+[ppo] passos  188936/300000   102.5 passos/s  decorrido 30min 43s  falta ~18min 04s  ultimos 50 ep: recompensa 18.82, bateu 44%
+[ppo] passos  195080/300000   102.3 passos/s  decorrido 31min 46s  falta ~17min 05s  ultimos 50 ep: recompensa 18.23, bateu 42%
+[ppo] passos  201224/300000   102.3 passos/s  decorrido 32min 47s  falta ~16min 06s  ultimos 50 ep: recompensa 19.15, bateu 40%
+[ppo] passos  208136/300000   102.6 passos/s  decorrido 33min 50s  falta ~14min 56s  ultimos 50 ep: recompensa 17.34, bateu 54%
+[ppo] passos  215816/300000   103.3 passos/s  decorrido 34min 50s  falta ~13min 35s  ultimos 50 ep: recompensa 18.25, bateu 44%
+[ppo] passos  222728/300000   103.5 passos/s  decorrido 35min 52s  falta ~12min 27s  ultimos 50 ep: recompensa 19.24, bateu 44%
+[ppo] passos  228624/300000   103.4 passos/s  decorrido 36min 52s  falta ~11min 31s  ultimos 50 ep: recompensa 18.56, bateu 48%
+[ppo] passos  235016/300000   103.2 passos/s  decorrido 37min 57s  falta ~10min 30s  ultimos 50 ep: recompensa 19.05, bateu 38%
+[ppo] passos  240392/300000   102.8 passos/s  decorrido 38min 58s  falta ~9min 40s  ultimos 50 ep: recompensa 18.11, bateu 46%
+[ppo] passos  246536/300000   102.7 passos/s  decorrido 40min 01s  falta ~8min 41s  ultimos 50 ep: recompensa 17.47, bateu 46%
+[ppo] passos  251696/300000   102.3 passos/s  decorrido 41min 01s  falta ~7min 52s  ultimos 50 ep: recompensa 18.48, bateu 46%
+[ppo] passos  256632/300000   101.8 passos/s  decorrido 42min 01s  falta ~7min 06s  ultimos 50 ep: recompensa 19.92, bateu 32%
+[ppo] passos  264200/300000   102.2 passos/s  decorrido 43min 04s  falta ~5min 50s  ultimos 50 ep: recompensa 19.43, bateu 40%
+[ppo] passos  271112/300000   102.5 passos/s  decorrido 44min 06s  falta ~4min 42s  ultimos 50 ep: recompensa 18.72, bateu 44%
+[ppo] passos  280928/300000   103.8 passos/s  decorrido 45min 06s  falta ~3min 04s  ultimos 50 ep: recompensa 19.13, bateu 36%
+[ppo] passos  289856/300000   104.8 passos/s  decorrido 46min 06s  falta ~1min 37s  ultimos 50 ep: recompensa 20.18, bateu 40%
+[ppo] passos  297040/300000   105.1 passos/s  decorrido 47min 06s  falta ~0min 28s  ultimos 50 ep: recompensa 19.04, bateu 40%
+[ppo] passos  300288/300000   105.2 passos/s  decorrido 47min 35s  falta ~0min 00s  ultimos 50 ep: recompensa 18.94, bateu 42%
+[ppo] fim: 300288 passos em 47min 35s (105.2 passos/s) em GPU (NVIDIA GeForce RTX 4070 Ti SUPER); modelo em /home/rmv/tp5_clone_limpo/ros2_ws/log/tp5_extras/ppo/modelo_final.zip
+[ppo] modelo /home/rmv/tp5_clone_limpo/ros2_ws/log/tp5_extras/ppo/modelo_final.zip (300288 passos de treino); ambiente highway-fast-v0; 10 episodios, sementes 1000 a 1009
+
+Avaliacao no highway-fast-v0: 10 episodios (sementes 1000 a 1009), modelo com 300288 passos de treino
+taxas com o intervalo de 95% de Wilson; demais colunas: media +- desvio-padrao
+
+  politica          concluiu              colidiu               vel_media (km/h)   recompensa      passos
+  ppo               9/10 (60% a 98%)      1/10 (2% a 40%)        84.4 +-  6.9      23.43 +- 3.51   28.6
+  aleatoria         0/10 (0% a 28%)       10/10 (72% a 100%)     89.6 +- 10.3       7.89 +- 5.21   10.3
+  idle              1/10 (2% a 40%)       9/10 (60% a 98%)       87.4 +-  1.8      13.82 +- 6.28   17.3
+
+  o que cada politica fez (soma dos episodios):
+  ppo               faixa da direita  99% do tempo, 1.0 trocas de faixa por episodio, LANE_LEFT=0 IDLE=4 LANE_RIGHT=87 FASTER=88 SLOWER=107
+  aleatoria         faixa da direita  27% do tempo, 2.8 trocas de faixa por episodio, LANE_LEFT=20 IDLE=23 LANE_RIGHT=17 FASTER=27 SLOWER=16
+  idle              faixa da direita  30% do tempo, 0.0 trocas de faixa por episodio, LANE_LEFT=0 IDLE=173 LANE_RIGHT=0 FASTER=0 SLOWER=0
+
+[ppo] curva de treino em /home/rmv/tp5_clone_limpo/ros2_ws/log/tp5_extras/ppo/ppo_curva.png
+[ppo] saidas em /home/rmv/tp5_clone_limpo/ros2_ws/log/tp5_extras/ppo/avaliacao
+[ppo] modelo /home/rmv/tp5_clone_limpo/ros2_ws/log/tp5_extras/ppo/modelo_final.zip (300288 passos de treino); ambiente highway-fast-v0; 50 episodios, sementes 1000 a 1049
+
+Avaliacao no highway-fast-v0: 50 episodios (sementes 1000 a 1049), modelo com 300288 passos de treino
+taxas com o intervalo de 95% de Wilson; demais colunas: media +- desvio-padrao
+
+  politica          concluiu              colidiu               vel_media (km/h)   recompensa      passos
+  ppo               36/50 (58% a 83%)     14/50 (17% a 42%)      83.1 +-  5.8      21.20 +- 5.23   26.5
+  aleatoria         0/50 (0% a 7%)        50/50 (93% a 100%)     86.6 +-  8.6       7.94 +- 5.44   10.6
+  idle              4/50 (3% a 19%)       46/50 (81% a 97%)      87.4 +-  2.2      12.86 +- 6.53   16.2
+  ppo_estocastico   37/50 (60% a 84%)     13/50 (16% a 40%)      83.7 +-  6.0      20.92 +- 5.82   26.0
+
+  o que cada politica fez (soma dos episodios):
+  ppo               faixa da direita  90% do tempo, 0.9 trocas de faixa por episodio, LANE_LEFT=7 IDLE=16 LANE_RIGHT=286 FASTER=349 SLOWER=665
+  aleatoria         faixa da direita  40% do tempo, 2.5 trocas de faixa por episodio, LANE_LEFT=95 IDLE=114 LANE_RIGHT=99 FASTER=114 SLOWER=108
+  idle              faixa da direita  34% do tempo, 0.0 trocas de faixa por episodio, LANE_LEFT=0 IDLE=810 LANE_RIGHT=0 FASTER=0 SLOWER=0
+  ppo_estocastico   faixa da direita  90% do tempo, 0.9 trocas de faixa por episodio, LANE_LEFT=7 IDLE=41 LANE_RIGHT=225 FASTER=352 SLOWER=674
+
+[ppo] saidas em /home/rmv/tp5_clone_limpo/ros2_ws/log/tp5_extras/ppo/avaliacao_50
+
+[tp5_extras] ===== comparar =====
+# PID x Behavioral Cloning x PPO
+
+Taxas com o intervalo de 95% de Wilson; velocidade: media ± desvio-padrao entre episodios. Cada controlador so se compara com os do mesmo simulador.
+
+| simulador | controlador | episodios (sementes) | concluiu a rota | colidiu | saiu da pista | velocidade media (km/h) |
+|---|---|---|---|---|---|---|
+| MetaDrive (mapa SCSCS com curvas, 3 faixas, sem tráfego) | PID | 10 (100 a 109) | 10/10 (72% a 100%) | 0/10 (0% a 28%) | 0/10 (0% a 28%) | 38.1 ± 0.3 |
+| MetaDrive (mapa SCSCS com curvas, 3 faixas, sem tráfego) | BC | 10 (100 a 109) | 10/10 (72% a 100%) | 0/10 (0% a 28%) | 0/10 (0% a 28%) | 38.0 ± 0.4 |
+| MetaDrive (mapa SCSCS com curvas, 3 faixas, sem tráfego) | BC (piloto sem perturbação) | 10 (100 a 109) | 4/10 (17% a 69%) | 0/10 (0% a 28%) | 6/10 (31% a 83%) | 36.2 ± 1.7 |
+| MetaDrive (mapa SCSCS com curvas, 3 faixas, sem tráfego) | volante parado | 10 (100 a 109) | 0/10 (0% a 28%) | 0/10 (0% a 28%) | 10/10 (72% a 100%) | 33.9 ± 0.4 |
+| highway-env (highway-fast-v0: rodovia reta, 3 faixas, 20 carros) | PPO | 10 (1000 a 1009) | 9/10 (60% a 98%) | 1/10 (2% a 40%) | - | 84.4 ± 6.9 |
+| highway-env (highway-fast-v0: rodovia reta, 3 faixas, 20 carros) | IDLE | 10 (1000 a 1009) | 1/10 (2% a 40%) | 9/10 (60% a 98%) | - | 87.4 ± 1.8 |
+| highway-env (highway-fast-v0: rodovia reta, 3 faixas, 20 carros) | aleatória | 10 (1000 a 1009) | 0/10 (0% a 28%) | 10/10 (72% a 100%) | - | 89.6 ± 10.3 |
+
+## Pares que estes episodios nao separam
+
+- MetaDrive, "concluiu a rota": BC (piloto sem perturbação) 4/10 e volante parado 0/10 tem intervalos que se sobrepoem.
+- MetaDrive, "saiu da pista": BC (piloto sem perturbação) 6/10 e volante parado 10/10 tem intervalos que se sobrepoem.
+- highway-env, "concluiu a rota": IDLE 1/10 e aleatória 0/10 tem intervalos que se sobrepoem.
+- highway-env, "colidiu": IDLE 9/10 e aleatória 10/10 tem intervalos que se sobrepoem.
+
+Contagens iguais (por exemplo 10/10 e 10/10) tambem nao provam que dois controladores sao iguais: dizem que estes episodios nao mostraram diferenca.
+
+[comparar] saidas em /home/rmv/tp5_clone_limpo/ros2_ws/log/tp5_extras/comparativo (barras.png, comparativo.md)
+
+[tp5_extras] saidas em /home/rmv/tp5_clone_limpo/ros2_ws/log/tp5_extras:
+   ros2_ws/log/tp5_extras/manipulador/poses_destino.txt
+   ros2_ws/log/tp5_extras/manipulador/pegar_e_soltar.txt
+   ros2_ws/log/tp5_extras/manipulador/cinematica_inversa.txt
+   ros2_ws/log/tp5_extras/drone/bag_voo
+   ros2_ws/log/tp5_extras/drone/trajetoria_3d.png
+   ros2_ws/log/tp5_extras/drone/altitude_distancia.png
+   ros2_ws/log/tp5_extras/drone/resumo_voo.txt
+   ros2_ws/log/tp5_extras/conducao/resultados/pid_varredura.md
+   ros2_ws/log/tp5_extras/conducao/dataset/acoes.csv
+   ros2_ws/log/tp5_extras/conducao/dataset.md
+   ros2_ws/log/tp5_extras/conducao/histograma.png
+   ros2_ws/log/tp5_extras/conducao/bc/bc.keras
+   ros2_ws/log/tp5_extras/conducao/bc/bc_curvas.png
+   ros2_ws/log/tp5_extras/conducao/bc/bc_tabela.txt
+   ros2_ws/log/tp5_extras/conducao/resultados/pid_resumo.md
+   ros2_ws/log/tp5_extras/conducao/resultados/bc_resumo.md
+   ros2_ws/log/tp5_extras/conducao/resultados/constante_resumo.md
+   ros2_ws/log/tp5_extras/conducao/resultados/empurrao.png
+   ros2_ws/log/tp5_extras/ppo/modelo_final.zip
+   ros2_ws/log/tp5_extras/ppo/treino.log
+   ros2_ws/log/tp5_extras/ppo/ppo_curva.png
+   ros2_ws/log/tp5_extras/ppo/avaliacao/resumo.txt
+   ros2_ws/log/tp5_extras/ppo/avaliacao_50/resumo.txt
+   ros2_ws/log/tp5_extras/comparativo/barras.png
+   ros2_ws/log/tp5_extras/comparativo/comparativo.md
+[tp5_extras] concluido
+
+[reproduzir] concluído (código 0)
+
+real	70m10.020s
+user	57m23.643s
+sys	5m25.728s

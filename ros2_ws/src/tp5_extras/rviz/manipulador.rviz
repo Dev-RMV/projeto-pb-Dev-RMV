@@ -1,0 +1,96 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+    Property Tree Widget:
+      Expanded:
+        - /MotionPlanning1
+        - /MotionPlanning1/Planned Path1
+      Splitter Ratio: 0.5
+Visualization Manager:
+  Class: ""
+  Displays:
+    - Alpha: 0.5
+      Cell Size: 0.25
+      Class: rviz_default_plugins/Grid
+      Color: 110; 110; 115
+      Enabled: true
+      Name: Grid
+      Plane Cell Count: 12
+      Value: true
+    - Class: moveit_rviz_plugin/MotionPlanning
+      Enabled: true
+      Name: MotionPlanning
+      Planned Path:
+        Loop Animation: false
+        Robot Alpha: 0.3
+        Show Robot Visual: true
+        Show Trail: true
+        State Display Time: 0.05 s
+        Trail Step Size: 8
+        Trajectory Topic: display_planned_path
+      Planning Request:
+        Planning Group: panda_arm
+        Query Goal State: false
+        Query Start State: false
+      Planning Scene Topic: monitored_planning_scene
+      Robot Description: robot_description
+      Scene Geometry:
+        Scene Alpha: 0.9
+        Show Scene Geometry: true
+      Scene Robot:
+        Robot Alpha: 1
+        Show Robot Visual: true
+      Value: true
+    - Class: moveit_rviz_plugin/RobotState
+      Enabled: true
+      Name: Solucao da cinematica inversa
+      Robot Alpha: 0.35
+      Robot Description: robot_description
+      Robot State Topic: display_robot_state
+      Show Highlights: false
+      Value: true
+    - Class: rviz_default_plugins/MarkerArray
+      Enabled: true
+      Name: Poses destino
+      Topic:
+        Depth: 5
+        Durability Policy: Transient Local
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /manipulador/marcadores
+      Value: true
+  Enabled: true
+  Global Options:
+    Background Color: 48; 48; 48
+    Fixed Frame: panda_link0
+    Frame Rate: 30
+  Name: root
+  Tools:
+    - Class: rviz_default_plugins/Interact
+      Hide Inactive Objects: true
+    - Class: rviz_default_plugins/MoveCamera
+    - Class: rviz_default_plugins/Select
+  Transformation:
+    Current:
+      Class: rviz_default_plugins/TF
+  Value: true
+  Views:
+    Current:
+      Class: rviz_default_plugins/Orbit
+      Distance: 2.0
+      Focal Point:
+        X: 0.4000000059604645
+        Y: 0
+        Z: 0.15000000596046448
+      Name: Current View
+      Near Clip Distance: 0.009999999776482582
+      Pitch: 0.8199999928474426
+      Target Frame: <Fixed Frame>
+      Value: Orbit (rviz)
+      Yaw: 0.10000000149011612
+    Saved: ~
+Window Geometry:
+  Height: 1000
+  Width: 1600
+  X: 0
+  Y: 0

@@ -1,0 +1,38 @@
+Pick-and-place: 3 peca(s) da coleta (y = -0.30) para os suportes (y = +0.30), com o anteparo no meio
+inicio: ready planejamento SUCCESS (0.014 s, 2 pontos, 0.00 rad, 0.0 s de movimento), execucao SUCCESS (1)
+cena: bancada, anteparo, 3 suportes e 3 pecas: success = True
+peca_1 passo  1 abrir   garra -> 0.040 m por dedo: chegou
+peca_1 passo  2 acima   planejamento SUCCESS (0.029 s, 44 pontos, 4.19 rad, 4.2 s de movimento), execucao SUCCESS (1)
+peca_1 passo  3 descer  planejamento SUCCESS (0.005 s, 13 pontos, 0.59 rad, 1.1 s de movimento), execucao SUCCESS (1)
+peca_1 passo  4 anexar  peca presa a mao: success = True
+peca_1 passo  5 fechar  garra -> 0.021 m por dedo: chegou
+peca_1 passo  6 subir   planejamento SUCCESS (0.003 s, 13 pontos, 0.58 rad, 1.1 s de movimento), execucao SUCCESS (1)
+peca_1 passo  7 levar   planejamento SUCCESS (0.038 s, 30 pontos, 2.53 rad, 2.9 s de movimento), execucao SUCCESS (1)
+peca_1 passo  8 descer  planejamento SUCCESS (0.003 s, 16 pontos, 0.96 rad, 1.4 s de movimento), execucao SUCCESS (1)
+peca_1 passo  9 abrir   garra -> 0.040 m por dedo: chegou
+peca_1 passo 10 soltar  peca de volta a cena, no suporte_1: success = True
+peca_1 passo 11 recuar  planejamento SUCCESS (0.002 s, 16 pontos, 1.03 rad, 1.4 s de movimento), execucao SUCCESS (1)
+peca_2 passo  1 abrir   garra -> 0.040 m por dedo: chegou
+peca_2 passo  2 acima   planejamento SUCCESS (0.035 s, 39 pontos, 4.16 rad, 3.8 s de movimento), execucao SUCCESS (1)
+peca_2 passo  3 descer  planejamento SUCCESS (0.003 s, 11 pontos, 0.43 rad, 1.0 s de movimento), execucao SUCCESS (1)
+peca_2 passo  4 anexar  peca presa a mao: success = True
+peca_2 passo  5 fechar  garra -> 0.021 m por dedo: chegou
+peca_2 passo  6 subir   planejamento SUCCESS (0.002 s, 11 pontos, 0.44 rad, 1.0 s de movimento), execucao SUCCESS (1)
+peca_2 passo  7 levar   planejamento SUCCESS (0.043 s, 40 pontos, 3.38 rad, 3.8 s de movimento), execucao SUCCESS (1)
+peca_2 passo  8 descer  planejamento SUCCESS (0.002 s, 10 pontos, 0.40 rad, 0.9 s de movimento), execucao SUCCESS (1)
+peca_2 passo  9 abrir   garra -> 0.040 m por dedo: chegou
+peca_2 passo 10 soltar  peca de volta a cena, no suporte_2: success = True
+peca_2 passo 11 recuar  planejamento SUCCESS (0.002 s, 10 pontos, 0.40 rad, 0.9 s de movimento), execucao SUCCESS (1)
+peca_3 passo  1 abrir   garra -> 0.040 m por dedo: chegou
+peca_3 passo  2 acima   planejamento SUCCESS (0.036 s, 31 pontos, 2.31 rad, 3.0 s de movimento), execucao SUCCESS (1)
+peca_3 passo  3 descer  planejamento SUCCESS (0.002 s, 10 pontos, 0.29 rad, 0.9 s de movimento), execucao SUCCESS (1)
+peca_3 passo  4 anexar  peca presa a mao: success = True
+peca_3 passo  5 fechar  garra -> 0.021 m por dedo: chegou
+peca_3 passo  6 subir   planejamento SUCCESS (0.002 s, 10 pontos, 0.29 rad, 0.9 s de movimento), execucao SUCCESS (1)
+peca_3 passo  7 levar   planejamento SUCCESS (0.038 s, 34 pontos, 3.02 rad, 3.2 s de movimento), execucao SUCCESS (1)
+peca_3 passo  8 descer  planejamento SUCCESS (0.002 s, 8 pontos, 0.29 rad, 0.7 s de movimento), execucao SUCCESS (1)
+peca_3 passo  9 abrir   garra -> 0.040 m por dedo: chegou
+peca_3 passo 10 soltar  peca de volta a cena, no suporte_3: success = True
+peca_3 passo 11 recuar  planejamento SUCCESS (0.002 s, 8 pontos, 0.30 rad, 0.7 s de movimento), execucao SUCCESS (1)
+fim: ready planejamento SUCCESS (0.029 s, 24 pontos, 2.14 rad, 2.3 s de movimento), execucao SUCCESS (1)
+pecas entregues nos suportes: 3 de 3. Isto conta respostas do move_group e dos controladores; as pecas nos suportes aparecem no RViz2.

@@ -1,0 +1,297 @@
+[px4] PX4 v1.16.2 ja compilado em /home/rmv/PX4-Autopilot (nada a fazer)
+
+[tp5_extras] ===== manipulador =====
+[manipulador] subindo o MoveIt 2 com o Panda (RViz2: true); log em /home/rmv/tp5_repo_test/ros2_ws/log/tp5_extras/manipulador/manipulador.log
+   [poses_destino]: Cinematica inversa (servico /compute_ik, solver KDL, grupo panda_arm, ponta panda_link8)
+   [poses_destino]: orientacao pedida: garra para baixo (a do estado `ready`); cena com o anteparo
+   [poses_destino]: 
+   [poses_destino]: pose                 x, y, z (m)            IK checando colisao                  IK sem checar colisao
+   [poses_destino]: coleta               0.46, -0.30, 0.24      SUCCESS (1), erro FK 0.00 mm         SUCCESS (1)
+   [poses_destino]:                      juntas (graus): 0.3, 21.0, -33.0, -127.0, 19.0, 143.3, -1.3
+   [poses_destino]: destino_1            0.34, 0.30, 0.32       SUCCESS (1), erro FK 0.00 mm         SUCCESS (1)
+   [poses_destino]:                      juntas (graus): 50.0, -6.5, -8.6, -144.3, -1.4, 137.8, 87.5
+   [poses_destino]: destino_2            0.46, 0.30, 0.40       SUCCESS (1), erro FK 0.00 mm         SUCCESS (1)
+   [poses_destino]:                      juntas (graus): -0.3, 2.5, 33.7, -120.8, -1.6, 122.8, 79.3
+   [poses_destino]: destino_3            0.58, 0.30, 0.48       SUCCESS (1), erro FK 0.00 mm         SUCCESS (1)
+   [poses_destino]:                      juntas (graus): 6.5, 18.8, 24.8, -88.1, -8.1, 105.1, 77.2
+   [poses_destino]: dentro_do_anteparo   0.48, 0.00, 0.30       NO_IK_SOLUTION (-31)                 SUCCESS (1)
+   [poses_destino]:                      sem colisao nao ha postura; ignorando a colisao, juntas (graus): 0.0, 0.0, 0.0, -140.1, 0.0, 140.2, 45.0
+   [poses_destino]: fora_de_alcance      1.20, 0.00, 0.40       NO_IK_SOLUTION (-31)                 NO_IK_SOLUTION (-31)
+   [poses_destino]: 
+   [poses_destino]: planejar ate a pose dentro do anteparo: planejamento FAILURE (99999)
+   [poses_destino]: saida gravada em /home/rmv/tp5_repo_test/ros2_ws/log/tp5_extras/manipulador/cinematica_inversa.txt
+   [poses_destino]: Tres poses destino, sem e com o anteparo (Collision Object anteparo)
+   [poses_destino]:   coleta     ponta do braco em x 0.46, y -0.30, z 0.235 m, garra para baixo
+   [poses_destino]:   destino_1  ponta do braco em x 0.34, y 0.30, z 0.320 m, garra para baixo
+   [poses_destino]:   destino_2  ponta do braco em x 0.46, y 0.30, z 0.400 m, garra para baixo
+   [poses_destino]:   destino_3  ponta do braco em x 0.58, y 0.30, z 0.480 m, garra para baixo
+   [poses_destino]: ===== SEM o anteparo na cena: 5 rodada(s) =====
+   [poses_destino]:           ready -> coleta: planejamento SUCCESS (0.026 s, 27 pontos, 2.78 rad, 2.6 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 1  coleta -> destino_1: planejamento SUCCESS (0.028 s, 19 pontos, 1.59 rad, 1.7 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 1  destino_1 -> coleta: planejamento SUCCESS (0.025 s, 27 pontos, 2.53 rad, 2.6 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 1  coleta -> destino_2: planejamento SUCCESS (0.031 s, 28 pontos, 2.66 rad, 2.6 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 1  destino_2 -> coleta: planejamento SUCCESS (0.032 s, 28 pontos, 3.56 rad, 2.7 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 1  coleta -> destino_3: planejamento SUCCESS (0.028 s, 16 pontos, 1.69 rad, 1.5 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 1  destino_3 -> coleta: planejamento SUCCESS (0.030 s, 17 pontos, 1.70 rad, 1.5 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 2  coleta -> destino_1: planejamento SUCCESS (0.040 s, 46 pontos, 6.01 rad, 4.5 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 2  destino_1 -> coleta: planejamento SUCCESS (0.033 s, 37 pontos, 4.03 rad, 3.6 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 2  coleta -> destino_2: planejamento SUCCESS (0.029 s, 33 pontos, 3.24 rad, 3.1 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 2  destino_2 -> coleta: planejamento SUCCESS (0.016 s, 17 pontos, 1.59 rad, 1.5 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 2  coleta -> destino_3: planejamento SUCCESS (0.028 s, 16 pontos, 1.68 rad, 1.5 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 2  destino_3 -> coleta: planejamento SUCCESS (0.029 s, 28 pontos, 3.15 rad, 2.7 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 3  coleta -> destino_1: planejamento SUCCESS (0.028 s, 21 pontos, 1.76 rad, 2.0 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 3  destino_1 -> coleta: planejamento SUCCESS (0.033 s, 23 pontos, 1.95 rad, 2.2 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 3  coleta -> destino_2: planejamento SUCCESS (0.027 s, 19 pontos, 1.89 rad, 1.8 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 3  destino_2 -> coleta: planejamento SUCCESS (0.029 s, 20 pontos, 1.93 rad, 1.9 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 3  coleta -> destino_3: planejamento SUCCESS (0.024 s, 24 pontos, 2.70 rad, 2.3 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 3  destino_3 -> coleta: planejamento SUCCESS (0.030 s, 23 pontos, 2.58 rad, 2.2 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 4  coleta -> destino_1: planejamento SUCCESS (0.028 s, 23 pontos, 2.40 rad, 2.2 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 4  destino_1 -> coleta: planejamento SUCCESS (0.028 s, 23 pontos, 2.41 rad, 2.2 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 4  coleta -> destino_2: planejamento SUCCESS (0.029 s, 31 pontos, 3.67 rad, 3.0 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 4  destino_2 -> coleta: planejamento SUCCESS (0.027 s, 20 pontos, 1.88 rad, 1.8 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 4  coleta -> destino_3: planejamento SUCCESS (0.030 s, 24 pontos, 2.34 rad, 2.2 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 4  destino_3 -> coleta: planejamento SUCCESS (0.034 s, 26 pontos, 2.31 rad, 2.4 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 5  coleta -> destino_1: planejamento SUCCESS (0.026 s, 22 pontos, 1.94 rad, 2.1 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 5  destino_1 -> coleta: planejamento SUCCESS (0.027 s, 20 pontos, 2.26 rad, 1.9 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 5  coleta -> destino_2: planejamento SUCCESS (0.034 s, 20 pontos, 2.11 rad, 1.8 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 5  destino_2 -> coleta: planejamento SUCCESS (0.033 s, 35 pontos, 3.74 rad, 3.4 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 5  coleta -> destino_3: planejamento SUCCESS (0.028 s, 19 pontos, 1.80 rad, 1.8 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 5  destino_3 -> coleta: planejamento SUCCESS (0.010 s, 35 pontos, 3.55 rad, 3.4 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: ===== COM o anteparo na cena: 5 rodada(s) =====
+   [poses_destino]:           ready -> coleta: planejamento SUCCESS (0.034 s, 42 pontos, 4.04 rad, 4.0 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 1  coleta -> destino_1: planejamento SUCCESS (0.034 s, 52 pontos, 5.88 rad, 5.1 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 1  destino_1 -> coleta: planejamento SUCCESS (0.024 s, 36 pontos, 3.06 rad, 3.5 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 1  coleta -> destino_2: planejamento SUCCESS (0.030 s, 26 pontos, 2.15 rad, 2.5 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 1  destino_2 -> coleta: planejamento SUCCESS (0.034 s, 33 pontos, 2.78 rad, 3.1 s de movimento, na 2a tentativa), execucao SUCCESS (1)
+   [poses_destino]: rodada 1  coleta -> destino_3: planejamento SUCCESS (0.038 s, 31 pontos, 3.04 rad, 3.0 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 1  destino_3 -> coleta: planejamento SUCCESS (0.034 s, 25 pontos, 2.12 rad, 2.4 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 2  coleta -> destino_1: planejamento SUCCESS (0.034 s, 36 pontos, 2.89 rad, 3.5 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 2  destino_1 -> coleta: planejamento SUCCESS (0.035 s, 39 pontos, 3.01 rad, 3.7 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 2  coleta -> destino_2: planejamento SUCCESS (0.032 s, 33 pontos, 2.72 rad, 3.2 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 2  destino_2 -> coleta: planejamento SUCCESS (0.036 s, 37 pontos, 4.00 rad, 3.5 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 2  coleta -> destino_3: planejamento SUCCESS (0.030 s, 35 pontos, 4.12 rad, 3.4 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 2  destino_3 -> coleta: planejamento SUCCESS (0.035 s, 31 pontos, 2.41 rad, 3.0 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 3  coleta -> destino_1: planejamento SUCCESS (0.034 s, 37 pontos, 3.95 rad, 3.6 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 3  destino_1 -> coleta: planejamento SUCCESS (0.037 s, 35 pontos, 4.17 rad, 3.4 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 3  coleta -> destino_2: planejamento SUCCESS (0.043 s, 32 pontos, 3.03 rad, 3.1 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 3  destino_2 -> coleta: planejamento SUCCESS (0.039 s, 28 pontos, 2.72 rad, 2.7 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 3  coleta -> destino_3: planejamento SUCCESS (0.038 s, 35 pontos, 3.91 rad, 3.3 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 3  destino_3 -> coleta: planejamento SUCCESS (0.031 s, 47 pontos, 4.62 rad, 4.6 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 4  coleta -> destino_1: planejamento SUCCESS (0.040 s, 58 pontos, 5.43 rad, 5.7 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 4  destino_1 -> coleta: planejamento SUCCESS (0.032 s, 41 pontos, 3.04 rad, 4.0 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 4  coleta -> destino_2: planejamento SUCCESS (0.031 s, 38 pontos, 2.21 rad, 3.6 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 4  destino_2 -> coleta: planejamento SUCCESS (0.039 s, 40 pontos, 3.06 rad, 3.9 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 4  coleta -> destino_3: planejamento SUCCESS (0.037 s, 44 pontos, 3.96 rad, 4.3 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 4  destino_3 -> coleta: planejamento SUCCESS (0.031 s, 31 pontos, 2.77 rad, 2.9 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 5  coleta -> destino_1: planejamento SUCCESS (0.035 s, 38 pontos, 3.59 rad, 3.7 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 5  destino_1 -> coleta: planejamento SUCCESS (0.038 s, 37 pontos, 3.20 rad, 3.6 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 5  coleta -> destino_2: planejamento SUCCESS (0.040 s, 39 pontos, 4.07 rad, 3.8 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 5  destino_2 -> coleta: planejamento SUCCESS (0.035 s, 34 pontos, 2.98 rad, 3.2 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 5  coleta -> destino_3: planejamento SUCCESS (0.031 s, 46 pontos, 3.68 rad, 4.5 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: rodada 5  destino_3 -> coleta: planejamento SUCCESS (0.034 s, 40 pontos, 3.02 rad, 3.9 s de movimento), execucao SUCCESS (1)
+   [poses_destino]: 
+   [poses_destino]: Resumo de 5 rodada(s): faixa (minimo a maximo) por trecho
+   [poses_destino]: trecho                 | SEM o anteparo                     | COM o anteparo                    
+   [poses_destino]:                        | ok  comprimento (rad)  plano (s)   | ok  comprimento (rad)  plano (s)  
+   [poses_destino]: coleta -> destino_1    | 5/5  1.59 a 6.01       0.026 a 0.040 | 5/5  2.89 a 5.88       0.034 a 0.040
+   [poses_destino]: destino_1 -> coleta    | 5/5  1.95 a 4.04       0.025 a 0.033 | 5/5  3.01 a 4.17       0.024 a 0.038
+   [poses_destino]: coleta -> destino_2    | 5/5  1.89 a 3.67       0.027 a 0.034 | 5/5  2.15 a 4.07       0.030 a 0.043
+   [poses_destino]: destino_2 -> coleta    | 5/5  1.59 a 3.74       0.016 a 0.033 | 5/5  2.72 a 4.00       0.034 a 0.039
+   [poses_destino]: coleta -> destino_3    | 5/5  1.68 a 2.70       0.024 a 0.030 | 5/5  3.04 a 4.12       0.030 a 0.038
+   [poses_destino]: destino_3 -> coleta    | 5/5  1.70 a 3.55       0.010 a 0.034 | 5/5  2.12 a 4.62       0.031 a 0.035
+   [poses_destino]: 
+   [poses_destino]: 60 de 60 trechos planejados e executados com SUCCESS
+   [poses_destino]: saida gravada em /home/rmv/tp5_repo_test/ros2_ws/log/tp5_extras/manipulador/poses_destino.txt
+   [pegar_e_soltar]: Pick-and-place: 3 peca(s) da coleta (y = -0.30) para os suportes (y = +0.30), com o anteparo no meio
+   [pegar_e_soltar]: inicio: ready planejamento SUCCESS (0.014 s, 2 pontos, 0.00 rad, 0.0 s de movimento), execucao SUCCESS (1)
+   [pegar_e_soltar]: cena: bancada, anteparo, 3 suportes e 3 pecas: success = True
+   [pegar_e_soltar]: peca_1 passo  1 abrir   garra -> 0.040 m por dedo: chegou
+   [pegar_e_soltar]: peca_1 passo  2 acima   planejamento SUCCESS (0.029 s, 44 pontos, 4.19 rad, 4.2 s de movimento), execucao SUCCESS (1)
+   [pegar_e_soltar]: peca_1 passo  3 descer  planejamento SUCCESS (0.005 s, 13 pontos, 0.59 rad, 1.1 s de movimento), execucao SUCCESS (1)
+   [pegar_e_soltar]: peca_1 passo  4 anexar  peca presa a mao: success = True
+   [pegar_e_soltar]: peca_1 passo  5 fechar  garra -> 0.021 m por dedo: chegou
+   [pegar_e_soltar]: peca_1 passo  6 subir   planejamento SUCCESS (0.003 s, 13 pontos, 0.58 rad, 1.1 s de movimento), execucao SUCCESS (1)
+   [pegar_e_soltar]: peca_1 passo  7 levar   planejamento SUCCESS (0.038 s, 30 pontos, 2.53 rad, 2.9 s de movimento), execucao SUCCESS (1)
+   [pegar_e_soltar]: peca_1 passo  8 descer  planejamento SUCCESS (0.003 s, 16 pontos, 0.96 rad, 1.4 s de movimento), execucao SUCCESS (1)
+   [pegar_e_soltar]: peca_1 passo  9 abrir   garra -> 0.040 m por dedo: chegou
+   [pegar_e_soltar]: peca_1 passo 10 soltar  peca de volta a cena, no suporte_1: success = True
+   [pegar_e_soltar]: peca_1 passo 11 recuar  planejamento SUCCESS (0.002 s, 16 pontos, 1.03 rad, 1.4 s de movimento), execucao SUCCESS (1)
+   [pegar_e_soltar]: peca_2 passo  1 abrir   garra -> 0.040 m por dedo: chegou
+   [pegar_e_soltar]: peca_2 passo  2 acima   planejamento SUCCESS (0.035 s, 39 pontos, 4.16 rad, 3.8 s de movimento), execucao SUCCESS (1)
+   [pegar_e_soltar]: peca_2 passo  3 descer  planejamento SUCCESS (0.003 s, 11 pontos, 0.43 rad, 1.0 s de movimento), execucao SUCCESS (1)
+   [pegar_e_soltar]: peca_2 passo  4 anexar  peca presa a mao: success = True
+   [pegar_e_soltar]: peca_2 passo  5 fechar  garra -> 0.021 m por dedo: chegou
+   [pegar_e_soltar]: peca_2 passo  6 subir   planejamento SUCCESS (0.002 s, 11 pontos, 0.44 rad, 1.0 s de movimento), execucao SUCCESS (1)
+   [pegar_e_soltar]: peca_2 passo  7 levar   planejamento SUCCESS (0.043 s, 40 pontos, 3.38 rad, 3.8 s de movimento), execucao SUCCESS (1)
+   [pegar_e_soltar]: peca_2 passo  8 descer  planejamento SUCCESS (0.002 s, 10 pontos, 0.40 rad, 0.9 s de movimento), execucao SUCCESS (1)
+   [pegar_e_soltar]: peca_2 passo  9 abrir   garra -> 0.040 m por dedo: chegou
+   [pegar_e_soltar]: peca_2 passo 10 soltar  peca de volta a cena, no suporte_2: success = True
+   [pegar_e_soltar]: peca_2 passo 11 recuar  planejamento SUCCESS (0.002 s, 10 pontos, 0.40 rad, 0.9 s de movimento), execucao SUCCESS (1)
+   [pegar_e_soltar]: peca_3 passo  1 abrir   garra -> 0.040 m por dedo: chegou
+   [pegar_e_soltar]: peca_3 passo  2 acima   planejamento SUCCESS (0.036 s, 31 pontos, 2.31 rad, 3.0 s de movimento), execucao SUCCESS (1)
+   [pegar_e_soltar]: peca_3 passo  3 descer  planejamento SUCCESS (0.002 s, 10 pontos, 0.29 rad, 0.9 s de movimento), execucao SUCCESS (1)
+   [pegar_e_soltar]: peca_3 passo  4 anexar  peca presa a mao: success = True
+   [pegar_e_soltar]: peca_3 passo  5 fechar  garra -> 0.021 m por dedo: chegou
+   [pegar_e_soltar]: peca_3 passo  6 subir   planejamento SUCCESS (0.002 s, 10 pontos, 0.29 rad, 0.9 s de movimento), execucao SUCCESS (1)
+   [pegar_e_soltar]: peca_3 passo  7 levar   planejamento SUCCESS (0.038 s, 34 pontos, 3.02 rad, 3.2 s de movimento), execucao SUCCESS (1)
+   [pegar_e_soltar]: peca_3 passo  8 descer  planejamento SUCCESS (0.002 s, 8 pontos, 0.29 rad, 0.7 s de movimento), execucao SUCCESS (1)
+   [pegar_e_soltar]: peca_3 passo  9 abrir   garra -> 0.040 m por dedo: chegou
+   [pegar_e_soltar]: peca_3 passo 10 soltar  peca de volta a cena, no suporte_3: success = True
+   [pegar_e_soltar]: peca_3 passo 11 recuar  planejamento SUCCESS (0.002 s, 8 pontos, 0.30 rad, 0.7 s de movimento), execucao SUCCESS (1)
+   [pegar_e_soltar]: fim: ready planejamento SUCCESS (0.029 s, 24 pontos, 2.14 rad, 2.3 s de movimento), execucao SUCCESS (1)
+   [pegar_e_soltar]: pecas entregues nos suportes: 3 de 3. Isto conta respostas do move_group e dos controladores; as pecas nos suportes aparecem no RViz2.
+   [pegar_e_soltar]: saida gravada em /home/rmv/tp5_repo_test/ros2_ws/log/tp5_extras/manipulador/pegar_e_soltar.txt
+
+[manipulador] controladores do ros2_control:
+   $ ros2 control list_controllers
+   panda_arm_controller    joint_trajectory_controller/JointTrajectoryController  active
+   panda_hand_controller   position_controllers/GripperActionController           active
+   joint_state_broadcaster joint_state_broadcaster/JointStateBroadcaster          active
+   
+   $ ros2 control list_hardware_components
+   Hardware Component 1
+   	name: PandaHandFakeSystem
+   	type: system
+   	plugin name: mock_components/GenericSystem
+   	state: id=3 label=active
+   	command interfaces
+   		panda_finger_joint1/position [available] [claimed]
+   		panda_finger_joint2/position [available] [unclaimed]
+   Hardware Component 2
+   	name: PandaFakeSystem
+   	type: system
+   	plugin name: mock_components/GenericSystem
+   	state: id=3 label=active
+   	command interfaces
+   		panda_joint1/position [available] [claimed]
+   		panda_joint2/position [available] [claimed]
+   		panda_joint3/position [available] [claimed]
+   		panda_joint4/position [available] [claimed]
+   		panda_joint5/position [available] [claimed]
+   		panda_joint6/position [available] [claimed]
+   		panda_joint7/position [available] [claimed]
+[manipulador] concluido: 60 de 60 trechos planejados e executados com SUCCESS; 3 de 3
+
+[tp5_extras] ===== drone =====
+[drone] subindo Gazebo + PX4 SITL + MAVROS + missao (janela do Gazebo: false); log em /home/rmv/tp5_repo_test/ros2_ws/log/tp5_extras/drone/drone.log
+   [INFO] [launch.user]: [drone] 1/3 Gazebo (PX4 em /home/rmv/PX4-Autopilot)
+   [INFO] [launch.user]: [drone] 2/3 spawn do drone (aguarda o gzserver)
+   [INFO] [launch.user]: [drone] 3/3 drone no Gazebo: subindo PX4, MAVROS, missao e gravacao
+   [missao_drone]: rota de 4 waypoints: (12.0, 0.0, 2.5) -> (12.0, 6.0, 2.5) -> (0.0, 6.0, 2.5) -> (0.0, 0.0, 2.5); desvio pela profundidade LIGADO (limiar 4.0 m)
+   [missao_drone]: PX4: conectado=True armado=False modo=CMODE(50593792)
+   [missao_drone]: estado: PREPARANDO (PX4 conectado, posicao local e camera no ar)
+   [missao_drone]: PX4: conectado=True armado=False modo=AUTO.LOITER
+   [missao_drone]: pedindo o modo OFFBOARD
+   [missao_drone]: PX4: conectado=True armado=False modo=OFFBOARD
+   [missao_drone]: pedindo para armar os motores
+   [missao_drone]: PX4: conectado=True armado=True modo=OFFBOARD
+   [missao_drone]: estado: DECOLANDO (de (0.00, -0.01, 0.25) ate 2.5 m)
+   [missao_drone]:   DECOLANDO: posicao (0.00, -0.01, 0.26) m, rumo -1 graus, profundidade a frente 0.52 m
+   [missao_drone]:   DECOLANDO: posicao (0.05, 0.05, 1.77) m, rumo -1 graus, profundidade a frente 5.64 m
+   [missao_drone]: estado: GIRANDO wp=1/4 (waypoint 1 em (12.0, 0.0, 2.5), rumo 0 graus)
+   [missao_drone]: estado: VOANDO wp=1/4
+   [missao_drone]: estado: DESVIANDO_SUBIDA wp=1/4 (obstaculo a 3.97 m na camera, em (1.56, -0.02, 2.38): subindo)
+   [missao_drone]:   DESVIANDO_SUBIDA wp=1/4: posicao (2.26, -0.03, 2.88) m, rumo 0 graus, profundidade a frente 3.37 m
+   [missao_drone]:   janela livre a 4.64 m de altitude: subindo mais 1.0 m de folga
+   [missao_drone]: estado: DESVIANDO_TRAVESSIA wp=1/4 (passando por cima a 5.54 m)
+   [missao_drone]:   DESVIANDO_TRAVESSIA wp=1/4: posicao (1.83, -0.08, 5.60) m, rumo 0 graus, profundidade a frente 10.00 m
+   [missao_drone]: estado: VOANDO wp=1/4 (obstaculo ultrapassado (6.0 m desde o bloqueio): descendo para 2.5 m)
+   [missao_drone]:   VOANDO wp=1/4: posicao (11.67, -0.05, 4.40) m, rumo 0 graus, profundidade a frente 10.00 m
+   [missao_drone]: estado: PAIRANDO wp=1/4 (a 0.29 m do waypoint)
+   [missao_drone]:   waypoint 1 alcancado: erro 0.12 m
+   [missao_drone]: estado: GIRANDO wp=2/4 (waypoint 2 em (12.0, 6.0, 2.5), rumo 89 graus)
+   [missao_drone]:   GIRANDO wp=2/4: posicao (11.88, 0.01, 2.51) m, rumo 68 graus, profundidade a frente 10.00 m
+   [missao_drone]: estado: VOANDO wp=2/4
+   [missao_drone]: estado: PAIRANDO wp=2/4 (a 0.28 m do waypoint)
+   [missao_drone]:   PAIRANDO wp=2/4: posicao (12.02, 6.51, 2.49) m, rumo 89 graus, profundidade a frente 10.00 m
+   [missao_drone]:   waypoint 2 alcancado: erro 0.01 m
+   [missao_drone]: estado: GIRANDO wp=3/4 (waypoint 3 em (0.0, 6.0, 2.5), rumo -180 graus)
+   [missao_drone]: estado: VOANDO wp=3/4
+   [missao_drone]:   VOANDO wp=3/4: posicao (11.97, 6.04, 2.48) m, rumo 180 graus, profundidade a frente 10.00 m
+   [missao_drone]:   VOANDO wp=3/4: posicao (2.34, 5.93, 2.49) m, rumo 180 graus, profundidade a frente 10.00 m
+   [missao_drone]: estado: PAIRANDO wp=3/4 (a 0.29 m do waypoint)
+   [missao_drone]:   waypoint 3 alcancado: erro 0.27 m
+   [missao_drone]: estado: GIRANDO wp=4/4 (waypoint 4 em (0.0, 0.0, 2.5), rumo -88 graus)
+   [missao_drone]: estado: VOANDO wp=4/4
+   [missao_drone]:   VOANDO wp=4/4: posicao (0.07, 5.95, 2.48) m, rumo -88 graus, profundidade a frente 10.00 m
+   [missao_drone]: estado: PAIRANDO wp=4/4 (a 0.26 m do waypoint)
+   [missao_drone]:   PAIRANDO wp=4/4: posicao (0.04, -0.45, 2.49) m, rumo -88 graus, profundidade a frente 10.00 m
+   [missao_drone]:   waypoint 4 alcancado: erro 0.02 m
+   [missao_drone]: estado: POUSANDO (4 waypoints alcancados, 1 desvio(s))
+   [missao_drone]: pedindo o modo AUTO.LAND
+   [missao_drone]: PX4: conectado=True armado=True modo=AUTO.LAND
+   [missao_drone]: PX4: conectado=True armado=False modo=OFFBOARD
+   [missao_drone]: pousado e desarmado: missao concluida
+   [missao_drone]: estado: CONCLUIDO
+   [INFO] [launch.user]: [drone] missao terminou: encerrando o launch
+
+[drone] ros2 bag info /home/rmv/tp5_repo_test/ros2_ws/log/tp5_extras/drone/bag_voo
+   
+   Files:             bag_voo_0.db3
+   Bag size:          2.9 MiB
+   Storage id:        sqlite3
+   Duration:          77.320444693s
+   Start:             Nov 30 2026 11:15:41.092994881 (1796048141.092994881)
+   End:               Nov 30 2026 11:16:58.413439574 (1796048218.413439574)
+   Messages:          7966
+   Topic information: Topic: /drone/waypoints | Type: nav_msgs/msg/Path | Count: 1 | Serialization Format: cdr
+                      Topic: /drone/estado | Type: std_msgs/msg/String | Count: 174 | Serialization Format: cdr
+                      Topic: /drone/distancia_frontal | Type: std_msgs/msg/Float32 | Count: 747 | Serialization Format: cdr
+                      Topic: /clock | Type: rosgraph_msgs/msg/Clock | Count: 753 | Serialization Format: cdr
+                      Topic: /mavros/setpoint_position/local | Type: geometry_msgs/msg/PoseStamped | Count: 1269 | Serialization Format: cdr
+                      Topic: /mavros/extended_state | Type: mavros_msgs/msg/ExtendedState | Count: 370 | Serialization Format: cdr
+                      Topic: /drone/profundidade_previa | Type: sensor_msgs/msg/Image | Count: 131 | Serialization Format: cdr
+                      Topic: /mavros/local_position/pose | Type: geometry_msgs/msg/PoseStamped | Count: 2223 | Serialization Format: cdr
+                      Topic: /mavros/local_position/velocity_local | Type: geometry_msgs/msg/TwistStamped | Count: 2223 | Serialization Format: cdr
+                      Topic: /mavros/state | Type: mavros_msgs/msg/State | Count: 75 | Serialization Format: cdr
+   
+
+[drone] analise offline do bag (sem simulador)
+   Analise offline do voo do drone (lida direto do ros2 bag, sem simulador)
+     voo de 63.2 s (bag de 75.2 s; tempo da simulacao, pelo /clock do bag) | distancia voada 49.82 m | altitude maxima 5.62 m
+     estado final da missao: CONCLUIDO
+     waypoints (tolerancia 0.3 m):
+       1. (12.0, 0.0, 2.5)  chegada em t=31.32 s  erro 0.078 m
+       2. (12.0, 6.0, 2.5)  chegada em t=38.68 s  erro 0.021 m
+       3. (0.0, 6.0, 2.5)  chegada em t=52.45 s  erro 0.064 m
+       4. (0.0, 0.0, 2.5)  chegada em t=59.92 s  erro 0.051 m
+     desvios (estados DESVIANDO_*): 1 | menor leitura de profundidade em cruzeiro: 3.31 m
+       1. t=17.37 a 27.0 s (9.62 s)  leitura 3.97 m em (1.59, -0.02, 2.38)  subiu ate 5.62 m  -> pela camera
+     obstaculo_muro: distancia minima da trajetoria 1.617 m, em (5.84, -0.07, 5.62); folga 1.217 m com o raio de 0.4 m do drone; passou 1.617 m acima do topo
+     [OK] todos os waypoints alcancados, na ordem
+     [OK] pelo menos um desvio disparado pela camera de profundidade (leitura < 4.0 m)
+     [OK] folga positiva entre a trajetoria e o obstaculo
+     [OK] pousou e desarmou
+     RESULTADO: APROVADO
+
+[tp5_extras] saidas em /home/rmv/tp5_repo_test/ros2_ws/log/tp5_extras:
+   ros2_ws/log/tp5_extras/manipulador/poses_destino.txt
+   ros2_ws/log/tp5_extras/manipulador/pegar_e_soltar.txt
+   ros2_ws/log/tp5_extras/manipulador/cinematica_inversa.txt
+   ros2_ws/log/tp5_extras/drone/bag_voo
+   ros2_ws/log/tp5_extras/drone/trajetoria_3d.png
+   ros2_ws/log/tp5_extras/drone/altitude_distancia.png
+   ros2_ws/log/tp5_extras/drone/resumo_voo.txt
+   ros2_ws/log/tp5_extras/conducao/resultados/pid_varredura.md
+   ros2_ws/log/tp5_extras/conducao/dataset/acoes.csv
+   ros2_ws/log/tp5_extras/conducao/dataset.md
+   ros2_ws/log/tp5_extras/conducao/histograma.png
+   ros2_ws/log/tp5_extras/conducao/bc/bc.keras
+   ros2_ws/log/tp5_extras/conducao/bc/bc_curvas.png
+   ros2_ws/log/tp5_extras/conducao/bc/bc_tabela.txt
+   ros2_ws/log/tp5_extras/conducao/resultados/pid_resumo.md
+   ros2_ws/log/tp5_extras/conducao/resultados/bc_resumo.md
+   ros2_ws/log/tp5_extras/conducao/resultados/constante_resumo.md
+   ros2_ws/log/tp5_extras/conducao/resultados/empurrao.png
+   ros2_ws/log/tp5_extras/ppo/modelo_final.zip
+   ros2_ws/log/tp5_extras/ppo/treino.log
+   ros2_ws/log/tp5_extras/ppo/ppo_curva.png
+   ros2_ws/log/tp5_extras/ppo/avaliacao/resumo.txt
+   ros2_ws/log/tp5_extras/ppo/avaliacao_50/resumo.txt
+   ros2_ws/log/tp5_extras/comparativo/barras.png
+   ros2_ws/log/tp5_extras/comparativo/comparativo.md
+[tp5_extras] concluido
+
+real	6m0.498s
+user	20m32.259s
+sys	0m50.735s

@@ -1,0 +1,16 @@
+# MAVROS do drone (TP5, item 2): so os plugins que a missao usa. O restante da configuracao e o
+# px4_config.yaml que vem com o proprio MAVROS (o drone.launch.py carrega os dois).
+#
+#   sys_status         /mavros/state, /mavros/extended_state e o servico /mavros/set_mode
+#   sys_time           sincroniza o relogio com o do PX4 (carimbos das mensagens)
+#   command            servico /mavros/cmd/arming
+#   imu                atitude: e dela que sai a orientacao do /mavros/local_position/pose
+#   local_position     /mavros/local_position/pose (posicao estimada pelo EKF do PX4, ENU)
+#   setpoint_position  /mavros/setpoint_position/local (os setpoints do modo OFFBOARD)
+#
+# Sem esta lista o MAVROS sobe uns 60 plugins, cada um com o seu no, e leva bem mais tempo para
+# ficar pronto. A denylist com '*' nega tudo; a allowlist libera os seis.
+/**:
+  ros__parameters:
+    plugin_denylist: ['*']
+    plugin_allowlist: [sys_status, sys_time, command, imu, local_position, setpoint_position]

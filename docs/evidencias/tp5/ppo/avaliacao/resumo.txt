@@ -1,0 +1,12 @@
+Avaliacao no highway-fast-v0: 10 episodios (sementes 1000 a 1009), modelo com 300288 passos de treino
+taxas com o intervalo de 95% de Wilson; demais colunas: media +- desvio-padrao
+
+  politica          concluiu              colidiu               vel_media (km/h)   recompensa      passos
+  ppo               9/10 (60% a 98%)      1/10 (2% a 40%)        84.4 +-  6.9      23.43 +- 3.51   28.6
+  aleatoria         0/10 (0% a 28%)       10/10 (72% a 100%)     89.6 +- 10.3       7.89 +- 5.21   10.3
+  idle              1/10 (2% a 40%)       9/10 (60% a 98%)       87.4 +-  1.8      13.82 +- 6.28   17.3
+
+  o que cada politica fez (soma dos episodios):
+  ppo               faixa da direita  99% do tempo, 1.0 trocas de faixa por episodio, LANE_LEFT=0 IDLE=4 LANE_RIGHT=87 FASTER=88 SLOWER=107
+  aleatoria         faixa da direita  27% do tempo, 2.8 trocas de faixa por episodio, LANE_LEFT=20 IDLE=23 LANE_RIGHT=17 FASTER=27 SLOWER=16
+  idle              faixa da direita  30% do tempo, 0.0 trocas de faixa por episodio, LANE_LEFT=0 IDLE=173 LANE_RIGHT=0 FASTER=0 SLOWER=0

@@ -1,0 +1,5 @@
+politica,episodios,concluiu,colidiu,vel_media_kmh,vel_desvio,recompensa,recompensa_desvio,passos,faixa_direita,trocas_de_faixa
+ppo,50,36,14,83.09,5.80,21.200,5.235,26.5,0.905,0.92
+aleatoria,50,0,50,86.65,8.62,7.938,5.443,10.6,0.399,2.48
+idle,50,4,46,87.40,2.15,12.860,6.534,16.2,0.340,0.00
+ppo_estocastico,50,37,13,83.71,6.01,20.917,5.823,26.0,0.901,0.92

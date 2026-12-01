@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Relatório técnico final — TP5: sistema integrado do Robô Sniper, MoveIt 2, drone PX4, Behavioral Cloning, PID e PPO</title>
+<style>
+  @page { size: A4; margin: 13mm 16mm 13mm 16mm; }
+  :root { --azul: #1f5aa6; --cinza: #f2f3f5; --borda: #c9ccd1; --texto: #1d1f23; }
+  body { font-family: "Segoe UI", "Noto Sans", Arial, sans-serif; font-size: 9.8pt; line-height: 1.36;
+         color: var(--texto); background: #fff; margin: 0; }
+  h1 { font-size: 17pt; margin: 0 0 2px 0; }
+  .sub { color: #5a5f66; font-size: 9.6pt; margin-bottom: 10px; }
+  .ident { display: grid; grid-template-columns: 1fr 1fr; gap: 1px 18px; font-size: 9.8pt; margin-bottom: 12px; }
+  h2 { color: var(--azul); font-size: 12.5pt; margin: 13px 0 6px 0; padding-bottom: 3px;
+       border-bottom: 2px solid var(--azul); break-after: avoid; }
+  h3 { font-size: 10.5pt; margin: 8px 0 4px 0; break-after: avoid; }
+  table { border-collapse: collapse; width: 100%; font-size: 9.2pt; margin: 4px 0 6px 0; }
+  th, td { border: 1px solid var(--borda); padding: 4px 7px; vertical-align: top; text-align: left; }
+  th { background: #e9ebee; font-weight: 600; }
+  tr { break-inside: avoid; }
+  table.req td:first-child { width: 34%; }
+  table.num td, table.num th { text-align: right; }
+  table.num td:first-child, table.num th:first-child { text-align: left; }
+  code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 8.7pt; background: var(--cinza);
+         border: 1px solid #e1e3e6; border-radius: 3px; padding: 0 3px; }
+  pre { font-family: Consolas, "Cascadia Mono", monospace; font-size: 8.1pt; background: var(--cinza);
+        border: 1px solid #dfe1e4; border-radius: 4px; padding: 7px 9px; margin: 5px 0 8px 0;
+        white-space: pre-wrap; break-inside: avoid; }
+  ul { margin: 4px 0 6px 0; padding-left: 18px; }
+  li { margin: 2px 0; }
+  figure { margin: 6px 0 8px 0; break-inside: avoid; text-align: center; }
+  figure img { width: 92%; border: 1px solid var(--borda); }
+  figure.larga img { width: 100%; }
+  figure.media img { width: 72%; }
+  .duas { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: start; }
+  .duas img { width: 100%; border: 1px solid var(--borda); }
+  .tres { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; align-items: start; }
+  .tres img { width: 100%; border: 1px solid var(--borda); }
+  .quatro { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 5px; align-items: start; }
+  .quatro img { width: 100%; border: 1px solid var(--borda); }
+  figcaption { font-size: 8.8pt; color: #4a4f56; margin-top: 3px; text-align: left; }
+  a { color: var(--azul); }
+</style>
+</head>
+<body>
+
+<h1>Relatório técnico final — TP5: sistema integrado do Robô Sniper, manipulação com MoveIt 2, drone PX4 e controle aprendido (Behavioral Cloning e PPO)</h1>
+<div class="sub">PB Sistemas Robóticos 2026.2 · turma GRPEDCR3C1-M1-P1 · entrega <code>entrega-tp5</code> / tag <code>tp5</code> · 30/11/2026</div>
+<div class="ident">
+  <div><b>Aluno:</b> Rodrigo das Mercês Vianna</div>
+  <div><b>GitHub:</b> <a href="https://github.com/Dev-RMV/projeto-pb-Dev-RMV" style="white-space: nowrap">github.com/Dev-RMV/projeto-pb-Dev-RMV</a></div>
+  <div><b>Ambiente:</b> Ubuntu 22.04 (WSL2) · ROS 2 Humble · Gazebo Classic 11 · Nav2 1.1 · MoveIt 2.5.10 · ros2_control 2.54 · PX4 v1.16.2 · MAVROS 2.17 · MetaDrive 0.4.3 · TensorFlow 2.21 (Keras 3.12) · PyTorch 2.14 · Stable Baselines3 2.9.2 · highway-env 1.12.1 · GPU RTX 4070 Ti SUPER</div>
+  <div><b>Vídeo da demo:</b> link em <code>ARTEFATOS.md</code> e no README (marcador <code>PB:VIDEO-TP5</code>)</div>
+</div>
+
+<h2>1. Objetivo e projeto</h2>
+<p>O <b>Robô Sniper</b> é um robô de esteiras que navega com lidar, detecta alvos de tiro com a câmera e “atira” um feixe de luz na mosca do alvo com uma torre pan/tilt (proposta em <code>PROJETO.md</code>). Ao longo dos TPs ele ganhou a comunicação ROS 2 e a visão clássica (TP1); o detector de alvos treinado, o rastreamento com filtro de Kalman, a action de engajamento e o URDF (TP2); o bringup único com SLAM e a segmentação por instância (TP3); e a navegação autônoma com Nav2, a patrulha dos postos de tiro, a behavior tree e a sessão em bag (TP4). Este TP fecha o projeto: integra as camadas num sistema que sobe com um comando, valida esse sistema e acrescenta os quatro itens do enunciado.</p>
+<p><b>Tudo é simulado.</b> A montagem física do robô foi descartada: houve atrito com o hardware (a alimentação por bateria e o espaço no chassi para acomodar todos os componentes não foram resolvidos) e falta conhecimento da parte elétrica para dimensionar e ligar tudo com segurança. Era o primeiro risco listado na proposta desde o TP1, com a alternativa já prevista: entregar o robô simulado. A validação do projeto é, portanto, em simulação, e o item 2 foi feito pela opção B (drone PX4).</p>
+<p>Os quatro itens do TP tratam de um braço manipulador, de um drone e de direção autônoma de veículos, que não são partes de um robô de esteiras que atira em alvos. Por isso eles ficam num pacote à parte, <code>tp5_extras</code>, com launch files próprios, e o robô continua nos pacotes <code>projeto_bloco*</code>. O que cada um faria pelo projeto está dito na seção 6.</p>
+
+<h2>2. Desenvolvimento por tarefa</h2>
+<table class="req">
+  <tr><th>Requisito</th><th>Entrega</th></tr>
+  <tr><td>Integrar as camadas do sistema e validar o projeto completo.</td>
+      <td><code>projeto_bloco/launch/navegacao.launch.py</code>: um comando sobe o Gazebo com a sala dos alvos, o URDF, o Nav2 sobre o mapa do SLAM, o detector de alvos, a torre (action de engajamento), a behavior tree, a patrulha e a gravação do bag. É a parte 1 do <code>scripts/reproduzir.sh</code>; o bag é reproduzido offline e validado. Medido nesta entrega: 5 de 5 postos, 3 de 3 disparos, 9,65 m em 82 s, pausa de 2,07 s diante do obstáculo e validação offline aprovada.</td></tr>
+  <tr><td>1. Manipulação 3D com MoveIt 2: configurar o MoveIt para o manipulador, planejar um pick-and-place com verificação de colisão via Collision Object, executar com <code>ros2_control</code>, validar a cinemática inversa no RViz2 e demonstrar ao menos 3 poses destino evitando obstáculos da cena.</td>
+      <td><code>tp5_extras/launch/manipulador.launch.py</code>: braço Panda com <code>move_group</code> (OMPL + KDL + colisão), <code>ros2_control</code> com hardware simulado (<code>JointTrajectoryController</code> e <code>GripperActionController</code>) e RViz2 com configuração própria. Cena com 8 Collision Objects (bancada, anteparo, 3 suportes, 3 peças). O nó <code>poses_destino</code> confere a cinemática inversa das poses (erro de 0,00 mm na volta pela cinemática direta; a pose dentro do anteparo é recusada) e leva o braço a 3 poses destino com e sem o anteparo: 60 de 60 trechos planejados e executados em 5 rodadas. O nó <code>pegar_e_soltar</code> faz o pick-and-place de 3 peças por cima do anteparo, 11 passos cada: 3 de 3 entregues.</td></tr>
+  <tr><td>2. Validar o projeto em hardware físico ou simulação avançada. Opção B (drone): PX4 Autopilot com ROS 2 em simulação, missão de voo com waypoints, sensor de profundidade para desvio de obstáculos 3D e registro com ROS 2 bag.</td>
+      <td><code>tp5_extras/launch/drone.launch.py</code>: um comando sobe o Gazebo Classic com um muro na rota, o drone do PX4 com câmera de profundidade (<code>iris_depth_camera</code>), o PX4 SITL v1.16.2, o MAVROS e o nó <code>missao_drone</code>, que voa 4 waypoints em modo OFFBOARD e desvia do muro subindo por cima dele quando a profundidade à frente cai abaixo de 4 m. A sessão é gravada com <code>ros2 bag record</code> e o <code>analise_voo</code> lê o bag sem simulador. Medido: 4 de 4 waypoints com erro de até 8 cm, 49,8 m em 63 s, um desvio disparado pela câmera a 3,97 m do muro, passagem 1,6 m acima dele, pouso e desarme. Sem o desvio o drone bate no muro.</td></tr>
+  <tr><td>3. Behavioral Cloning × PID: 1.000 frames de pilotagem no MetaDrive (velocidade + ângulo de direção), CNN em TensorFlow/Keras que prevê a ação de direção, controlador PID com <code>simple-pid</code> no mesmo cenário, comparação em taxa de conclusão de rota, colisões e velocidade média em 10 episódios.</td>
+      <td><code>tp5_extras/conducao/</code>: <code>coletar_bc</code> grava 1000 quadros com a velocidade e a direção comandada; o piloto é automático (o PID). <code>treinar_bc</code> treina a CNN em Keras, na GPU quando há e na CPU caso contrário. <code>avaliar_conducao</code> é a régua comum: 10 episódios em estradas fora do dataset. PID: 10 de 10 rotas, 0 colisões, 38,1 km/h. BC: 10 de 10, 0 colisões, 38,0 km/h. Volante parado (linha de base): 0 de 10. O que separa os dois é o erro lateral (0,038 m no PID, 0,084 m no BC).</td></tr>
+  <tr><td>4. PPO com Stable Baselines3 no highway-env por 300.000 steps, comparação com o Behavioral Cloning em taxa de colisão, velocidade média e conclusão de rota, gráfico de barras e análise crítica de PID, BC e PPO.</td>
+      <td><code>tp5_extras/reforco/</code>: <code>treinar_ppo</code> (PyTorch, GPU quando há, CPU caso contrário; 8 simuladores em paralelo, checkpoints e retomada) e <code>avaliar_ppo</code> (o modelo contra a política aleatória e o IDLE nos mesmos episódios). Treino de 300 288 passos em 16 min 19 s (307 passos/s, rede na GPU). Em 10 episódios o PPO conclui 9 e bate em 1; o IDLE conclui 1 e a aleatória, nenhum. Em 50 episódios: 36 de 50 contra 4 de 50 do IDLE. <code>comparar_controles</code> gera a tabela e o gráfico de barras (seção 5.6); a análise das três abordagens está na seção 6.</td></tr>
+</table>
+
+<h2>3. Arquitetura e funcionamento</h2>
+<h3>3.1 Sistema integrado do Robô Sniper (pacotes <code>projeto_bloco*</code>)</h3>
+<pre>navegacao.launch.py  (um comando; parâmetros em config/params.yaml + navegacao.yaml + nav2.yaml)
+ Gazebo Classic 11 (sala_patrulha.world) + URDF do robô (esteiras, câmera, lidar, torre pan/tilt)
+    | /scan, /odom, TF                      | /camera/image_raw
+    v                                       v
+ Nav2: map_server (mapa do SLAM, TP3) + AMCL + costmaps + NavFn + DWB        rastreador_yolo (YOLOv8s do alvo + Kalman)
+    ^  action /navigate_to_pose                                                 | /vision/deteccoes
+ arvore_navegacao (behavior tree: obstáculo a menos de 0,5 m pausa 2 s)         v
+    ^  action /navegar_com_pausa                                             servidor_engajar (torre: mira e dispara)
+ patrulha: goals de pose pelos postos de tiro ---- action /engajar_alvo -------^
+ ros2 bag record (sessão inteira)  ->  ros2 bag play + analise_bag (validação offline, gráfico da trajetória)</pre>
+<p>É o robô de ponta a ponta: perceber (câmera e lidar), localizar-se no mapa, decidir (behavior tree e patrulha), navegar (Nav2) e engajar o alvo (torre). Nenhum nó novo entrou no robô neste TP; o que mudou foi o papel desse launch, que passou a ser a demonstração do sistema completo, e o roteiro de reprodução, que o roda como parte 1.</p>
+
+<h3>3.2 Manipulação com MoveIt 2 (pacote <code>tp5_extras</code>, <code>manipulador.launch.py</code>)</h3>
+<pre>robot_state_publisher (URDF do Panda) + TF world -> panda_link0
+ros2_control_node, hardware simulado (mock_components/GenericSystem)
+   joint_state_broadcaster -> /joint_states
+   panda_arm_controller    JointTrajectoryController   &lt;- trajetória (follow_joint_trajectory)
+   panda_hand_controller   GripperActionController     &lt;- abrir/fechar (gripper_cmd)
+move_group   OMPL (planeja) + KDL (cinemática inversa) + FCL (colisão com a cena)
+   /move_action   /execute_trajectory   /compute_cartesian_path
+   /compute_ik    /compute_fk           /apply_planning_scene   /get_planning_scene
+RViz2 (rviz/manipulador.rviz): cena, rastro do caminho planejado, postura da cinemática inversa, poses destino
+poses_destino, pegar_e_soltar, cena_manipulador: nós em Python, clientes das ações e dos serviços acima</pre>
+<ul>
+  <li><b>O manipulador:</b> o Robô Sniper não tem braço (a torre tem duas juntas e não pega nada). O item usa o <b>Panda</b>, o braço de 7 juntas de referência do MoveIt, com a configuração do pacote <code>moveit_resources_panda_moveit_config</code> (URDF, SRDF, limites, cinemática e controladores). São do projeto o launch, a cena, as poses e os nós.</li>
+  <li><b>A cena:</b> uma bancada de reposição de alvos ao lado do estande de tiro. De um lado ficam três peças (alvos novos, caixas de 4 × 4 × 6 cm); do outro, três suportes de 8, 16 e 24 cm de altura; no meio, um anteparo de proteção de 44 × 6 × 40 cm. Todos são <b>Collision Objects</b> declarados pelo serviço <code>/apply_planning_scene</code>: o MoveIt não enxerga nada, ele desvia do que está na cena.</li>
+  <li><b>Cinemática inversa:</b> dada a pose da ponta do braço (posição e orientação do <code>panda_link8</code>), ela devolve os ângulos das 7 juntas. Aparece em dois lugares: dentro do planejador, que a usa para transformar a pose pedida em estados finais do braço, e no serviço <code>/compute_ik</code>, que o <code>poses_destino</code> chama para conferir cada pose antes de mover o braço. A solução é publicada e o RViz2 a mostra como um braço transparente parado na pose destino.</li>
+  <li><b>Planejamento:</b> o OMPL (RRTConnect) sorteia posturas do braço e liga as que não colidem até unir o estado atual ao final. Por ser sorteio, dois pedidos iguais dão caminhos diferentes. Planejar e executar são dois passos: o plano vem do <code>/move_action</code> com <code>plan_only</code>, e a trajetória vai ao <code>/execute_trajectory</code>.</li>
+  <li><b>Colisão:</b> cada postura candidata é conferida contra os outros elos do braço e contra os objetos da cena. No pick-and-place a peça é <b>anexada</b> à mão: passa a fazer parte do robô para o verificador, e o caminho desvia do anteparo levando em conta o braço e a peça.</li>
+  <li><b><code>ros2_control</code>:</b> quem move o braço é o <code>panda_arm_controller</code>, que recebe a trajetória e a segue; a garra é o <code>panda_hand_controller</code>. O hardware é simulado e devolve como posição medida a posição comandada. Com um braço de verdade só essa camada mudaria.</li>
+</ul>
+
+<h3>3.3 Drone PX4 (pacote <code>tp5_extras</code>, <code>drone.launch.py</code>)</h3>
+<pre>drone.launch.py  (parâmetros: config/drone.yaml e config/drone_mavros.yaml)
+ 1. Gazebo Classic 11 (worlds/drone_obstaculo.world: chão e um muro de 0,4 × 6 × 4 m atravessado na rota)
+ 2. drone: modelo iris_depth_camera do PX4 (quadricóptero Iris com câmera de profundidade para a frente)
+      plugin libgazebo_ros_camera.so  -> /camera/depth/image_raw (848 × 480, 32FC1 em metros, 10 Hz)
+      plugin mavlink do PX4 (sensores e motores simulados)   &lt;-- TCP 4560 --&gt;   PX4 SITL
+ 3. PX4 SITL v1.16.2 (o firmware de verdade rodando no PC: estimador EKF2, controle de posição e atitude, modos)
+      &lt;-- MAVLink, UDP 14540/14580 --&gt;   MAVROS (ponte MAVLink &lt;-&gt; ROS 2)
+ 4. missao_drone (nó Python, 20 Hz)
+      lê       /mavros/state, /mavros/local_position/pose, /camera/depth/image_raw
+      comanda  /mavros/setpoint_position/local (modo OFFBOARD); serviços /mavros/set_mode e /mavros/cmd/arming
+      publica  /drone/estado, /drone/distancia_frontal, /drone/waypoints, /drone/profundidade_previa
+ 5. ros2 bag record (bag:=pasta), 10 tópicos        6. encerrar:=true fecha tudo quando a missão termina
+analise_voo: lê o bag direto (rosbag2_py), sem simulador -> trajetoria_3d.png, altitude_distancia.png, resumo_voo.txt</pre>
+<ul>
+  <li><b>PX4 com ROS 2:</b> o PX4 Autopilot roda como processo (SITL) e o Gazebo simula a física, os motores e os sensores; os dois se falam pelo plugin MAVLink do próprio PX4. O MAVROS é a ponte para o ROS 2: publica o estado e a posição estimada e aceita setpoints e pedidos de modo e de arme. O PX4 fica fora do workspace: o <code>scripts/preparar_px4.sh</code> clona a tag v1.16.2 e compila o binário e os plugins do Gazebo Classic (cerca de 5 min).</li>
+  <li><b>Missão de waypoints:</b> o nó é uma máquina de estados. Espera o PX4 e a câmera, pede o modo OFFBOARD e arma os motores, decola na vertical até 2,5 m e, para cada waypoint, gira para apontar a câmera para ele, voa (o setpoint anda a 2 m/s e o drone vai atrás) e paira até ficar 1 s dentro de 0,3 m. Depois do último, pede o pouso automático (AUTO.LAND) e termina quando o PX4 desarma. A rota tem quatro waypoints, um retângulo de 12 × 6 m que volta para cima da base.</li>
+  <li><b>Desvio em 3D pela profundidade:</b> a cada imagem o nó pega a menor profundidade válida de uma janela no centro (20% da largura e da altura). Abaixo de 4,0 m o caminho está bloqueado: o setpoint para e sobe até a janela ficar livre, sobe mais 1,0 m de folga, atravessa por cima (a distância lida no bloqueio mais 2,0 m) e volta a descer para a altitude do waypoint. O nó não conhece o muro: ele não está em nenhum parâmetro, só no mundo do Gazebo.</li>
+  <li><b>Bag:</b> estado e posição do PX4, setpoints enviados, estado da missão, distância frontal, rota, uma prévia reduzida da imagem de profundidade (a imagem inteira tem 1,6 MB por quadro) e o relógio da simulação.</li>
+  <li><b>Parâmetros do PX4 trocados na partida:</b> <code>MPC_LAND_SPEED</code> 0,4 m/s (pouso mais lento, seção 7), <code>COM_RCL_EXCEPT</code> 4 (sem rádio: a falta de controle manual não interrompe o OFFBOARD) e <code>COM_OF_LOSS_T</code> 2 s (tolerância a um intervalo sem setpoints).</li>
+</ul>
+
+<h3>3.4 PID e Behavioral Cloning no MetaDrive (pacote <code>tp5_extras</code>, <code>conducao/</code>)</h3>
+<ul>
+  <li><b>Cenário único</b> para coletar, treinar e medir: mapa <code>SCSCS</code> (reta, curva, reta, curva, reta; o raio e o lado das curvas saem da semente), três faixas, carro na do meio, sem tráfego, passo de 0,1 s e câmera RGB de 160 × 120 montada no carro. O acelerador é um proporcional sobre a velocidade (alvo de 40 km/h), o mesmo para todos os controladores: a comparação mede a direção.</li>
+  <li><b>PID</b> (<code>simple-pid</code>): lê do simulador o desvio do carro em relação ao centro da faixa e comanda a direção. Kp 0,6, Ki 0, Kd 0,25, com o <code>dt</code> do simulador. É o controle clássico com percepção perfeita.</li>
+  <li><b>Dataset:</b> 1000 quadros (um a cada 0,2 s) das sementes 0 a 4, cada um com a velocidade e a direção comandada (e o ângulo das rodas). O piloto é automático: o próprio PID. De tempos em tempos o coletor empurra o volante por 5 a 10 passos e grava como rótulo a correção do PID; assim o dataset tem quadros do carro voltando ao centro, e não só do carro centrado.</li>
+  <li><b>CNN</b> (Keras): entrada de 35 × 80 × 3 (o quadro sem o céu, um pixel a cada dois); 3 blocos Conv2D 3×3 → BatchNormalization → ReLU → MaxPooling (16, 32 e 64 filtros), Dense(64), Dropout(0,3) e uma saída linear, a direção; 188 mil parâmetros, Adam com taxa 3·10⁻⁴, 40 épocas. A validação é o último episódio inteiro, e cada quadro de treino entra também espelhado, com a direção de sinal trocado. O treino usa a GPU quando o TensorFlow a encontra e a CPU caso contrário (<code>--dispositivo auto|gpu|cpu</code>).</li>
+  <li><b>Régua</b> (<code>avaliar_conducao</code>): 10 episódios nas sementes 100 a 109, que não estão no dataset; por episódio, conclusão da rota, colisão (bater em algo), saída de pista (contada à parte), velocidade média, erro lateral e variação do volante. O <b>empurrão</b> força o volante a +0,06 do passo 40 ao 49 e mede se o controlador sabe voltar.</li>
+</ul>
+
+<h3>3.5 PPO no highway-env (pacote <code>tp5_extras</code>, <code>reforco/</code>)</h3>
+<ul>
+  <li><b>Ambiente:</b> <code>highway-fast-v0</code>, rodovia reta de 3 faixas com 20 carros. O agente vê uma tabela 5 × 5 (ele e os 4 vizinhos mais próximos: presença, posição e velocidade) e escolhe entre 5 ações: trocar de faixa para a esquerda, manter, trocar para a direita, acelerar e frear. Cada episódio tem 30 decisões, uma por segundo simulado; bater encerra o episódio.</li>
+  <li><b>Treino:</b> PPO do Stable Baselines3 (PyTorch) com <code>MlpPolicy</code> 256 × 256, gamma 0,8, 768 passos por coleta, lotes de 64, 10 épocas e taxa 5·10⁻⁴ (os hiperparâmetros do exemplo da documentação do highway-env). Oito cópias do simulador rodam em processos separados; um checkpoint é gravado a cada 20 mil passos. A rede vai para a GPU quando o PyTorch a encontra e para a CPU caso contrário.</li>
+  <li><b>Avaliação:</b> o modelo (escolhendo a ação mais provável), a política <b>aleatória</b> e o <b>IDLE</b> (manter faixa e velocidade, sem decidir nada) nos mesmos episódios, com sementes que não são as do treino.</li>
+</ul>
+
+<h2>4. Como executar</h2>
+<pre>git clone https://github.com/Dev-RMV/projeto-pb-Dev-RMV.git && cd projeto-pb-Dev-RMV
+./scripts/reproduzir.sh     # instala o que faltar, compila, roda o sistema integrado do robô (parte 1)
+                            # e os itens do tp5_extras (parte 2: manipulador, drone, conducao, ppo, comparar)</pre>
+<p><code>SEM_EXTRAS=1</code> roda só o robô; <code>SEM_ROBO=1</code>, só a parte 2. Cada etapa da parte 2 roda sozinha: <code>./scripts/reproduzir_tp5_extras.sh manipulador</code> (ou <code>drone</code>, <code>conducao</code>, <code>ppo</code>, <code>comparar</code>); <code>DISPOSITIVO=cpu</code> força a CPU nos treinos e <code>PASSOS_PPO=50000</code> encurta o PPO. As saídas ficam em <code>ros2_ws/log/tp5/</code> (robô) e <code>ros2_ws/log/tp5_extras/&lt;etapa&gt;/</code>; as desta rodada estão em <code>docs/evidencias/tp5/</code>. À mão, cada terminal com <code>source ros2_ws/ambiente.sh</code>: <code>ros2 launch projeto_bloco navegacao.launch.py</code> · <code>ros2 launch tp5_extras manipulador.launch.py</code> (<code>roteiro:=cena</code> só monta a cena, para mover o braço pelo painel MotionPlanning do RViz2) · <code>ros2 launch tp5_extras drone.launch.py</code> (depois de <code>./scripts/preparar_px4.sh</code>) · <code>ros2 run tp5_extras avaliar_conducao --controlador pid</code> · <code>ros2 run tp5_extras treinar_ppo</code>. Tempo medido nesta máquina, fora a instalação: parte 1 em cerca de 3 min e parte 2 em cerca de 31 min, mais da metade no treino do PPO; com a placa de vídeo ocupada por outro programa o treino na GPU chegou a 48 min (seção 5.5). Detalhes em <code>ros2_ws/src/tp5_extras/README.md</code>.</p>
+
+<h2>5. Resultados e evidências</h2>
+<h3>5.1 Sistema integrado do robô</h3>
+<p>Uma execução da parte 1 do <code>./scripts/reproduzir.sh</code> (sem janelas): o robô percorre os cinco postos da patrulha, três deles postos de tiro, com a sessão inteira em bag; depois o bag é reproduzido sem Gazebo nem Nav2 para o nó <code>analise_bag</code>.</p>
+<table class="num">
+  <tr><th>Posto (goal)</th><th>Trecho (s)</th><th>Erro de posição (m)</th><th>Erro de orientação (°)</th><th>Disparo</th></tr>
+  <tr><td>posto_alvo_2 (contornando o caixote fora do mapa)</td><td>15,1</td><td>0,211</td><td>8,5</td><td>em 1,1 s</td></tr>
+  <tr><td>posto_alvo_1</td><td>14,7</td><td>0,289</td><td>−8,4</td><td>em 0,5 s</td></tr>
+  <tr><td>posto_alvo_3</td><td>11,7</td><td>0,204</td><td>−7,7</td><td>em 0,8 s</td></tr>
+  <tr><td>vigia_oeste (com a pausa e o contorno da caixa surpresa)</td><td>18,0</td><td>0,191</td><td>4,8</td><td>—</td></tr>
+  <tr><td>base</td><td>10,1</td><td>0,147</td><td>8,6</td><td>—</td></tr>
+</table>
+<div class="duas" style="align-items:center">
+  <figure style="margin:0"><img style="width:100%" src="../evidencias/tp5/robo/trajetoria.png" alt="Trajetória do robô gerada do bag"></figure>
+  <div>
+<pre style="margin-top:0">Validacao offline da sessao (dados do ros2 bag play)
+ duracao 85.6 s | percorrido 9.65 m | vel. maxima 0.253 m/s
+ patrulha: 5 postos alcancados, 0 falhos, 3 disparos
+ AMCL x pose real: erro medio 0.068 m, maximo 0.107 m
+ obstaculos a menos de 0.5 m no setor frontal: 1
+  1. t=58.29 s  distancia 0.474 m  parou em 0.23 s
+     ficou parado 2.07 s (PAUSADO 2.21 s)  -> OK
+ [OK] toda deteccao a menos de 0.5 m parou o robo
+ [OK] /arvore/estado ficou PAUSADO nesses intervalos
+ [OK] todos os postos da patrulha alcancados
+ RESULTADO: APROVADO</pre>
+    <p style="font-size:8.8pt;color:#4a4f56">À esquerda, o gráfico da trajetória gerado do bag (pose real e estimativa do AMCL sobre o mapa, os cinco postos, a pausa e os obstáculos fora do mapa). O bag tem 88 s, 11 046 mensagens em 14 tópicos e 7,0 MiB, e está em <code>docs/evidencias/tp5/robo/</code>.</p>
+  </div>
+</div>
+<p>Os números repetem os do TP4 (lá: 9,45 m em 80 s, pausa de 2,14 s, erro do AMCL de 6,3 cm): o sistema integrado continua íntegro depois das mudanças de roteiro deste TP. Percepção, decisão, navegação e engajamento funcionam juntos, sem intervenção, do primeiro goal ao retorno à base.</p>
+
+<h3>5.2 Manipulação com MoveIt 2</h3>
+<p>Uma execução de <code>./scripts/reproduzir_tp5_extras.sh manipulador</code>, com 5 rodadas e o RViz2 num servidor X virtual para as capturas. Os controladores do <code>ros2_control</code>, lidos com o sistema no ar: <code>panda_arm_controller</code> (JointTrajectoryController), <code>panda_hand_controller</code> (GripperActionController) e <code>joint_state_broadcaster</code>, os três ativos, sobre o hardware <code>mock_components/GenericSystem</code>.</p>
+<p><b>Cinemática inversa conferida</b> (serviço <code>/compute_ik</code>, garra para baixo, cena com o anteparo):</p>
+<table class="num">
+  <tr><th>Pose da ponta do braço</th><th>x; y; z (m)</th><th>IK checando colisão</th><th>Erro na volta pela cinemática direta</th><th>IK sem checar colisão</th></tr>
+  <tr><td>coleta (acima das peças)</td><td>0,46; −0,30; 0,235</td><td>SUCCESS</td><td>0,00 mm</td><td>SUCCESS</td></tr>
+  <tr><td>destino 1 (acima do suporte de 8 cm)</td><td>0,34; 0,30; 0,320</td><td>SUCCESS</td><td>0,00 mm</td><td>SUCCESS</td></tr>
+  <tr><td>destino 2 (acima do suporte de 16 cm)</td><td>0,46; 0,30; 0,400</td><td>SUCCESS</td><td>0,00 mm</td><td>SUCCESS</td></tr>
+  <tr><td>destino 3 (acima do suporte de 24 cm)</td><td>0,58; 0,30; 0,480</td><td>SUCCESS</td><td>0,00 mm</td><td>SUCCESS</td></tr>
+  <tr><td>dentro do anteparo</td><td>0,48; 0,00; 0,300</td><td>NO_IK_SOLUTION (−31)</td><td>—</td><td>SUCCESS</td></tr>
+  <tr><td>fora de alcance</td><td>1,20; 0,00; 0,400</td><td>NO_IK_SOLUTION (−31)</td><td>—</td><td>NO_IK_SOLUTION (−31)</td></tr>
+</table>
+<p>Os ângulos devolvidos, levados de volta pela cinemática direta, caem na pose pedida. As duas poses de controle separam as duas razões de uma pose não servir: para a que fica <b>dentro do anteparo</b> existe solução de cinemática inversa, mas nenhuma postura sem colisão; para a que fica <b>fora de alcance</b> (1,2 m, com o braço alcançando uns 85 cm) não existe solução nenhuma. Pedida ao planejador, a pose dentro do anteparo volta com <code>FAILURE (99999)</code> e o OMPL registra <code>Unable to sample any valid states for goal tree</code>: não há estado final válido para onde planejar. Recusar esse pedido é o comportamento certo.</p>
+
+<p><b>Três poses destino, sem e com o anteparo.</b> O braço vai da coleta a cada destino e volta, 5 vezes com a cena sem o anteparo e 5 vezes com ele. Comprimento do caminho no espaço das juntas (soma dos deslocamentos, em rad), do menor ao maior das 5 rodadas:</p>
+<table class="num">
+  <tr><th>Trecho</th><th>Sem o anteparo: executados</th><th>comprimento (rad)</th><th>Com o anteparo: executados</th><th>comprimento (rad)</th></tr>
+  <tr><td>coleta → destino 1</td><td>5/5</td><td>1,59 a 6,01</td><td>5/5</td><td>2,89 a 5,88</td></tr>
+  <tr><td>destino 1 → coleta</td><td>5/5</td><td>1,95 a 4,04</td><td>5/5</td><td>3,01 a 4,17</td></tr>
+  <tr><td>coleta → destino 2</td><td>5/5</td><td>1,89 a 3,67</td><td>5/5</td><td>2,15 a 4,07</td></tr>
+  <tr><td>destino 2 → coleta</td><td>5/5</td><td>1,59 a 3,74</td><td>5/5</td><td>2,72 a 4,00</td></tr>
+  <tr><td>coleta → destino 3</td><td>5/5</td><td>1,68 a 2,70</td><td>5/5</td><td>3,04 a 4,12</td></tr>
+  <tr><td>destino 3 → coleta</td><td>5/5</td><td>1,70 a 3,55</td><td>5/5</td><td>2,12 a 4,62</td></tr>
+</table>
+<ul>
+  <li><b>60 de 60 trechos</b> planejados e executados, 30 deles com o anteparo no caminho e nenhum contato com ele. O planejamento levou de 0,010 a 0,043 s por trecho.</li>
+  <li><b>O anteparo alonga o caminho, e o sorteio também:</b> com o anteparo, o caminho mais curto de cada trecho ficou maior nos seis casos (por exemplo, de 1,68 para 3,04 rad até o destino 3). Mas as faixas se sobrepõem em cinco dos seis trechos: dois pedidos iguais ao OMPL diferem entre si tanto quanto um pedido com e outro sem o anteparo. Só no trecho até o destino 3, o mais alto, as faixas não se tocam. Uma execução isolada não mostraria o efeito do obstáculo; a faixa de cinco, sim.</li>
+  <li><b>A conferência final funciona:</b> num dos 60 trechos o primeiro plano foi recusado pelo <code>move_group</code> (a conferência do caminho pronto achou um estado em colisão) e o segundo sorteio passou. Um plano recusado nunca chega ao controlador.</li>
+</ul>
+
+<p><b>Pick-and-place.</b> As três peças foram levadas da coleta aos três suportes: 33 passos, todos com resposta de sucesso do <code>move_group</code> e dos controladores. A peça 1, como sai no terminal:</p>
+<pre>peca_1 passo  1 abrir   garra -> 0.040 m por dedo: chegou
+peca_1 passo  2 acima   planejamento SUCCESS (0.029 s, 44 pontos, 4.19 rad, 4.2 s de movimento), execucao SUCCESS (1)
+peca_1 passo  3 descer  planejamento SUCCESS (0.005 s, 13 pontos, 0.59 rad, 1.1 s de movimento), execucao SUCCESS (1)
+peca_1 passo  4 anexar  peca presa a mao: success = True
+peca_1 passo  5 fechar  garra -> 0.021 m por dedo: chegou
+peca_1 passo  6 subir   planejamento SUCCESS (0.003 s, 13 pontos, 0.58 rad, 1.1 s de movimento), execucao SUCCESS (1)
+peca_1 passo  7 levar   planejamento SUCCESS (0.038 s, 30 pontos, 2.53 rad, 2.9 s de movimento), execucao SUCCESS (1)
+peca_1 passo  8 descer  planejamento SUCCESS (0.003 s, 16 pontos, 0.96 rad, 1.4 s de movimento), execucao SUCCESS (1)
+peca_1 passo  9 abrir   garra -> 0.040 m por dedo: chegou
+peca_1 passo 10 soltar  peca de volta a cena, no suporte_1: success = True
+peca_1 passo 11 recuar  planejamento SUCCESS (0.002 s, 16 pontos, 1.03 rad, 1.4 s de movimento), execucao SUCCESS (1)
+...
+pecas entregues nos suportes: 3 de 3.</pre>
+<p>No passo 7 a peça está anexada à mão, e o planejador desvia do anteparo com o braço e com a peça. Não há física: nada cai e a garra não sente a peça; a contagem acima diz que o MoveIt e os controladores responderam, e as figuras mostram onde as peças foram parar.</p>
+<figure class="larga">
+  <div class="quatro">
+    <img src="../evidencias/tp5/moveit/rviz_ik_destino_1.jpg" alt="Postura da cinemática inversa na pose destino 1">
+    <img src="../evidencias/tp5/moveit/rviz_pose_destino_3.jpg" alt="Rastro do caminho até o destino 3 por cima do anteparo">
+    <img src="../evidencias/tp5/moveit/rviz_levar_peca_2.jpg" alt="Peça 2 sendo levada por cima do anteparo">
+    <img src="../evidencias/tp5/moveit/rviz_cena_final.jpg" alt="As três peças nos suportes">
+  </div>
+  <figcaption>RViz2 (display MotionPlanning), cena vista de cima e de frente: bancada cinza, anteparo vermelho, suportes azuis, peças amarelas e as poses destino em ciano. Da esquerda para a direita: (1) cinemática inversa: o braço transparente é a solução do <code>/compute_ik</code> para o destino 1, com o braço de verdade ainda no estado <code>ready</code>; (2) o rastro do caminho planejado da coleta ao destino 3, passando por cima do anteparo; (3) pick-and-place: a peça 2 (rosa, anexada à mão) sendo levada por cima do anteparo, com a peça 1 já no suporte e a 3 ainda na bancada; (4) fim: as três peças sobre os três suportes e o braço de volta ao <code>ready</code>.</figcaption>
+</figure>
+
+<h3>5.3 Drone PX4: missão de waypoints com desvio por profundidade</h3>
+<p>Uma execução de <code>./scripts/reproduzir_tp5_extras.sh drone</code> (sem janela): o launch sobe tudo, o drone cumpre a missão e pousa, o launch se encerra e o bag é analisado. Tempo de parede de cerca de 80 s.</p>
+<figure class="larga">
+  <img style="width:45%;vertical-align:middle" src="../evidencias/tp5/drone/trajetoria_3d.png" alt="Trajetória 3D do drone">
+  <img style="width:52%;vertical-align:middle" src="../evidencias/tp5/drone/altitude_distancia.png" alt="Altitude e profundidade no tempo">
+  <figcaption>Gerado do bag pelo <code>analise_voo</code>. À esquerda, a trajetória voada, os quatro waypoints, o muro (do arquivo do mundo) e o trecho do desvio em vermelho, a partir do ponto em que a câmera viu o bloqueio. À direita, em cima, a altitude do drone e o setpoint enviado ao PX4; embaixo, a menor profundidade na janela central da câmera, que cruza o limiar de 4 m e dispara o desvio (faixa rosa).</figcaption>
+</figure>
+<table>
+  <tr><th style="width:24%">Medida (do bag)</th><th>Com o desvio pela profundidade</th><th>Controle negativo (<code>desviar:=false</code>)</th></tr>
+  <tr><td>waypoints alcançados</td><td><b>4 de 4</b> (erros de 0,078; 0,021; 0,064 e 0,051 m)</td><td>0 de 4</td></tr>
+  <tr><td>voo</td><td>63,2 s, 49,8 m, altitude máxima de 5,62 m</td><td>o drone encosta no muro e fica preso até o tempo máximo do trecho (60 s)</td></tr>
+  <tr><td>desvios disparados pela câmera</td><td>1, com a leitura em 3,97 m, a 4,2 m do muro; durou 9,6 s</td><td>0 (a leitura chega a 0,2 m)</td></tr>
+  <tr><td>distância mínima da trajetória ao muro</td><td>1,62 m, por cima do topo (folga de 1,22 m com o raio do drone)</td><td>0 m: bateu</td></tr>
+  <tr><td>fim</td><td>pouso automático e desarme: CONCLUIDO</td><td>missão abortada, pouso: FALHOU</td></tr>
+  <tr><td>resultado da análise</td><td><b>APROVADO</b></td><td>REPROVADO</td></tr>
+</table>
+<p>O bag da missão tem 77 s, 7 966 mensagens em 10 tópicos e 2,9 MiB (<code>ros2 bag info</code> em <code>docs/evidencias/tp5/drone/bag_info.txt</code>): posição e velocidade estimadas pelo PX4, estado do voo, setpoints, estado da missão, distância frontal, rota, prévia da profundidade e o relógio da simulação. A análise usa só o bag e os arquivos do mundo e de parâmetros; a missão só é aprovada com os quatro critérios: todos os waypoints na ordem, pelo menos um desvio disparado pela câmera, trajetória longe do obstáculo e drone pousado e desarmado. O controle negativo mostra que é o sensor de profundidade que faz a missão dar certo: o mesmo voo, sem o desvio, termina no muro.</p>
+
+<h3>5.4 PID e Behavioral Cloning no MetaDrive</h3>
+<p><b>O PID.</b> A varredura dos ganhos (<code>avaliar_conducao --varrer</code>, 10 episódios por linha; tabela completa em <code>docs/evidencias/tp5/pid.md</code>):</p>
+<table class="num">
+  <tr><th>Controlador</th><th>Kp / Ki / Kd</th><th>Concluiu</th><th>Saiu da pista</th><th>Erro lateral médio (m)</th><th>Variação do volante</th><th>Erro máx. com empurrão (m)</th></tr>
+  <tr><td>só proporcional</td><td>0,6 / 0 / 0</td><td>0/10</td><td>10/10</td><td>0,403</td><td>0,0374</td><td>3,59 (0/10)</td></tr>
+  <tr><td>proporcional + derivativo</td><td>0,2 / 0 / 0,1</td><td>10/10</td><td>0/10</td><td>0,108</td><td>0,0019</td><td>1,34</td></tr>
+  <tr><td><b>proporcional + derivativo (escolhido)</b></td><td><b>0,6 / 0 / 0,25</b></td><td><b>10/10</b></td><td><b>0/10</b></td><td><b>0,038</b></td><td><b>0,0051</b></td><td><b>1,39</b></td></tr>
+  <tr><td>derivativo demais</td><td>0,6 / 0 / 0,6</td><td>10/10</td><td>0/10</td><td>0,070</td><td>0,1399</td><td>1,39</td></tr>
+  <tr><td>com integral</td><td>0,6 / 0,1 / 0,25</td><td>10/10</td><td>0/10</td><td>0,044</td><td>0,0053</td><td>1,39</td></tr>
+  <tr><td>escolhido, alvo de 60 km/h</td><td>0,6 / 0 / 0,25</td><td>3/10</td><td>7/10</td><td>0,201</td><td>0,0630</td><td>3,22 (4/10)</td></tr>
+</table>
+<p>Só com o proporcional nenhum ganho serve: o volante muda o rumo, o rumo muda o desvio, e o controlador só percebe que passou do centro depois de passar; a oscilação cresce até o carro tocar a linha contínua. O derivativo amortece. Derivativo em excesso faz o volante tremer (27 vezes mais variação) sem ganho de precisão, e o integral só acrescenta sobressinal nas curvas. Os ganhos valem para a velocidade em que foram sintonizados: a 60 km/h, 7 de 10 episódios saem da pista.</p>
+
+<p><b>O dataset.</b> 1000 quadros em 5 episódios (sementes 0 a 4), coletados em 33 s; piloto <code>pid+perturbacao</code> em todas as linhas do <code>acoes.csv</code>. 57% dos quadros têm o volante parado (|direção| &lt; 0,02); 133 viram à esquerda e 294 à direita. Em 75 quadros (8%) o volante estava sendo empurrado pelo coletor; 91 quadros estão a mais de 0,25 m do centro da faixa e 20 a mais de 1 m. Velocidade média de 37,3 km/h.</p>
+<figure class="larga">
+  <img style="width:88%" src="../evidencias/tp5/conducao/dataset_amostras.jpg" alt="Amostra de 24 quadros do dataset">
+  <figcaption>Amostra de 24 dos 1000 quadros do dataset (câmera do carro, 160 × 120). A rede recebe o quadro sem o céu e com metade da resolução.</figcaption>
+</figure>
+<figure class="larga">
+  <img style="width:78%" src="../evidencias/tp5/histograma.png" alt="Histograma das direções e da posição na faixa">
+  <figcaption>À esquerda, a distribuição da direção comandada pelo piloto: a maior parte perto de zero, a cauda são as correções depois dos empurrões. À direita, a posição do carro na faixa em cada quadro.</figcaption>
+</figure>
+
+<p><b>A rede.</b> Treino de 26 s na GPU (40 épocas; pesos da época 31). No episódio de validação, que a rede não viu:</p>
+<table class="num">
+  <tr><th>Previsão da direção (MAE, unidades de volante)</th><th>Treino</th><th>Validação</th><th>Só reta</th><th>Só curva e correção</th></tr>
+  <tr><td>CNN do Behavioral Cloning</td><td>0,025</td><td>0,038</td><td>0,008</td><td>0,085</td></tr>
+  <tr><td>linha de base: sempre a média do treino</td><td>—</td><td>0,085</td><td>0,008</td><td>0,208</td></tr>
+</table>
+<p>A rede erra 2,3 vezes menos que a linha de base, e a diferença está toda nas curvas e nas correções; na reta as duas acertam igual, porque a média já é quase zero.</p>
+
+<p><b>A régua: PID × BC em 10 episódios</b> (sementes 100 a 109; taxas com o intervalo de 95% de Wilson):</p>
+<table class="num">
+  <tr><th>Medida</th><th>PID</th><th>Behavioral Cloning</th><th>Volante parado</th><th>BC, piloto sem perturbação</th></tr>
+  <tr><td>concluiu a rota</td><td><b>10/10</b> (72% a 100%)</td><td><b>10/10</b> (72% a 100%)</td><td>0/10 (0% a 28%)</td><td>6/10 (31% a 83%)</td></tr>
+  <tr><td>colidiu (bateu em algo)</td><td>0/10 (0% a 28%)</td><td>0/10 (0% a 28%)</td><td>0/10</td><td>0/10</td></tr>
+  <tr><td>saiu da pista</td><td>0/10</td><td>0/10</td><td>10/10</td><td>4/10</td></tr>
+  <tr><td>velocidade média (km/h)</td><td>38,1 ± 0,3</td><td>38,0 ± 0,3</td><td>33,9 ± 0,4</td><td>36,9 ± 1,7</td></tr>
+  <tr><td>erro lateral médio (m)</td><td><b>0,038 ± 0,003</b></td><td><b>0,084 ± 0,031</b></td><td>0,162 ± 0,028</td><td>0,155 ± 0,084</td></tr>
+  <tr><td>erro lateral máximo (m)</td><td>0,27 ± 0,11</td><td>0,64 ± 0,32</td><td>3,56 ± 0,17</td><td>1,94 ± 1,61</td></tr>
+  <tr><td>variação do volante por passo</td><td>0,005</td><td>0,022</td><td>0</td><td>0,006</td></tr>
+  <tr><td>com empurrão: concluiu / erro máx. (m)</td><td>10/10 / 1,39 ± 0,02</td><td>10/10 / 1,35 ± 0,09</td><td>—</td><td>0/10 / 3,96 ± 0,15</td></tr>
+</table>
+<p>O cenário não tem tráfego, então “colidiu” só poderia ser bater em objeto e dá zero para todos; sair da pista é contado à parte. A leitura:</p>
+<ul>
+  <li><b>Pelas três medidas do enunciado, 10 episódios não separam o BC do PID:</b> 10 de 10 rotas, nenhuma colisão e a mesma velocidade (o acelerador é comum). Dez de dez quer dizer “entre 72% e 100%”: os dois concluíram as mesmas rotas, o que não prova que sejam iguais.</li>
+  <li><b>O erro lateral separa:</b> o BC anda 2,2 vezes mais longe do centro que o PID e mexe quatro vezes mais no volante. O BC copia o PID e não tem como superá-lo; o melhor que consegue é aproximar-se.</li>
+  <li><b>Os dois ganham da linha de base:</b> com o volante parado o carro sai da pista em todos os episódios, na primeira curva (27% da rota).</li>
+  <li><b>O empurrão:</b> empurrados igual, o PID e o BC saem 1,4 m do centro e voltam (figura abaixo). O BC treinado com o piloto que nunca erra não volta: atravessa para a faixa vizinha e sai da pista em 10 de 10.</li>
+  <li><b>O erro de validação não previu a pista:</b> o BC do piloto sem perturbação tinha o melhor MAE (0,005, seis vezes menor que a linha de base dele) e foi o que pior dirigiu. A inferência leva 1,4 ms por quadro na CPU.</li>
+</ul>
+<figure class="larga">
+  <img style="width:68%" src="../evidencias/tp5/conducao/empurrao.png" alt="Desvio lateral depois do empurrão no volante">
+  <figcaption>Semente 100, volante forçado a +0,06 de 4 a 5 s (faixa cinza). O PID e o BC voltam ao centro em cerca de 2 s; o BC treinado sem perturbações segue para a faixa vizinha (linha tracejada, a 3,5 m) e sai da pista aos 13 s.</figcaption>
+</figure>
+<p><b>Repetição.</b> O treino é determinístico na mesma máquina e no mesmo dispositivo, mas a coleta não se repete pixel a pixel: entre duas execuções, 13 dos 1000 quadros mudaram em um pixel. O BC com perturbação concluiu 10 de 10 nas cinco execuções completas feitas (erro lateral de 0,083 a 0,095 m); o BC sem perturbação concluiu 8, 3, 6 e 4 rotas em quatro execuções. A fragilidade é do método, e a perturbação na coleta é o que a remove.</p>
+
+<h3>5.5 PPO no highway-env</h3>
+<p><b>O treino.</b> 300 288 passos (o alvo de 300 mil arredondado para coletas inteiras de 768) em <b>16 min 19 s</b>, a <b>307 passos por segundo</b>, com a rede na GPU e oito simuladores em processos da CPU; 13 022 episódios de treino. Numa medição curta (6 mil passos) a mesma configuração deu 308 passos/s com a rede na GPU e 392 na CPU, e, com um simulador só, 57 e 69: quem limita é o simulador, e a GPU não acelera uma rede deste tamanho. Sem placa de vídeo o mesmo script treina na CPU.</p>
+<p>A curva de treino (figura abaixo) mostra a recompensa subir de 10 para cerca de 18,5 nos primeiros 10 mil passos e ficar entre 17 e 20 nos 290 mil seguintes: nesta configuração, o que o PPO aprende, aprende no começo. A recompensa do ambiente vale de 0 a 1 por decisão e paga, antes de tudo, não bater; ir rápido acrescenta pouco. Durante o treino a ação é sorteada pela política, e cerca de 40% dos episódios ainda terminam em batida.</p>
+<figure class="larga">
+  <img style="width:56%" src="../evidencias/tp5/ppo-curva.png" alt="Curva de treino do PPO">
+  <figcaption>Curva de treino (do <code>monitor.csv</code>, média móvel de 200 episódios): em cima, a recompensa por episódio; embaixo, a fração de episódios que terminam em batida. As linhas tracejadas são a avaliação de 10 episódios do modelo final e das duas linhas de base.</figcaption>
+</figure>
+<p><b>A avaliação</b>, nos mesmos episódios para as três políticas, com o modelo escolhendo a ação mais provável (taxas com o intervalo de 95% de Wilson):</p>
+<table class="num">
+  <tr><th>Política</th><th>Episódios</th><th>Concluiu (30 s sem bater)</th><th>Colidiu</th><th>Velocidade média (km/h)</th><th>Recompensa</th><th>Decisões por episódio</th></tr>
+  <tr><td><b>PPO</b></td><td>10</td><td><b>9/10</b> (60% a 98%)</td><td><b>1/10</b> (2% a 40%)</td><td>84,4 ± 6,9</td><td>23,4 ± 3,5</td><td>28,6</td></tr>
+  <tr><td>IDLE</td><td>10</td><td>1/10 (2% a 40%)</td><td>9/10 (60% a 98%)</td><td>87,4 ± 1,8</td><td>13,8 ± 6,3</td><td>17,3</td></tr>
+  <tr><td>aleatória</td><td>10</td><td>0/10 (0% a 28%)</td><td>10/10 (72% a 100%)</td><td>89,6 ± 10,3</td><td>7,9 ± 5,2</td><td>10,3</td></tr>
+  <tr><td><b>PPO</b></td><td>50</td><td><b>36/50</b> (58% a 83%)</td><td><b>14/50</b> (17% a 42%)</td><td>83,1 ± 5,8</td><td>21,2 ± 5,2</td><td>26,5</td></tr>
+  <tr><td>IDLE</td><td>50</td><td>4/50 (3% a 19%)</td><td>46/50 (81% a 97%)</td><td>87,4 ± 2,2</td><td>12,9 ± 6,5</td><td>16,2</td></tr>
+  <tr><td>aleatória</td><td>50</td><td>0/50 (0% a 7%)</td><td>50/50 (93% a 100%)</td><td>86,6 ± 8,6</td><td>7,9 ± 5,4</td><td>10,6</td></tr>
+  <tr><td>PPO sorteando a ação</td><td>50</td><td>37/50 (60% a 84%)</td><td>13/50 (16% a 40%)</td><td>83,7 ± 6,0</td><td>20,9 ± 5,8</td><td>26,0</td></tr>
+</table>
+<ul>
+  <li><b>O PPO aprendeu a bater menos:</b> o IDLE, que mantém a faixa e a velocidade sem decidir nada, bate em 9 de 10 episódios (alcança um carro mais lento e não freia); o PPO, em 1 de 10. Já com 10 episódios os intervalos não se tocam (60% a 98% contra 2% a 40% de conclusão).</li>
+  <li><b>Mas 9 de 10 é otimista:</b> em 50 episódios o PPO conclui 72% e bate em 28%. O número de 10 episódios cabe no intervalo, e é o de 50 que descreve a política. Ela não “aprendeu a dirigir”: bate três vezes menos que quem não decide.</li>
+  <li><b>O que a política faz:</b> vai para a faixa da direita logo no começo (uma troca de faixa por episódio) e fica nela de 90% a 99% do tempo, alternando frear e acelerar; frear é a ação mais escolhida (665 de 1323 decisões nos 50 episódios). Quase não ultrapassa. É a política que a recompensa paga: sobreviver na faixa da direita.</li>
+  <li><b>Paga em velocidade:</b> o PPO anda de 3 a 4 km/h mais devagar que o IDLE. A velocidade descreve o comportamento; não diz quem é melhor.</li>
+  <li><b>Sortear ou não a ação</b> não mudou a taxa aqui (26% e 28% de batidas em 50 episódios). No treino a taxa fica perto de 40%, no limite do intervalo da avaliação.</li>
+  <li><b>Repetição:</b> três treinos completos com a mesma semente, nesta máquina, deram exatamente a mesma tabela de avaliação. O terceiro foi na execução inteira do <code>reproduzir.sh</code> numa cópia nova do repositório, com o venv criado do zero, e levou 47 min 35 s (105 passos/s): conferida depois, a placa de vídeo estava ocupada por outro programa do Windows, e nessa condição a medição curta deu 174 passos/s com a rede na GPU e 302 na CPU. O tempo do treino na GPU depende de a placa estar livre; o resultado, não.</li>
+</ul>
+
+<h3>5.6 As três abordagens lado a lado</h3>
+<figure class="larga">
+  <img style="width:90%" src="../evidencias/tp5/barras.png" alt="Gráfico de barras PID, BC e PPO">
+  <figcaption>Gráfico de barras gerado pelo <code>comparar_controles</code> a partir dos CSVs das duas avaliações (10 episódios cada). Uma coluna por simulador: à esquerda o MetaDrive (PID, BC, o BC treinado sem perturbação e o volante parado); à direita o highway-env (PPO, IDLE e aleatória). Em cima, as taxas de conclusão, colisão e saída de pista, com a contagem sobre cada barra e o intervalo de 95% de Wilson; embaixo, a velocidade média. Só se comparam barras da mesma coluna.</figcaption>
+</figure>
+<table>
+  <tr><th>Abordagem</th><th>Simulador e cenário</th><th>Conclusão de rota</th><th>Taxa de colisão</th><th>Velocidade média</th><th>Linha de base do mesmo simulador</th></tr>
+  <tr><td><b>PID</b> (clássico, lê o estado)</td><td>MetaDrive, estrada com curvas, sem tráfego</td><td>10/10</td><td>0/10 (e 0/10 saídas de pista)</td><td>38,1 km/h</td><td>volante parado: 0/10</td></tr>
+  <tr><td><b>Behavioral Cloning</b> (CNN, só a câmera)</td><td>o mesmo</td><td>10/10</td><td>0/10 (e 0/10 saídas de pista)</td><td>38,0 km/h</td><td>volante parado: 0/10</td></tr>
+  <tr><td><b>PPO</b> (reforço, decisões de faixa e velocidade)</td><td>highway-env, rodovia reta, 20 carros</td><td>9/10 (36/50)</td><td>1/10 (14/50)</td><td>84,4 km/h</td><td>IDLE: 1/10 (4/50); aleatória: 0/10</td></tr>
+</table>
+<p><b>Comparação do PPO com o Behavioral Cloning.</b> Lado a lado, o BC conclui 10 de 10 sem colisão e o PPO 9 de 10 com uma colisão, mas esses números não medem a mesma tarefa: o BC segue uma faixa numa estrada vazia, onde não há em quem bater; o PPO decide ultrapassagens entre 20 carros numa reta, onde seguir a faixa é resolvido pelo próprio simulador. A velocidade (38 contra 84 km/h) é a de cada cenário. O que se pode afirmar é a distância de cada um à sua linha de base: no MetaDrive, o BC e o PID levam a conclusão de 0 para 10 em 10 em relação ao volante parado; no highway-env, o PPO leva a conclusão de 1 para 9 em 10 (de 8% para 72% em 50 episódios) em relação ao IDLE. O PPO é o único dos três que ainda falha na própria tarefa, e é também o único que enfrenta outros veículos.</p>
+
+<h2>6. Análise crítica: PID, Behavioral Cloning e PPO</h2>
+<h3>O que cada controlador vê</h3>
+<ul>
+  <li><b>PID:</b> o desvio do carro em relação ao centro da faixa, exato, lido do simulador. Não vê a estrada adiante nem outros veículos; reage ao erro de agora (e à sua variação).</li>
+  <li><b>Behavioral Cloning:</b> só a imagem da câmera, 35 × 80 pixels depois do recorte. Não sabe a própria posição, a velocidade nem a rota; o que sabe da estrada é o que os 1000 quadros mostraram.</li>
+  <li><b>PPO:</b> a posição e a velocidade dos quatro carros mais próximos, também exatas, e decide em alto nível (trocar de faixa, acelerar, frear). Manter o carro na faixa é feito por um controlador interno do highway-env.</li>
+</ul>
+<h3>O que cada um custou</h3>
+<ul>
+  <li><b>PID:</b> nenhum dado e nenhum treino; uma varredura de 15 configurações que roda em menos de um minuto. Exige saber qual é o erro a controlar e medi-lo bem.</li>
+  <li><b>BC:</b> 1000 quadros (33 s de coleta) e 26 s de treino na GPU, mais um piloto para copiar. O custo real é o piloto e o cuidado com o dataset: a primeira versão, com o piloto sem perturbação, não servia.</li>
+  <li><b>PPO:</b> 300 mil decisões no simulador (16 min) e 13 mil episódios, cerca de 40% deles terminando em batida durante o treino. Não precisa de piloto nem de modelo do erro, mas precisa de um simulador e de uma recompensa; num veículo real seriam 83 horas de direção com milhares de colisões.</li>
+</ul>
+<h3>Onde cada um quebra</h3>
+<ul>
+  <li><b>PID:</b> fora da faixa de operação em que foi sintonizado (a 60 km/h, 7 de 10 saídas de pista) e sem o termo derivativo. Depende de uma medida de posição que, fora do simulador, alguém teria de produzir.</li>
+  <li><b>BC:</b> fora do que o dataset mostrou. Treinado só com o carro centrado, não volta de um empurrão; o erro de validação não avisa, e uma diferença de um pixel em 13 quadros mudou o resultado da versão frágil. Com as correções no dataset ele se recupera, mas continua 2,2 vezes mais longe do centro que o piloto.</li>
+  <li><b>PPO:</b> ainda bate em 28% dos episódios, e a política que encontrou é conservadora: fica à direita e freia. Mais passos não ajudaram (a curva é plana depois de 10 mil), então o limite está na recompensa e na observação, não no tempo de treino.</li>
+</ul>
+<h3>O que os números permitem dizer</h3>
+<ul>
+  <li><b>Dentro do MetaDrive:</b> PID e BC não se separam pelas três medidas do enunciado em 10 episódios; separam-se pelo erro lateral e pela oscilação do volante. Os dois se separam do volante parado e do BC sem perturbação quando há o empurrão (10 de 10 contra 0 de 10).</li>
+  <li><b>Dentro do highway-env:</b> o PPO se separa das duas linhas de base já com 10 episódios, e com 50 a distância aumenta.</li>
+  <li><b>Entre os simuladores:</b> nada além da posição de cada um em relação à sua linha de base. Não há número que diga se o PPO “dirige melhor” que o BC.</li>
+</ul>
+<h3>Trade-offs</h3>
+<p>O PID é o mais preciso, o mais barato e o mais previsível, e é o único cujo comportamento se explica olhando três números; em troca, só funciona onde há uma medida limpa do erro. O BC troca essa medida por uma câmera, que é um sensor barato, mas herda os limites do piloto e pede um dataset desenhado para as situações de erro. O PPO dispensa piloto e descobre sozinho uma estratégia, inclusive para um problema (trânsito) que os outros dois nem enfrentam; em troca, custa ordens de grandeza mais interação, só é viável em simulação e entrega uma política que cumpre a recompensa, não a intenção de quem a escreveu. Para uma tarefa bem modelada, como seguir uma faixa, o controle clássico basta; o aprendizado se justifica quando a medida do erro não existe (BC) ou quando a decisão não cabe numa lei de controle (PPO).</p>
+<h3>O que estas peças fariam pelo Robô Sniper</h3>
+<ul>
+  <li><b>PID:</b> é o que o robô já usa em essência. A mira da torre (TP2) é um controle proporcional com antecipação sobre o erro em pixels, e o seguimento de caminho do Nav2 também é controle clássico sobre um erro medido.</li>
+  <li><b>Behavioral Cloning:</b> o robô tem um piloto automático para copiar, o Nav2 com lidar. Um BC treinado com ele poderia percorrer a rota entre os postos só com a câmera, um caminho para um robô mais barato e sem lidar; a lição deste TP vale igual: o dataset precisa conter recuperações, e a medida que importa é a rota concluída.</li>
+  <li><b>PPO:</b> serviria à decisão que hoje é uma behavior tree escrita à mão: que posto visitar, quando engajar, quando recuar. Exigiria um simulador rápido da missão; o Gazebo, em tempo real, levaria dias para 300 mil decisões.</li>
+  <li><b>Braço:</b> o Robô Sniper não tem manipulador. O Panda entra como a bancada que repõe os alvos nos suportes do estande, atrás de um anteparo.</li>
+  <li><b>Drone:</b> é a mesma missão do robô em três dimensões: waypoints em sequência e desvio do que aparece no caminho, com a câmera de profundidade no lugar do lidar e a subida no lugar do contorno.</li>
+</ul>
+
+<h2>7. Problemas e soluções</h2>
+<ul>
+  <li><b>MoveIt, plano recusado por causa de um obstáculo fino:</b> o primeiro pick-and-place parou com <code>INVALID_MOTION_PLAN</code>: a mão atravessava o anteparo, então com 3 cm. O OMPL confere cada trecho do caminho em passos discretos, e o anteparo cabia entre dois estados conferidos; quem pegou a colisão foi a conferência final do <code>move_group</code>, que recusa o plano antes de executar. O anteparo ficou com 6 cm, o passo de conferência caiu cinco vezes (<code>longest_valid_segment_fraction</code> de 0,002) e o cliente repete o pedido quando o plano é recusado.</li>
+  <li><b>MoveIt, contato é colisão:</b> uma peça pousada encostada no suporte, ou a bancada encostada na base do braço, tornaria inválido o estado de partida do movimento seguinte. A bancada fica 5 mm abaixo da base, a peça é solta 5 mm acima do suporte e a garra só fecha depois de a peça estar anexada à mão, com os dedos a 1 mm dela.</li>
+  <li><b>MoveIt, capturas do RViz2:</b> as janelas do WSLg não podem ser fotografadas (saem pretas). O roteiro roda num servidor X virtual (<code>xvfb-run</code>, desenho por software) e o próprio nó fotografa a tela; as primeiras capturas pegavam a tela de abertura do RViz2, e o nó passou a esperar o RViz2 aparecer no grafo do ROS 2.</li>
+  <li><b>Drone, pouso quicando:</b> com a velocidade de descida padrão do PX4 (0,7 m/s), a maior parte dos pousos de teste quicava uns 0,6 m e o desarme demorava até 39 s. O toque no chão do Gazebo gera um pico de aceleração que estoura a faixa do acelerômetro simulado (±16 g) e inverte o sinal; o estimador passa a achar que o drone está caindo e o PX4 acelera os motores. Com <code>MPC_LAND_SPEED</code> em 0,4 m/s o pico fica dentro da faixa e o pouso sai limpo.</li>
+  <li><b>Drone, o relógio do WSL dá saltos:</b> a sincronização de hora adianta o relógio de 1,3 a 2,4 s a cada 32 s. O Gazebo compensa rodando meio segundo de simulação de uma vez, o PX4 vê um buraco nos setpoints e os carimbos de tempo do bag ganham falhas. O nó usa o relógio monotônico, o bag grava o relógio da simulação (<code>/clock</code>), que é a base de tempo da análise, e a tolerância do PX4 a um intervalo sem setpoints passou de 1 para 2 s.</li>
+  <li><b>Drone, a câmera de profundidade depende de como o PX4 é compilado:</b> o modelo da câmera é gerado a partir de um molde, e só sai com o plugin que publica no ROS 2 se a compilação souber que o ROS é a versão 2. O <code>preparar_px4.sh</code> garante isso e confere o arquivo gerado; ele também instala as dependências Python do PX4 num venv próprio, porque instaladas no usuário elas trariam um numpy 2 que quebra o <code>cv_bridge</code> do ROS 2 Humble.</li>
+  <li><b>PID, só o proporcional não dirige:</b> 0 de 10 rotas com qualquer ganho. O derivativo resolveu; o integral e o derivativo em excesso pioraram. A varredura virou um comando (<code>avaliar_conducao --varrer</code>) e uma tabela.</li>
+  <li><b>BC, o piloto perfeito ensina mal:</b> a rede treinada com o PID sem perturbação concluía de 3 a 8 rotas em 10 e nenhuma (ou uma) depois de um empurrão, com erro de validação excelente. Nenhum quadro daquele dataset estava a mais de 0,44 m do centro da faixa: a rede nunca tinha visto o carro torto. O coletor passou a empurrar o volante e a gravar a correção do piloto como rótulo.</li>
+  <li><b>BC, aborto ao encerrar o processo:</b> <code>free(): invalid pointer</code> ao fim de cada avaliação do BC, com tudo já gravado. O TensorFlow e o motor gráfico do MetaDrive (panda3d), no mesmo processo, liberam memória numa ordem que a biblioteca C recusa na finalização do interpretador. O processo descarrega as saídas e termina direto.</li>
+  <li><b>BC, a mesma coleta não se repete:</b> o desenho da câmera muda um pixel em 13 de 1000 quadros entre duas execuções. O treino é determinístico (mesma semente, operações determinísticas), então a diferença vem só daí, e foi suficiente para mudar o resultado da rede frágil.</li>
+  <li><b>PPO, uma hora de treino:</b> com um simulador, 57 passos/s na GPU e 69 na CPU. O simulador é Python puro e roda na CPU; a rede é pequena. Oito cópias do simulador em processos separados levaram o treino a cerca de 290 passos/s. A GPU ficou mais lenta que a CPU na medição curta (308 contra 392 passos/s), porque cada decisão paga a ida e a volta dos dados; o padrão continua sendo a GPU quando existe, e <code>--medir</code> mostra os dois números.</li>
+  <li><b>Dois ambientes Python a mais:</b> o PyTorch 2.14 traz o CUDA 13 e o TensorFlow 2.21 usa o CUDA 12; o PyTorch 2.15 já exige Python 3.11. O PPO ficou num venv próprio e o <code>simple-pid</code> entrou no venv do MetaDrive.</li>
+</ul>
+
+<h2>8. Limitações e próximos passos</h2>
+<p><b>O que o projeto entrega:</b> um robô simulado que sobe com um comando e cumpre a missão proposta no TP1: navegar por uma sala mapeada, desviar do que não está no mapa, parar diante de um obstáculo e, em cada posto, achar o alvo com a câmera e engajá-lo com a torre, com a sessão gravada e validada. E quatro estudos à parte, com roteiro de reprodução e evidências: manipulação, voo autônomo e duas formas de controle aprendido comparadas a um controle clássico.</p>
+<p><b>Limitações:</b></p>
+<ul>
+  <li><b>Sem hardware:</b> nada foi validado fora do simulador. O detector de alvos só foi medido em imagens sintéticas; a odometria do robô no Gazebo é a pose real, o que facilita a localização; a torre não é acionada por <code>ros2_control</code> no Gazebo (a mira é calculada e publicada para o URDF).</li>
+  <li><b>Braço:</b> o Panda de referência, com hardware simulado e sem física. A garra não sente a peça e nada cai; quem leva a peça é a anexação na cena de planejamento.</li>
+  <li><b>Drone:</b> uma missão curta com um obstáculo, e o desvio só sabe subir; um obstáculo mais alto que o teto configurado aborta a missão. A ponte com o ROS 2 é o MAVROS, e não o uXRCE-DDS nativo do PX4, pela instalação mais simples. O drone não tem relação com o robô além de repetir, em três dimensões, a ideia de waypoints com desvio.</li>
+  <li><b>Condução:</b> o Behavioral Cloning copia um piloto automático que lê o estado do simulador, numa estrada sem tráfego nem cruzamentos; PID/BC e PPO estão em simuladores diferentes, e nenhum número os ordena entre si.</li>
+  <li><b>Estatística:</b> 10 episódios dão intervalos largos; as conclusões que dependem de diferenças pequenas foram escritas como “não separa”.</li>
+</ul>
+<p><b>Próximos passos, se o projeto continuasse:</b> resolver alimentação e montagem para levar o robô ao hardware (o perfil leve do detector para o Arduino UNO Q já existe); acionar a torre no simulador com <code>ros2_control</code>; reunir patrulha, engajamento e tratamento de falhas numa única behavior tree; e testar o controle aprendido no próprio robô, clonando o Nav2 com a câmera (seção 6).</p>
+
+<h2>9. Referências</h2>
+<ul>
+  <li>Material da disciplina: repositório <a href="https://github.com/Prof-Dacio-INFNET/PBRoboticos_prof_dacio">PBRoboticos_prof_dacio</a>. A régua da condução e a do PPO seguem o desenho dos exemplos <code>aula18-pid-bc</code>, <code>aula18-ppo</code> e <code>aula19-comparativo</code> (mesmas colunas, mesmas sementes de avaliação, mesmo cenário, linhas de base e intervalo de Wilson); o roteiro do item 1 parte do <code>aula18-moveit</code>.</li>
+  <li>MoveIt 2 (Humble), conceitos, <code>move_group</code>, cena de planejamento e pick-and-place: <a href="https://moveit.picknik.ai/humble/">moveit.picknik.ai/humble</a>; mensagens em <code>moveit_msgs</code> (branch <code>humble</code>).</li>
+  <li>ros2_control e ros2_controllers (<code>JointTrajectoryController</code>, <code>GripperActionController</code>, <code>mock_components</code>): <a href="https://control.ros.org/humble/">control.ros.org/humble</a>.</li>
+  <li>PX4 Autopilot v1.16, simulação SITL com Gazebo Classic, modo Offboard e parâmetros: <a href="https://docs.px4.io/v1.16/en/">docs.px4.io</a>; MAVROS: <a href="https://github.com/mavlink/mavros">github.com/mavlink/mavros</a>.</li>
+  <li>MetaDrive, documentação do simulador: <a href="https://metadrive-simulator.readthedocs.io/">metadrive-simulator.readthedocs.io</a>; <code>simple-pid</code>: <a href="https://simple-pid.readthedocs.io/">simple-pid.readthedocs.io</a>.</li>
+  <li>highway-env, ambientes e exemplo de PPO: <a href="https://highway-env.farama.org/">highway-env.farama.org</a>; Stable Baselines3, PPO: <a href="https://stable-baselines3.readthedocs.io/">stable-baselines3.readthedocs.io</a>.</li>
+  <li>Ross, Gordon e Bagnell, <i>A Reduction of Imitation Learning and Structured Prediction to No-Regret Online Learning</i> (DAgger), 2011, e Laskey et al., <i>DART: Noise Injection for Robust Imitation Learning</i>, 2017: a deriva de distribuição do Behavioral Cloning e a perturbação do piloto como remédio. Schulman et al., <i>Proximal Policy Optimization Algorithms</i>, 2017.</li>
+  <li>Do próprio projeto: <code>docs/decisoes.md</code>, <code>docs/diario.md</code>, <code>docs/evidencias/tp5/LEIAME.md</code> e os relatórios dos TPs anteriores em <code>docs/relatorios/</code>.</li>
+</ul>
+
+</body>
+</html>

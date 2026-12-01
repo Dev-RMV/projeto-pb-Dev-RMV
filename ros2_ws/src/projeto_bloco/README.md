@@ -8,21 +8,41 @@ ROS 2 Humble (Python) do Robo Sniper. Pacotes do workspace:
 | `projeto_bloco_interfaces` | msg `DeteccaoObj`, `DeteccaoArray`, `Face`, `FaceArray`; srv `ControleArma`, `VisionStatus`, `FaceStatus`; action `EngajarAlvo` |
 | `projeto_bloco_description` | URDF/xacro do robo, RViz, Gazebo Classic 11 (mundos `alvos.world`, `sala_alvos.world` e `sala_patrulha.world`) e o modelo `alvo_impresso` (folha com a arte real do alvo) |
 | `tp4_extras` | itens do TP4 que nao sao do robo: percepcao veicular no MetaDrive (faixas, formas) e CNN de estados da via; tem README proprio |
+| `tp5_extras` | itens do TP5 que nao sao do robo: braco Panda com MoveIt 2 (`manipulador.launch.py`), drone PX4 simulado (`drone.launch.py`), PID x Behavioral Cloning no MetaDrive e PPO no highway-env; tem README proprio |
+
+## TP5: o sistema integrado, validado em simulacao
+
+O robo nao ganhou nos novos no TP5: o sistema integrado e o `navegacao.launch.py` descrito abaixo
+(Gazebo + Nav2 + percepcao + torre + behavior tree + patrulha + bag, com um comando), e o projeto
+fica todo em simulacao (a montagem fisica foi descartada; ver `docs/decisoes.md`). O
+`scripts/reproduzir.sh` roda esse launch como parte 1, com as saidas em `ros2_ws/log/tp5/`, e os
+itens do pacote `tp5_extras` como parte 2.
 
 ## TP4: navegacao autonoma com Nav2, patrulha dos postos de tiro, behavior tree e bag
 
 ```
-                 navegacao.launch.py (um comando; config/params.yaml + navegacao.yaml + nav2.yaml)
- 1. gzserver/gzclient (sala_patrulha.world) + robot_state_publisher (URDF)   2. spawn do robo na origem
- 3. (depois do spawn) Nav2 = nav2_bringup/bringup_launch.py com config/nav2.yaml:
-      map_server (maps/sala_alvos.yaml) -> /map      amcl: /scan + /map -> TF map->odom, /amcl_pose
-      planner_server (NavFn + costmap global)  controller_server (Rotation Shim + DWB + costmap local)
-      behavior_server, bt_navigator (action /navigate_to_pose), velocity_smoother -> /cmd_vel
-    patrulha --goal NavigateToPose--> arvore_navegacao (/navegar_com_pausa) --goal--> /navigate_to_pose
-       |  em cada posto de tiro: goal /engajar_alvo (TP2)        ^ /scan: obstaculo a menos de 0,5 m
-       v                                                          |   -> cancela, espera 2 s, reenvia
-    servidor_engajar <- rastreador_yolo <- camera do Gazebo      obstaculo_surpresa -> /spawn_entity
- 4. ros2 bag record (argumento bag:=) grava a sessao   5. encerrar:=true fecha tudo ao fim da patrulha
+navegacao.launch.py  (um comando; parametros: config/params.yaml + navegacao.yaml + nav2.yaml)
+ 1. Gazebo (sala_patrulha.world) + robot_state_publisher (URDF)      2. spawn do robo na origem
+ 3. depois do spawn: Nav2 (nav2_bringup), percepcao do TP2, RViz, arvore_navegacao,
+    obstaculo_surpresa, ros2 bag record (bag:=pasta) e patrulha
+ 4. encerrar:=true fecha tudo quando a patrulha termina
+
+ patrulha                            goals de pose em sequencia, um por posto (config/params.yaml)
+    |  action /navegar_com_pausa
+    v
+ arvore_navegacao  <-- /scan, /odom  obstaculo a menos de 0,5 m: cancela o goal, espera 2 s, reenvia
+    |  action /navigate_to_pose
+    v
+ Nav2   bt_navigator -> planner_server (NavFn + costmap global)
+    |                -> controller_server (Rotation Shim + DWB + costmap local) -> velocity_smoother
+    |   map_server (maps/sala_alvos.yaml) -> /map      amcl: /scan + /map -> TF map->odom, /amcl_pose
+    |  /cmd_vel
+    v
+ Gazebo (robo)  -> /scan (lidar), /odom e TF odom->base_footprint, /camera/image_raw
+
+ Posto de tiro:   patrulha -- /arma/controle (servico) e /engajar_alvo (action) --> servidor_engajar
+                  servidor_engajar <-- /vision/deteccoes <-- rastreador_yolo <-- /camera/image_raw
+ Caixa surpresa:  obstaculo_surpresa: robo na zona de gatilho (/odom) -> /spawn_entity do Gazebo
 ```
 
 | No | Faz | Publica / serve |
@@ -47,7 +67,7 @@ Sequence "Raiz"
 
 ### Rodar
 
-Na raiz do repositorio: `./scripts/reproduzir.sh` (compila, sobe a navegacao gravando o bag, mostra o
+Na raiz do repositorio: `./scripts/reproduzir_tp4.sh` (compila, sobe a navegacao gravando o bag, mostra o
 `ros2 bag info`, reproduz o bag para o `analise_bag` e chama os extras do TP4). Manualmente, cada
 terminal com `source ros2_ws/ambiente.sh`:
 
@@ -110,7 +130,7 @@ ros2 bag play $HOME/bag_patrulha --clock
 
 ### Rodar
 
-Na raiz do repositorio: `./scripts/reproduzir.sh` (compila, sobe o bringup, gera a arvore de TF, salva
+Na raiz do repositorio: `./scripts/reproduzir_tp3.sh` (compila, sobe o bringup, gera a arvore de TF, salva
 o mapa e engaja um alvo). Manualmente, cada terminal com `source ros2_ws/ambiente.sh` (os launch
 files `bringup.launch.py` e `tp2.launch.py` acham o venv do YOLO sozinhos, entao para eles basta o
 `source install/setup.bash`; o `ambiente.sh` continua necessario para `ros2 run` dos nos do YOLO):
@@ -182,7 +202,7 @@ detectar e ate disparar, ciclos com alvo, erro medio e final, posicao final da t
 
 ### Rodar
 
-Na raiz do repositorio: `./scripts/reproduzir.sh` (instala o que faltar, compila, sobe tudo e roda os
+Na raiz do repositorio: `./scripts/reproduzir_tp2.sh` (instala o que faltar, compila, sobe tudo e roda os
 clientes e a demo de parametros). Manualmente, cada terminal com `source ros2_ws/ambiente.sh`
 (ROS + workspace + venv do YOLO):
 

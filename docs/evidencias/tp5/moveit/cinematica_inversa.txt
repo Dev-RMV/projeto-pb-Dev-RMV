@@ -1,0 +1,17 @@
+Cinematica inversa (servico /compute_ik, solver KDL, grupo panda_arm, ponta panda_link8)
+orientacao pedida: garra para baixo (a do estado `ready`); cena com o anteparo
+
+pose                 x, y, z (m)            IK checando colisao                  IK sem checar colisao
+coleta               0.46, -0.30, 0.24      SUCCESS (1), erro FK 0.00 mm         SUCCESS (1)
+                     juntas (graus): 0.3, 21.0, -33.0, -127.0, 19.0, 143.3, -1.3
+destino_1            0.34, 0.30, 0.32       SUCCESS (1), erro FK 0.00 mm         SUCCESS (1)
+                     juntas (graus): 50.0, -6.5, -8.6, -144.3, -1.4, 137.8, 87.5
+destino_2            0.46, 0.30, 0.40       SUCCESS (1), erro FK 0.00 mm         SUCCESS (1)
+                     juntas (graus): -0.3, 2.5, 33.7, -120.8, -1.6, 122.8, 79.3
+destino_3            0.58, 0.30, 0.48       SUCCESS (1), erro FK 0.00 mm         SUCCESS (1)
+                     juntas (graus): 6.5, 18.8, 24.8, -88.1, -8.1, 105.1, 77.2
+dentro_do_anteparo   0.48, 0.00, 0.30       NO_IK_SOLUTION (-31)                 SUCCESS (1)
+                     sem colisao nao ha postura; ignorando a colisao, juntas (graus): 0.0, 0.0, 0.0, -140.1, 0.0, 140.2, 45.0
+fora_de_alcance      1.20, 0.00, 0.40       NO_IK_SOLUTION (-31)                 NO_IK_SOLUTION (-31)
+
+planejar ate a pose dentro do anteparo: planejamento FAILURE (99999)

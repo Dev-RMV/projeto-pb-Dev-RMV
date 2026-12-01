@@ -1,0 +1,7 @@
+# Dependencias Python dos itens de conducao do pacote tp5_extras (TP5: PID x Behavioral Cloning
+# no MetaDrive, com a CNN em TensorFlow/Keras). Vao para o MESMO venv do tp4_extras,
+# ros2_ws/.venv_tp4: as versoes do MetaDrive e do TensorFlow sao as mesmas, e o TP5 so acrescenta
+# o simple-pid. Instaladas pelo scripts/setup.sh ou pelo scripts/reproduzir_tp5_extras.sh.
+#   ros2_ws/.venv_tp4/bin/pip install -r requirements_tp5_extras.txt
+-r requirements_tp4_extras.txt
+simple-pid==2.0.1            # PID de direcao (sem dependencias)

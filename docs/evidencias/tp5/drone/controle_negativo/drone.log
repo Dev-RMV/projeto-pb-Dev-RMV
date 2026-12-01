@@ -1,0 +1,301 @@
+[INFO] [launch]: All log files can be found below /home/rmv/.ros/log/2026-11-30-11-17-00-324673-RMV-DESKTOP-2809
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [launch.user]: [drone] 1/3 Gazebo (PX4 em /home/rmv/PX4-Autopilot)
+[INFO] [launch.user]: [drone] 2/3 spawn do drone (aguarda o gzserver)
+[INFO] [gzserver-1]: process started with pid [2822]
+[INFO] [spawn_entity.py-2]: process started with pid [2824]
+[spawn_entity.py-2] [INFO] [1796048221.088755062] [spawn_entity]: Spawn Entity started
+[spawn_entity.py-2] [INFO] [1796048221.088922942] [spawn_entity]: Loading entity XML from file /home/rmv/PX4-Autopilot/Tools/simulation/gazebo-classic/sitl_gazebo-classic/models/iris_depth_camera/iris_depth_camera.sdf
+[spawn_entity.py-2] [INFO] [1796048221.089142378] [spawn_entity]: Waiting for service /spawn_entity, timeout = 30
+[spawn_entity.py-2] [INFO] [1796048221.089269301] [spawn_entity]: Waiting for service /spawn_entity
+[spawn_entity.py-2] [INFO] [1796048222.091987541] [spawn_entity]: Calling service /spawn_entity
+[spawn_entity.py-2] [INFO] [1796048222.305525580] [spawn_entity]: Spawn status: SpawnEntity: Successfully spawned entity [drone]
+[INFO] [spawn_entity.py-2]: process has finished cleanly [pid 2824]
+[INFO] [launch.user]: [drone] 3/3 drone no Gazebo: subindo PX4, MAVROS, missao e gravacao
+[INFO] [px4-3]: process started with pid [2968]
+[INFO] [mavros_node-4]: process started with pid [2970]
+[INFO] [missao_drone-5]: process started with pid [2972]
+[INFO] [ros2-6]: process started with pid [2974]
+[mavros_node-4] [INFO] [1796048222.457078249] [mavros_node]: Starting mavros_node container
+[mavros_node-4] [INFO] [1796048222.457128831] [mavros_node]: FCU URL: udp://:14540@127.0.0.1:14580
+[mavros_node-4] [INFO] [1796048222.457133584] [mavros_node]: GCS URL: 
+[mavros_node-4] [INFO] [1796048222.457135702] [mavros_node]: UAS Prefix: /uas1
+[mavros_node-4] [INFO] [1796048222.457137671] [mavros_node]: Starting mavros router node
+[mavros_node-4] [INFO] [1796048222.469003171] [mavros_router]: Built-in SIMD instructions: SSE, SSE2
+[mavros_node-4] [INFO] [1796048222.469029917] [mavros_router]: Built-in MAVLink package version: 2026.11.11
+[mavros_node-4] [INFO] [1796048222.469067128] [mavros_router]: Known MAVLink dialects: common ardupilotmega ASLUAV AVSSUAS all csAirLink cubepilot development icarous loweheiser marsh paparazzi standard stemstudios storm32 uAvionix
+[mavros_node-4] [INFO] [1796048222.469071152] [mavros_router]: MAVROS Router started
+[mavros_node-4] [INFO] [1796048222.469755803] [mavros_node]: Starting mavros uas node
+[mavros_node-4] [INFO] [1796048222.510975927] [mavros_router]: Requested to add endpoint: type: 0, url: udp://:14540@127.0.0.1:14580
+[mavros_node-4] [INFO] [1796048222.511001884] [mavros_router]: Endpoint link[1000] created
+[mavros_node-4] [INFO] [1796048222.513019527] [mavros_router]: link[1000] opened successfully
+[mavros_node-4] [INFO] [1796048222.513247413] [mavros_router]: Requested to add endpoint: type: 2, url: /uas1
+[mavros_node-4] [INFO] [1796048222.513258494] [mavros_router]: Endpoint link[1001] created
+[mavros_node-4] [INFO] [1796048222.514584614] [mavros_router]: link[1001] opened successfully
+[mavros_node-4] [INFO] [1796048222.520801728] [mavros]: UAS Executor started, threads: 4
+[mavros_node-4] [INFO] [1796048222.520814620] [mavros]: Plugin actuator_control ignored
+[mavros_node-4] [INFO] [1796048222.520990016] [mavros]: Plugin adsb ignored
+[mavros_node-4] [INFO] [1796048222.520993387] [mavros]: Plugin altitude ignored
+[mavros_node-4] [INFO] [1796048222.520995740] [mavros]: Plugin cam_imu_sync ignored
+[mavros_node-4] [INFO] [1796048222.520998197] [mavros]: Plugin camera ignored
+[mavros_node-4] [INFO] [1796048222.521000509] [mavros]: Plugin cellular_status ignored
+[mavros_node-4] [INFO] [1796048222.537475154] [mavros]: Plugin command created
+[mavros_node-4] [INFO] [1796048222.538641774] [mavros]: Plugin command initialized
+[mavros_node-4] [INFO] [1796048222.538937598] [mavros]: Plugin companion_process_status ignored
+[mavros_node-4] [INFO] [1796048222.539207867] [mavros]: Plugin debug_value ignored
+[mavros_node-4] [INFO] [1796048222.539423910] [mavros]: Plugin distance_sensor ignored
+[mavros_node-4] [INFO] [1796048222.539532508] [mavros]: Plugin esc_status ignored
+[mavros_node-4] [INFO] [1796048222.539541027] [mavros]: Plugin esc_telemetry ignored
+[mavros_node-4] [INFO] [1796048222.539547721] [mavros]: Plugin fake_gps ignored
+[mavros_node-4] [INFO] [1796048222.539554337] [mavros]: Plugin ftp ignored
+[mavros_node-4] [INFO] [1796048222.539560765] [mavros]: Plugin geofence ignored
+[mavros_node-4] [INFO] [1796048222.539567219] [mavros]: Plugin gimbal_control ignored
+[mavros_node-4] [INFO] [1796048222.539573367] [mavros]: Plugin global_position ignored
+[mavros_node-4] [INFO] [1796048222.539579505] [mavros]: Plugin gps_input ignored
+[mavros_node-4] [INFO] [1796048222.539585845] [mavros]: Plugin gps_rtk ignored
+[mavros_node-4] [INFO] [1796048222.539591962] [mavros]: Plugin gps_status ignored
+[mavros_node-4] [INFO] [1796048222.539598004] [mavros]: Plugin guided_target ignored
+[mavros_node-4] [INFO] [1796048222.539604143] [mavros]: Plugin hil ignored
+[mavros_node-4] [INFO] [1796048222.539610245] [mavros]: Plugin home_position ignored
+[mavros_node-4] [INFO] [1796048222.551677874] [mavros]: Plugin imu created
+[mavros_node-4] [INFO] [1796048222.552259669] [mavros]: Plugin imu initialized
+[mavros_node-4] [INFO] [1796048222.552278714] [mavros]: Plugin landing_target ignored
+[mavros_node-4] [INFO] [1796048222.565185706] [mavros]: Plugin local_position created
+[mavros_node-4] [INFO] [1796048222.565227276] [mavros]: Plugin local_position initialized
+[mavros_node-4] [INFO] [1796048222.565538148] [mavros]: Plugin log_transfer ignored
+[mavros_node-4] [INFO] [1796048222.565555947] [mavros]: Plugin mag_calibration_status ignored
+[mavros_node-4] [INFO] [1796048222.565564444] [mavros]: Plugin manual_control ignored
+[mavros_node-4] [INFO] [1796048222.565571624] [mavros]: Plugin mocap_pose_estimate ignored
+[mavros_node-4] [INFO] [1796048222.565578746] [mavros]: Plugin mount_control ignored
+[mavros_node-4] [INFO] [1796048222.565585462] [mavros]: Plugin nav_controller_output ignored
+[mavros_node-4] [INFO] [1796048222.565592384] [mavros]: Plugin obstacle_distance ignored
+[mavros_node-4] [INFO] [1796048222.565599076] [mavros]: Plugin obstacle_distance_3d ignored
+[mavros_node-4] [INFO] [1796048222.565605737] [mavros]: Plugin odometry ignored
+[mavros_node-4] [INFO] [1796048222.565612567] [mavros]: Plugin onboard_computer_status ignored
+[mavros_node-4] [INFO] [1796048222.565636495] [mavros]: Plugin open_drone_id ignored
+[mavros_node-4] [INFO] [1796048222.565644576] [mavros]: Plugin optical_flow ignored
+[mavros_node-4] [INFO] [1796048222.565651704] [mavros]: Plugin param ignored
+[mavros_node-4] [INFO] [1796048222.565658494] [mavros]: Plugin play_tune ignored
+[mavros_node-4] [INFO] [1796048222.565665180] [mavros]: Plugin px4flow ignored
+[mavros_node-4] [INFO] [1796048222.565671811] [mavros]: Plugin rallypoint ignored
+[mavros_node-4] [INFO] [1796048222.565678450] [mavros]: Plugin rangefinder ignored
+[mavros_node-4] [INFO] [1796048222.565685121] [mavros]: Plugin rc_io ignored
+[mavros_node-4] [INFO] [1796048222.565691915] [mavros]: Plugin setpoint_accel ignored
+[mavros_node-4] [INFO] [1796048222.565698674] [mavros]: Plugin setpoint_attitude ignored
+[mavros_node-4] [INFO] [1796048222.576448364] [mavros]: Plugin setpoint_position created
+[mavros_node-4] [INFO] [1796048222.576492674] [mavros]: Plugin setpoint_position initialized
+[mavros_node-4] [INFO] [1796048222.576507394] [mavros]: Plugin setpoint_raw ignored
+[mavros_node-4] [INFO] [1796048222.576515127] [mavros]: Plugin setpoint_trajectory ignored
+[mavros_node-4] [INFO] [1796048222.576522149] [mavros]: Plugin setpoint_velocity ignored
+[mavros_node-4] [INFO] [1796048222.576529048] [mavros]: Plugin sim_state ignored
+[mavros_node-4] [INFO] [1796048222.593182892] [mavros]: Plugin sys_status created
+[mavros_node-4] [INFO] [1796048222.594202790] [mavros]: Plugin sys_status initialized
+[mavros_node-4] [INFO] [1796048222.601921232] [mavros.time]: TM: Timesync mode: MAVLINK
+[mavros_node-4] [INFO] [1796048222.604501709] [mavros]: Plugin sys_time created
+[mavros_node-4] [INFO] [1796048222.604774273] [mavros]: Plugin sys_time initialized
+[mavros_node-4] [INFO] [1796048222.604787392] [mavros]: Plugin tdr_radio ignored
+[mavros_node-4] [INFO] [1796048222.604795254] [mavros]: Plugin terrain ignored
+[mavros_node-4] [INFO] [1796048222.604802338] [mavros]: Plugin trajectory ignored
+[mavros_node-4] [INFO] [1796048222.604809219] [mavros]: Plugin tunnel ignored
+[mavros_node-4] [INFO] [1796048222.604816102] [mavros]: Plugin vfr_hud ignored
+[mavros_node-4] [INFO] [1796048222.604822745] [mavros]: Plugin vibration ignored
+[mavros_node-4] [INFO] [1796048222.604829620] [mavros]: Plugin vision_pose ignored
+[mavros_node-4] [INFO] [1796048222.604836369] [mavros]: Plugin vision_speed ignored
+[mavros_node-4] [INFO] [1796048222.604843079] [mavros]: Plugin waypoint ignored
+[mavros_node-4] [INFO] [1796048222.604849854] [mavros]: Plugin wheel_odometry ignored
+[mavros_node-4] [INFO] [1796048222.604856576] [mavros]: Plugin wind_estimation ignored
+[mavros_node-4] [INFO] [1796048222.605508755] [mavros]: Built-in SIMD instructions: SSE, SSE2
+[mavros_node-4] [INFO] [1796048222.605522085] [mavros]: Built-in MAVLink package version: 2026.11.11
+[mavros_node-4] [INFO] [1796048222.605528708] [mavros]: Known MAVLink dialects: common ardupilotmega ASLUAV AVSSUAS all csAirLink cubepilot development icarous loweheiser marsh paparazzi standard stemstudios storm32 uAvionix
+[mavros_node-4] [INFO] [1796048222.605534963] [mavros]: MAVROS UAS via /uas1 started. MY ID 1.191, TARGET ID 1.1
+[ros2-6] stdin is not a terminal device. Keyboard handling disabled.[INFO] [1796048222.621678354] [rosbag2_recorder]: Press SPACE for pausing/resuming
+[ros2-6] [INFO] [1796048222.623148725] [rosbag2_storage]: Opened database 'ros2_ws/log/tp5_extras/drone_sem_desvio/bag_voo/bag_voo_0.db3' for READ_WRITE.
+[ros2-6] [INFO] [1796048222.624625618] [rosbag2_recorder]: Listening for topics...
+[ros2-6] [INFO] [1796048222.624631996] [rosbag2_recorder]: Event publisher thread: Starting
+[ros2-6] [INFO] [1796048222.626711099] [rosbag2_recorder]: Subscribed to topic '/mavros/state'
+[ros2-6] [INFO] [1796048222.627296244] [rosbag2_recorder]: Subscribed to topic '/mavros/local_position/velocity_local'
+[ros2-6] [INFO] [1796048222.627831648] [rosbag2_recorder]: Subscribed to topic '/mavros/local_position/pose'
+[ros2-6] [INFO] [1796048222.628295511] [rosbag2_recorder]: Subscribed to topic '/mavros/extended_state'
+[ros2-6] [INFO] [1796048222.628349019] [rosbag2_recorder]: Recording...
+[mavros_node-4] [INFO] [1796048222.702426130] [mavros_router]: link[1001] detected remote address 1.191
+[ros2-6] [INFO] [1796048222.729544281] [rosbag2_recorder]: Subscribed to topic '/clock'
+[missao_drone-5] [INFO] [1796048222.794575598] [missao_drone]: rota de 4 waypoints: (12.0, 0.0, 2.5) -> (12.0, 6.0, 2.5) -> (0.0, 6.0, 2.5) -> (0.0, 0.0, 2.5); desvio pela profundidade DESLIGADO (limiar 4.0 m)
+[ros2-6] [INFO] [1796048222.830616773] [rosbag2_recorder]: Subscribed to topic '/drone/distancia_frontal'
+[ros2-6] [INFO] [1796048222.831034982] [rosbag2_recorder]: Subscribed to topic '/drone/estado'
+[ros2-6] [INFO] [1796048222.831667138] [rosbag2_recorder]: Subscribed to topic '/drone/profundidade_previa'
+[ros2-6] [INFO] [1796048222.832310625] [rosbag2_recorder]: Subscribed to topic '/drone/waypoints'
+[ros2-6] [INFO] [1796048222.832685893] [rosbag2_recorder]: Subscribed to topic '/mavros/setpoint_position/local'
+[ros2-6] [INFO] [1796048222.832704072] [rosbag2_recorder]: All requested topics are subscribed. Stopping discovery...
+[gzserver-1] [INFO] [1796048223.063352187] [camera_controller]: Publishing camera info to [/camera/camera_info]
+[gzserver-1] [INFO] [1796048223.065415753] [camera_controller]: Publishing depth camera info to [/camera/depth/camera_info]
+[gzserver-1] [INFO] [1796048223.065759403] [camera_controller]: Publishing pointcloud to [/camera/points]
+[px4-3] 
+[px4-3] ______  __   __    ___ 
+[px4-3] | ___ \ \ \ / /   /   |
+[px4-3] | |_/ /  \ V /   / /| |
+[px4-3] |  __/   /   \  / /_| |
+[px4-3] | |     / /^\ \ \___  |
+[px4-3] \_|     \/   \/     |_/
+[px4-3] 
+[px4-3] px4 starting.
+[px4-3] 
+[px4-3] INFO  [px4] startup script: /bin/sh etc/init.d-posix/rcS 0
+[px4-3] INFO  [init] found model autostart file as SYS_AUTOSTART=1015
+[px4-3] INFO  [param] selected parameter default file parameters.bson
+[px4-3] INFO  [param] selected parameter backup file parameters_backup.bson
+[px4-3]   SYS_AUTOCONFIG: curr: 0 -> new: 1
+[px4-3]   COM_OF_LOSS_T: curr: 1.0000 -> new: 2.0000
+[px4-3]   MPC_LAND_SPEED: curr: 0.7000 -> new: 0.4000
+[px4-3]   COM_RCL_EXCEPT: curr: 0 -> new: 4
+[px4-3]   SYS_AUTOSTART: curr: 0 -> new: 1015
+[px4-3]   CAL_ACC0_ID: curr: 0 -> new: 1310988
+[px4-3]   CAL_GYRO0_ID: curr: 0 -> new: 1310988
+[px4-3]   CAL_ACC1_ID: curr: 0 -> new: 1310996
+[px4-3]   CAL_GYRO1_ID: curr: 0 -> new: 1310996
+[px4-3]   CAL_ACC2_ID: curr: 0 -> new: 1311004
+[px4-3]   CAL_GYRO2_ID: curr: 0 -> new: 1311004
+[px4-3]   CAL_MAG0_ID: curr: 0 -> new: 197388
+[px4-3]   CAL_MAG0_PRIO: curr: -1 -> new: 50
+[px4-3]   CAL_MAG1_ID: curr: 0 -> new: 197644
+[px4-3]   CAL_MAG1_PRIO: curr: -1 -> new: 50
+[px4-3]   SENS_BOARD_X_OFF: curr: 0.0000 -> new: 0.0000
+[px4-3]   SENS_DPRES_OFF: curr: 0.0000 -> new: 0.0010
+[px4-3] INFO  [dataman] data manager file './dataman' size is 1208528 bytes
+[px4-3] INFO  [init] PX4_SIM_HOSTNAME: localhost
+[px4-3] INFO  [simulator_mavlink] Waiting for simulator to accept connection on TCP port 4560
+[px4-3] INFO  [simulator_mavlink] Simulator connected on TCP port 4560.
+[px4-3] INFO  [lockstep_scheduler] setting initial absolute time to 1192000 us
+[px4-3] INFO  [commander] LED: open /dev/led0 failed (22)
+[px4-3] INFO  [uxrce_dds_client] init UDP agent IP:127.0.0.1, port:8888
+[px4-3] INFO  [tone_alarm] home set
+[mavros_node-4] [WARN] [1796048224.502664960] [mavros.sys]: VER: broadcast request timeout, retries left 4
+[px4-3] INFO  [mavlink] mode: Normal, data rate: 4000000 B/s on udp port 18570 remote port 14550
+[px4-3] INFO  [mavlink] mode: Onboard, data rate: 4000000 B/s on udp port 14580 remote port 14540
+[px4-3] INFO  [mavlink] mode: Onboard, data rate: 4000 B/s on udp port 14280 remote port 14030
+[mavros_node-4] [INFO] [1796048226.813274483] [mavros_router]: link[1000] detected remote address 1.1
+[px4-3] INFO  [mavlink] partner IP: 127.0.0.1
+[px4-3] INFO  [mavlink] mode: Gimbal, data rate: 400000 B/s on udp port 13030 remote port 13280
+[px4-3] INFO  [logger] logger started (mode=all)
+[mavros_node-4] [INFO] [1796048226.822398127] [mavros.imu]: IMU: High resolution IMU detected!
+[px4-3] INFO  [logger] Start file log (type: full)
+[mavros_node-4] [INFO] [1796048226.822548502] [mavros.imu]: IMU: Attitude quaternion IMU detected!
+[px4-3] INFO  [logger] [logger] ./log/2026-11-30/14_17_04.ulg	
+[px4-3] INFO  [logger] Opened full log file: ./log/2026-11-30/14_17_04.ulg
+[px4-3] INFO  [mavlink] MAVLink only on localhost (set param MAV_{i}_BROADCAST = 1 to enable network)
+[px4-3] INFO  [mavlink] MAVLink only on localhost (set param MAV_{i}_BROADCAST = 1 to enable network)
+[px4-3] INFO  [px4] Startup script returned successfully
+[mavros_node-4] [INFO] [1796048226.828702153] [mavros.sys]: FCU: EVENT 1203183 with args -234-7-11-30-14-17-4-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-
+[mavros_node-4] [WARN] [1796048227.181647583] [mavros.sys]: VER: broadcast request timeout, retries left 3
+[px4-3] INFO  [mavlink] Ignore command 512 from 1/191 to 0/0
+[mavros_node-4] [INFO] [1796048227.717381959] [mavros]: CON: Got HEARTBEAT, connected. FCU: PX4 Autopilot
+[mavros_node-4] [INFO] [1796048227.717562523] [mavros.imu]: IMU: High resolution IMU detected!
+[mavros_node-4] [INFO] [1796048227.717795627] [mavros.imu]: IMU: Attitude quaternion IMU detected!
+[missao_drone-5] [INFO] [1796048227.717851689] [missao_drone]: PX4: conectado=True armado=False modo=CMODE(50593792)
+[missao_drone-5] [INFO] [1796048227.753664942] [missao_drone]: estado: PREPARANDO (PX4 conectado, posicao local e camera no ar)
+[px4-3] INFO  [commander] Ready for takeoff!
+[mavros_node-4] [WARN] [1796048228.120556140] [mavros.sys]: FCU: UNK(8): EVENT 11047904 with args -0-0-0-0-0-128-0-0-0-176-123-127-128-176-123-127-128-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-
+[mavros_node-4] [INFO] [1796048228.120635206] [mavros.sys]: FCU: EVENT 377561 with args -8-0-0-0-20-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-
+[mavros_node-4] [WARN] [1796048228.120694043] [mavros.sys]: FCU: EVENT 453929 with args -255-255-255-255-7-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-
+[mavros_node-4] [INFO] [1796048228.120758522] [mavros.sys]: FCU: EVENT 6801787 with args -255-255-255-255-12-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-
+[mavros_node-4] [WARN] [1796048228.120845487] [mavros.sys]: FCU: UNK(8): EVENT 1914663 with args -0-10-13-2-56-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-
+[px4-3] INFO  [mavlink] Ignore command 512 from 1/191 to 0/0
+[missao_drone-5] [INFO] [1796048228.711457230] [missao_drone]: PX4: conectado=True armado=False modo=AUTO.LOITER
+[mavros_node-4] [WARN] [1796048229.627253935] [mavros.sys]: VER: broadcast request timeout, retries left 4
+[px4-3] INFO  [mavlink] Ignore command 512 from 1/191 to 0/0
+[missao_drone-5] [INFO] [1796048229.758747619] [missao_drone]: pedindo o modo OFFBOARD
+[mavros_node-4] [WARN] [1796048229.773586349] [mavros.cmd]: CMD: Unexpected command 176, result 0
+[mavros_node-4] [WARN] [1796048230.581302335] [mavros.sys]: VER: broadcast request timeout, retries left 3
+[px4-3] INFO  [mavlink] Ignore command 512 from 1/191 to 0/0
+[missao_drone-5] [INFO] [1796048230.710054048] [missao_drone]: PX4: conectado=True armado=False modo=OFFBOARD
+[mavros_node-4] [INFO] [1796048231.541743343] [mavros.sys]: VER: 1.1: Capabilities         0x000000000000e8ff
+[mavros_node-4] [INFO] [1796048231.541782045] [mavros.sys]: VER: 1.1: Flight software:     011002ff (54f0455ffc000000)
+[mavros_node-4] [INFO] [1796048231.541786676] [mavros.sys]: VER: 1.1: Middleware software: 011002ff (54f0455ffc000000)
+[mavros_node-4] [INFO] [1796048231.541789165] [mavros.sys]: VER: 1.1: OS software:         061221ff (0000000000000000)
+[mavros_node-4] [INFO] [1796048231.541791283] [mavros.sys]: VER: 1.1: Board hardware:      00000001
+[mavros_node-4] [INFO] [1796048231.541793596] [mavros.sys]: VER: 1.1: VID/PID:             0000:0000
+[mavros_node-4] [INFO] [1796048231.541795973] [mavros.sys]: VER: 1.1: UID:                 4954414c44494e4f
+[mavros_node-4] [WARN] [1796048231.545993324] [mavros.sys]: VER: unicast request timeout, retries left 2
+[missao_drone-5] [INFO] [1796048231.760959135] [missao_drone]: pedindo para armar os motores
+[px4-3] INFO  [commander] Armed by external command	
+[px4-3] INFO  [tone_alarm] arming warning
+[mavros_node-4] [INFO] [1796048231.770034882] [mavros.sys]: FCU: EVENT 9489139 with args -4-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-
+[missao_drone-5] [INFO] [1796048232.710099710] [missao_drone]: PX4: conectado=True armado=True modo=OFFBOARD
+[missao_drone-5] [INFO] [1796048232.710590744] [missao_drone]: estado: DECOLANDO (de (0.01, 0.00, 0.29) ate 2.5 m)
+[missao_drone-5] [INFO] [1796048233.091727796] [missao_drone]:   DECOLANDO: posicao (0.01, -0.00, 0.29) m, rumo -1 graus, profundidade a frente 0.52 m
+[px4-3] INFO  [commander] Takeoff detected	
+[mavros_node-4] [INFO] [1796048233.689823329] [mavros.sys]: FCU: EVENT 4277609 with args -0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-
+[missao_drone-5] [INFO] [1796048238.319586688] [missao_drone]:   DECOLANDO: posicao (0.02, 0.04, 1.86) m, rumo -1 graus, profundidade a frente 5.69 m
+[missao_drone-5] [INFO] [1796048240.114480987] [missao_drone]: estado: GIRANDO wp=1/4 (waypoint 1 em (12.0, 0.0, 2.5), rumo 0 graus)
+[missao_drone-5] [INFO] [1796048240.162230098] [missao_drone]: estado: VOANDO wp=1/4
+[missao_drone-5] [INFO] [1796048243.499973569] [missao_drone]:   VOANDO wp=1/4: posicao (4.26, 0.01, 2.40) m, rumo 0 graus, profundidade a frente 1.20 m
+[missao_drone-5] [INFO] [1796048248.686927469] [missao_drone]:   VOANDO wp=1/4: posicao (6.34, 1.66, 2.56) m, rumo 3 graus, profundidade a frente 0.20 m
+[missao_drone-5] [INFO] [1796048253.917609494] [missao_drone]:   VOANDO wp=1/4: posicao (1.03, 2.62, 2.85) m, rumo 4 graus, profundidade a frente 0.20 m
+[missao_drone-5] [INFO] [1796048260.904284274] [missao_drone]:   VOANDO wp=1/4: posicao (3.27, 1.90, 2.57) m, rumo -21 graus, profundidade a frente 0.20 m
+[missao_drone-5] [INFO] [1796048266.149559755] [missao_drone]:   VOANDO wp=1/4: posicao (5.79, 2.17, 2.22) m, rumo 4 graus, profundidade a frente 0.20 m
+[missao_drone-5] [INFO] [1796048271.377567441] [missao_drone]:   VOANDO wp=1/4: posicao (5.77, 2.26, 2.07) m, rumo 9 graus, profundidade a frente 0.20 m
+[missao_drone-5] [INFO] [1796048276.563941337] [missao_drone]:   VOANDO wp=1/4: posicao (5.84, 0.89, 0.88) m, rumo -0 graus, profundidade a frente 10.00 m
+[mavros_node-4] [ERROR] [1796048276.948666689] [mavros.time]: TM: Time jump detected. Resetting time synchroniser.
+[px4-3] WARN  [timesync] time jump detected. Resetting time synchroniser.
+[missao_drone-5] [INFO] [1796048281.743373107] [missao_drone]:   VOANDO wp=1/4: posicao (5.07, 1.37, 0.99) m, rumo -8 graus, profundidade a frente 10.00 m
+[missao_drone-5] [INFO] [1796048286.975992696] [missao_drone]:   VOANDO wp=1/4: posicao (5.07, 1.38, 1.64) m, rumo -6 graus, profundidade a frente 10.00 m
+[missao_drone-5] [INFO] [1796048292.215749994] [missao_drone]:   VOANDO wp=1/4: posicao (5.40, 0.98, 2.10) m, rumo -11 graus, profundidade a frente 10.00 m
+[missao_drone-5] [INFO] [1796048299.191101087] [missao_drone]:   VOANDO wp=1/4: posicao (5.39, 0.70, 2.37) m, rumo 1 graus, profundidade a frente 10.00 m
+[missao_drone-5] [ERROR] [1796048303.608910433] [missao_drone]: missao abortada: VOANDO wp=1/4 passou de 60 s
+[missao_drone-5] [INFO] [1796048303.609089833] [missao_drone]: estado: ABORTANDO
+[missao_drone-5] [INFO] [1796048303.609323865] [missao_drone]: pedindo o modo AUTO.LAND
+[mavros_node-4] [WARN] [1796048303.617537791] [mavros.cmd]: CMD: Unexpected command 176, result 0
+[px4-3] WARN  [health_and_arming_checks] Preflight Fail: Attitude failure (pitch)
+[mavros_node-4] [WARN] [1796048303.945522346] [mavros.sys]: FCU: UNK(8): EVENT 11047904 with args -0-0-0-16-0-128-0-0-0-0-0-0-0-176-123-127-128-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-
+[mavros_node-4] [ERROR] [1796048303.945615965] [mavros.sys]: FCU: EVENT 16745468 with args -255-255-255-255-20-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-
+[mavros_node-4] [INFO] [1796048303.945681444] [mavros.sys]: FCU: EVENT 377561 with args -8-0-0-0-20-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-
+[mavros_node-4] [WARN] [1796048303.945729280] [mavros.sys]: FCU: EVENT 453929 with args -255-255-255-255-7-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-
+[mavros_node-4] [INFO] [1796048303.945776931] [mavros.sys]: FCU: EVENT 6801787 with args -255-255-255-255-12-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-
+[mavros_node-4] [WARN] [1796048303.945814070] [mavros.sys]: FCU: UNK(8): EVENT 1914663 with args -0-10-13-2-56-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-
+[px4-3] WARN  [failsafe] Failsafe activated	
+[mavros_node-4] [WARN] [1796048303.953536762] [mavros.sys]: FCU: EVENT 13277401 with args -0-0-4-6-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-
+[missao_drone-5] [INFO] [1796048304.434155003] [missao_drone]: PX4: conectado=True armado=True modo=AUTO.LAND
+[mavros_node-4] [WARN] [1796048306.029965975] [mavros.sys]: FCU: UNK(8): EVENT 11047904 with args -0-0-0-0-0-128-0-0-0-176-123-127-128-176-123-127-128-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-
+[mavros_node-4] [INFO] [1796048306.030068270] [mavros.sys]: FCU: EVENT 377561 with args -8-0-0-0-20-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-
+[mavros_node-4] [WARN] [1796048306.030146669] [mavros.sys]: FCU: EVENT 453929 with args -255-255-255-255-7-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-
+[mavros_node-4] [INFO] [1796048306.030200142] [mavros.sys]: FCU: EVENT 6801787 with args -255-255-255-255-12-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-
+[mavros_node-4] [WARN] [1796048306.030280832] [mavros.sys]: FCU: UNK(8): EVENT 1914663 with args -0-10-13-2-56-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-
+[mavros_node-4] [WARN] [1796048308.086046398] [mavros.sys]: FCU: UNK(8): EVENT 11047904 with args -0-0-0-16-0-128-0-0-0-176-59-127-128-176-59-127-128-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-
+[mavros_node-4] [INFO] [1796048308.086147446] [mavros.sys]: FCU: EVENT 377561 with args -8-0-0-0-20-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-
+[mavros_node-4] [ERROR] [1796048308.086209635] [mavros.sys]: FCU: EVENT 3087815 with args -0-64-0-0-20-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-
+[mavros_node-4] [WARN] [1796048308.086301805] [mavros.sys]: FCU: EVENT 453929 with args -255-255-255-255-7-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-
+[mavros_node-4] [INFO] [1796048308.086364637] [mavros.sys]: FCU: EVENT 6801787 with args -255-255-255-255-12-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-
+[mavros_node-4] [WARN] [1796048308.086415822] [mavros.sys]: FCU: UNK(8): EVENT 1914663 with args -0-10-13-2-56-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-
+[px4-3] INFO  [commander] Landing detected	
+[mavros_node-4] [INFO] [1796048313.030934576] [mavros.sys]: FCU: EVENT 9844908 with args -0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-
+[px4-3] INFO  [commander] Disarmed by landing	
+[px4-3] WARN  [health_and_arming_checks] Preflight Fail: horizontal velocity unstable
+[px4-3] INFO  [tone_alarm] notify neutral
+[mavros_node-4] [INFO] [1796048315.035407684] [mavros.sys]: FCU: EVENT 16017271 with args -6-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-
+[mavros_node-4] [WARN] [1796048315.035500367] [mavros.sys]: FCU: UNK(8): EVENT 11047904 with args -0-0-0-18-0-128-0-0-0-128-43-1-128-176-59-127-128-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-
+[mavros_node-4] [ERROR] [1796048315.035560440] [mavros.sys]: FCU: EVENT 8902208 with args -126-208-126-0-17-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-
+[mavros_node-4] [INFO] [1796048315.035618344] [mavros.sys]: FCU: EVENT 377561 with args -8-0-0-0-20-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-
+[mavros_node-4] [ERROR] [1796048315.035656206] [mavros.sys]: FCU: EVENT 3087815 with args -0-64-0-0-20-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-
+[mavros_node-4] [WARN] [1796048315.035708871] [mavros.sys]: FCU: EVENT 453929 with args -255-255-255-255-7-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-
+[mavros_node-4] [INFO] [1796048315.035760186] [mavros.sys]: FCU: EVENT 6801787 with args -255-255-255-255-12-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-
+[mavros_node-4] [WARN] [1796048315.035801222] [mavros.sys]: FCU: UNK(8): EVENT 1914663 with args -0-10-13-2-56-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-
+[missao_drone-5] [INFO] [1796048315.435283544] [missao_drone]: PX4: conectado=True armado=False modo=OFFBOARD
+[missao_drone-5] [INFO] [1796048315.442465508] [missao_drone]: estado: FALHOU
+[px4-3] INFO  [logger] closed logfile, bytes written: 29954775
+[ERROR] [missao_drone-5]: process has died [pid 2972, exit code 1, cmd '/home/rmv/tp5_repo_test/ros2_ws/install/tp5_extras/lib/tp5_extras/missao_drone --ros-args --params-file /home/rmv/tp5_repo_test/ros2_ws/install/tp5_extras/share/tp5_extras/config/drone.yaml --params-file /tmp/launch_params_vyuiayoi'].
+[INFO] [launch.user]: [drone] missao terminou: encerrando o launch
+[INFO] [ros2-6]: sending signal 'SIGINT' to process[ros2-6]
+[INFO] [mavros_node-4]: sending signal 'SIGINT' to process[mavros_node-4]
+[INFO] [px4-3]: sending signal 'SIGINT' to process[px4-3]
+[INFO] [gzserver-1]: sending signal 'SIGINT' to process[gzserver-1]
+[ros2-6] [INFO] [1796048316.597262364] [rosbag2_cpp]: Writing remaining messages from cache to the bag. It may take a while
+[mavros_node-4] [INFO] [1796048316.597365831] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[mavros_node-4] [WARN] [1796048316.597609921] [mavros]: UAS Executor terminated
+[px4-3] 
+[px4-3] PX4 Exiting...
+[px4-3] Exiting NOW.
+[ros2-6] [INFO] [1796048316.597934151] [rosbag2_recorder]: Event publisher thread: Exiting
+[INFO] [px4-3]: process has finished cleanly [pid 2968]
+[ros2-6] [INFO] [1796048316.597982616] [rosbag2_recorder]: Recording stopped
+[INFO] [ros2-6]: process has finished cleanly [pid 2974]
+[INFO] [mavros_node-4]: process has finished cleanly [pid 2970]
+[INFO] [gzserver-1]: process has finished cleanly [pid 2822]

@@ -1,0 +1,16 @@
+Analise offline do voo do drone (lida direto do ros2 bag, sem simulador)
+  voo de 63.2 s (bag de 75.2 s; tempo da simulacao, pelo /clock do bag) | distancia voada 49.82 m | altitude maxima 5.62 m
+  estado final da missao: CONCLUIDO
+  waypoints (tolerancia 0.3 m):
+    1. (12.0, 0.0, 2.5)  chegada em t=31.32 s  erro 0.078 m
+    2. (12.0, 6.0, 2.5)  chegada em t=38.68 s  erro 0.021 m
+    3. (0.0, 6.0, 2.5)  chegada em t=52.45 s  erro 0.064 m
+    4. (0.0, 0.0, 2.5)  chegada em t=59.92 s  erro 0.051 m
+  desvios (estados DESVIANDO_*): 1 | menor leitura de profundidade em cruzeiro: 3.31 m
+    1. t=17.37 a 27.0 s (9.62 s)  leitura 3.97 m em (1.59, -0.02, 2.38)  subiu ate 5.62 m  -> pela camera
+  obstaculo_muro: distancia minima da trajetoria 1.617 m, em (5.84, -0.07, 5.62); folga 1.217 m com o raio de 0.4 m do drone; passou 1.617 m acima do topo
+  [OK] todos os waypoints alcancados, na ordem
+  [OK] pelo menos um desvio disparado pela camera de profundidade (leitura < 4.0 m)
+  [OK] folga positiva entre a trajetoria e o obstaculo
+  [OK] pousou e desarmou
+  RESULTADO: APROVADO

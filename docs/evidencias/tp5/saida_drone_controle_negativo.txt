@@ -1,0 +1,78 @@
+[drone] subindo Gazebo + PX4 SITL + MAVROS + missao (janela do Gazebo: false); log em ros2_ws/log/tp5_extras/drone_sem_desvio/drone.log
+   [INFO] [launch.user]: [drone] 1/3 Gazebo (PX4 em /home/rmv/PX4-Autopilot)
+   [INFO] [launch.user]: [drone] 2/3 spawn do drone (aguarda o gzserver)
+   [INFO] [launch.user]: [drone] 3/3 drone no Gazebo: subindo PX4, MAVROS, missao e gravacao
+   [missao_drone]: rota de 4 waypoints: (12.0, 0.0, 2.5) -> (12.0, 6.0, 2.5) -> (0.0, 6.0, 2.5) -> (0.0, 0.0, 2.5); desvio pela profundidade DESLIGADO (limiar 4.0 m)
+   [missao_drone]: PX4: conectado=True armado=False modo=CMODE(50593792)
+   [missao_drone]: estado: PREPARANDO (PX4 conectado, posicao local e camera no ar)
+   [missao_drone]: PX4: conectado=True armado=False modo=AUTO.LOITER
+   [missao_drone]: pedindo o modo OFFBOARD
+   [missao_drone]: PX4: conectado=True armado=False modo=OFFBOARD
+   [missao_drone]: pedindo para armar os motores
+   [missao_drone]: PX4: conectado=True armado=True modo=OFFBOARD
+   [missao_drone]: estado: DECOLANDO (de (0.01, 0.00, 0.29) ate 2.5 m)
+   [missao_drone]:   DECOLANDO: posicao (0.01, -0.00, 0.29) m, rumo -1 graus, profundidade a frente 0.52 m
+   [missao_drone]:   DECOLANDO: posicao (0.02, 0.04, 1.86) m, rumo -1 graus, profundidade a frente 5.69 m
+   [missao_drone]: estado: GIRANDO wp=1/4 (waypoint 1 em (12.0, 0.0, 2.5), rumo 0 graus)
+   [missao_drone]: estado: VOANDO wp=1/4
+   [missao_drone]:   VOANDO wp=1/4: posicao (4.26, 0.01, 2.40) m, rumo 0 graus, profundidade a frente 1.20 m
+   [missao_drone]:   VOANDO wp=1/4: posicao (6.34, 1.66, 2.56) m, rumo 3 graus, profundidade a frente 0.20 m
+   [missao_drone]:   VOANDO wp=1/4: posicao (1.03, 2.62, 2.85) m, rumo 4 graus, profundidade a frente 0.20 m
+   [missao_drone]:   VOANDO wp=1/4: posicao (3.27, 1.90, 2.57) m, rumo -21 graus, profundidade a frente 0.20 m
+   [missao_drone]:   VOANDO wp=1/4: posicao (5.79, 2.17, 2.22) m, rumo 4 graus, profundidade a frente 0.20 m
+   [missao_drone]:   VOANDO wp=1/4: posicao (5.77, 2.26, 2.07) m, rumo 9 graus, profundidade a frente 0.20 m
+   [missao_drone]:   VOANDO wp=1/4: posicao (5.84, 0.89, 0.88) m, rumo -0 graus, profundidade a frente 10.00 m
+   [missao_drone]:   VOANDO wp=1/4: posicao (5.07, 1.37, 0.99) m, rumo -8 graus, profundidade a frente 10.00 m
+   [missao_drone]:   VOANDO wp=1/4: posicao (5.07, 1.38, 1.64) m, rumo -6 graus, profundidade a frente 10.00 m
+   [missao_drone]:   VOANDO wp=1/4: posicao (5.40, 0.98, 2.10) m, rumo -11 graus, profundidade a frente 10.00 m
+   [missao_drone]:   VOANDO wp=1/4: posicao (5.39, 0.70, 2.37) m, rumo 1 graus, profundidade a frente 10.00 m
+   [ERROR] [1796048303.608910433] [missao_drone]: missao abortada: VOANDO wp=1/4 passou de 60 s
+   [missao_drone]: estado: ABORTANDO
+   [missao_drone]: pedindo o modo AUTO.LAND
+   [missao_drone]: PX4: conectado=True armado=True modo=AUTO.LAND
+   [missao_drone]: PX4: conectado=True armado=False modo=OFFBOARD
+   [missao_drone]: estado: FALHOU
+   [INFO] [launch.user]: [drone] missao terminou: encerrando o launch
+
+[drone] ros2 bag info ros2_ws/log/tp5_extras/drone_sem_desvio/bag_voo
+   
+   Files:             bag_voo_0.db3
+   Bag size:          3.5 MiB
+   Storage id:        sqlite3
+   Duration:          93.930673592s
+   Start:             Nov 30 2026 11:17:02.640286557 (1796048222.640286557)
+   End:               Nov 30 2026 11:18:36.570960149 (1796048316.570960149)
+   Messages:          9539
+   Topic information: Topic: /drone/waypoints | Type: nav_msgs/msg/Path | Count: 1 | Serialization Format: cdr
+                      Topic: /drone/estado | Type: std_msgs/msg/String | Count: 192 | Serialization Format: cdr
+                      Topic: /drone/distancia_frontal | Type: std_msgs/msg/Float32 | Count: 899 | Serialization Format: cdr
+                      Topic: /clock | Type: rosgraph_msgs/msg/Clock | Count: 908 | Serialization Format: cdr
+                      Topic: /mavros/setpoint_position/local | Type: geometry_msgs/msg/PoseStamped | Count: 1563 | Serialization Format: cdr
+                      Topic: /mavros/extended_state | Type: mavros_msgs/msg/ExtendedState | Count: 440 | Serialization Format: cdr
+                      Topic: /drone/profundidade_previa | Type: sensor_msgs/msg/Image | Count: 159 | Serialization Format: cdr
+                      Topic: /mavros/local_position/pose | Type: geometry_msgs/msg/PoseStamped | Count: 2644 | Serialization Format: cdr
+                      Topic: /mavros/local_position/velocity_local | Type: geometry_msgs/msg/TwistStamped | Count: 2644 | Serialization Format: cdr
+                      Topic: /mavros/state | Type: mavros_msgs/msg/State | Count: 89 | Serialization Format: cdr
+   
+
+[drone] analise offline do bag (sem simulador)
+   Analise offline do voo do drone (lida direto do ros2 bag, sem simulador)
+     voo de 77.6 s (bag de 90.7 s; tempo da simulacao, pelo /clock do bag) | distancia voada 47.88 m | altitude maxima 2.98 m
+     estado final da missao: FALHOU
+     waypoints (tolerancia 0.3 m):
+       1. (12.0, 0.0, 2.5)  NAO ALCANCADO  erro 2.673 m
+       2. (12.0, 6.0, 2.5)  NAO ALCANCADO  erro 5.978 m
+       3. (0.0, 6.0, 2.5)  NAO ALCANCADO  erro 3.048 m
+       4. (0.0, 0.0, 2.5)  NAO ALCANCADO  erro 0.243 m
+     desvios (estados DESVIANDO_*): 0 | menor leitura de profundidade em cruzeiro: 0.2 m
+     obstaculo_muro: distancia minima da trajetoria 0.0 m, em (5.87, -0.15, 2.37); folga -0.4 m com o raio de 0.4 m do drone; BATEU no obstaculo
+     [FALHOU] todos os waypoints alcancados, na ordem
+     [FALHOU] pelo menos um desvio disparado pela camera de profundidade (leitura < 4.0 m)
+     [FALHOU] folga positiva entre a trajetoria e o obstaculo
+     [OK] pousou e desarmou
+     RESULTADO: REPROVADO
+[drone] ATENCAO: a analise do voo nao aprovou a missao (detalhes acima)
+
+real	1m37.624s
+user	0m28.011s
+sys	0m15.808s

@@ -1,0 +1,9 @@
+Behavioral Cloning: CNN que preve a direcao (MAE em unidades de volante)
+dados    : 1000 quadros, 5 episodios, piloto pid
+treino   : 1788 quadros (com os espelhados); validacao: episodio 4, 106 quadros (64 de reta, 42 de curva)
+rede     : 187889 parametros; entrada 35x80x3; 40 epocas (melhor: 40); lote 32; Adam 0.0003; GPU (NVIDIA GeForce RTX 4070 Ti SUPER); TensorFlow 2.21.0; 48 s
+
+                      MAE treino   MAE validacao     reta    curva
+rede (BC)                 0.0054          0.0049   0.0023   0.0090
+sempre a media (-0.007)        -          0.0289   0.0070   0.0622
+sempre zero                    -          0.0274
