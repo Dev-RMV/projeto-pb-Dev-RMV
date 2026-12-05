@@ -12,9 +12,11 @@ horizontal: o chao so aparece a partir de uns 7 m a frente. Coordenadas do MetaD
 a frente, y para a esquerda, em metros; na faixa, a coordenada lateral cresce para a DIREITA.
 
 Sem DISPLAY o panda3d nao abre o contexto OpenGL: use o WSLg (DISPLAY=:0) ou `xvfb-run -a`.
+criar_ambiente(janela=True) abre tambem a janela do simulador, com o carro visto de fora.
 """
 
 import logging
+import math
 import os
 
 import numpy as np
@@ -24,7 +26,8 @@ BLOCOS_CRUZAMENTO = ('X', 'T')     # StdInterSection e StdTInterSection
 
 
 def criar_ambiente(largura=640, altura=360, mapa='SCS', semente=0, cenarios=1, trafego=0.1,
-                   acidentes=0.0, faixas=3, faixa_inicial=None, distribuicao=None, extra=None):
+                   acidentes=0.0, faixas=3, faixa_inicial=None, distribuicao=None, extra=None,
+                   janela=False):
     """
     Cria o MetaDriveEnv com a camera RGB como observacao.
 
@@ -32,6 +35,8 @@ def criar_ambiente(largura=640, altura=360, mapa='SCS', semente=0, cenarios=1, t
     rotatoria, 'r'/'R' rampas) ou um inteiro (quantidade de blocos sorteados pela semente).
     faixa_inicial: indice da faixa de partida (0 = a mais a esquerda); None sorteia.
     distribuicao: dict {nome do bloco: probabilidade} para os mapas sorteados.
+    janela: abre a janela do simulador, com o carro visto de fora andando na via; a camera do
+    carro, que e a observacao, continua a mesma.
     """
     from metadrive import MetaDriveEnv
     from metadrive.component.algorithm.blocks_prob_dist import PGBlockDistConfig
@@ -48,7 +53,7 @@ def criar_ambiente(largura=640, altura=360, mapa='SCS', semente=0, cenarios=1, t
     os.environ.setdefault('SDL_AUDIODRIVER', 'dummy')
 
     config = {
-        'use_render': False,
+        'use_render': bool(janela),
         'image_observation': True,
         'sensors': {SENSOR: (RGBCamera, int(largura), int(altura))},
         'vehicle_config': {'image_source': SENSOR, 'show_navi_mark': False},
@@ -79,6 +84,8 @@ def criar_ambiente(largura=640, altura=360, mapa='SCS', semente=0, cenarios=1, t
             BLOCK_TYPE_DISTRIBUTION_V2 = tabela
 
         config['block_dist_config'] = Distribuicao
+    if janela:
+        config.update({'window_size': (960, 600), 'interface_panel': []})
     if extra:
         config.update(extra)
     return MetaDriveEnv(config)
@@ -120,6 +127,36 @@ def projetar(env, x, y, z=0.0):
     if p.y <= 0.1 or not cam.lens.project(p, uv):
         return None
     return ((uv.x + 1.0) / 2.0 * cam.BUFFER_W, (1.0 - uv.y) / 2.0 * cam.BUFFER_H, float(p.y))
+
+
+def homografia_do_chao(env, pontos=((-2.0, 9.0), (2.0, 9.0), (6.0, 30.0), (-6.0, 30.0))):
+    """
+    Calibra a homografia chao -> imagem da camera do carro (matriz 3x3) ou devolve None.
+
+    O chao e descrito no referencial do carro, em metros: X para a direita e Y para a frente, com
+    a origem no centro do carro. Quatro pontos do plano da pista (z = 0) sao projetados pela
+    camera e entram no cv2.getPerspectiveTransform; num carro de verdade seriam quatro marcas
+    medidas no chao. A matriz vale enquanto a camera nao muda de lugar no carro.
+    """
+    import cv2
+
+    veiculo = env.agent
+    px, py = float(veiculo.position[0]), float(veiculo.position[1])
+    rumo = float(veiculo.heading_theta)
+    frente = (math.cos(rumo), math.sin(rumo))
+    for sinal in (1.0, -1.0):                # acha o lado que a camera ve como direita
+        direita = (sinal * math.sin(rumo), -sinal * math.cos(rumo))
+        imagem = []
+        for x, y in pontos:
+            p = projetar(env, px + y * frente[0] + x * direita[0],
+                         py + y * frente[1] + x * direita[1])
+            if p is None:
+                return None
+            imagem.append(p[:2])
+        if imagem[1][0] > imagem[0][0]:
+            return cv2.getPerspectiveTransform(np.float32(pontos),
+                                               np.float32(imagem)).astype(np.float64)
+    return None
 
 
 def bloco_do_no(no):

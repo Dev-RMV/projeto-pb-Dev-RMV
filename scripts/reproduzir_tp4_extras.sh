@@ -6,12 +6,12 @@
 #   0) garante o venv ros2_ws/.venv_tp4 (requirements_tp4_extras.txt: MetaDrive, TensorFlow,
 #      OpenCV, matplotlib; com placa NVIDIA, tambem as bibliotecas CUDA do TensorFlow) e os assets
 #      do MetaDrive (~170 MB, baixados uma vez);
-#   1) faixas   detectar_faixas: HSV + mascara de cor, Canny e Hough na camera sintetica, com as
-#               faixas sobrepostas ao frame;
+#   1) faixas   detectar_faixas: HSV + mascara de cor, Canny e Hough na camera sintetica, vista
+#               de cima com ajuste de grau 2, e as faixas sobrepostas ao frame;
 #   2) formas   detectar_formas: placas na cena, Hough Circle e Harris Corner;
 #   3) dataset  coletar_dataset: 500 frames rotulados (via livre / obstaculo / cruzamento);
 #   4) cnn      treinar_cnn: CNN em Keras com e sem data augmentation, curvas e resumo.
-# Tudo sem janela; as saidas ficam em ros2_ws/log/tp4_extras/ (o dataset e os modelos sao GERADOS
+# Sem janela, a menos de JANELA=1; as saidas ficam em ros2_ws/log/tp4_extras/ (o dataset e os modelos sao GERADOS
 # aqui, nao estao versionados). Tempo medido, fora a criacao do venv: ~9 min com GPU e ~11 min so
 # com CPU (coleta do dataset ~6,5 min; treino ~1 min na GPU, ~3,5 min na CPU).
 #
@@ -20,6 +20,9 @@
 #      ./scripts/reproduzir_tp4_extras.sh --preparar         (so o venv e os assets)
 #      DISPOSITIVO=cpu EPOCAS=20 ./scripts/reproduzir_tp4_extras.sh cnn
 #        DISPOSITIVO: auto (padrao: GPU se o TensorFlow a encontrar, senao CPU), gpu ou cpu
+#      JANELA=1 ./scripts/reproduzir_tp4_extras.sh faixas formas
+#        JANELA=1: nas etapas faixas e formas, abre a janela do simulador (o carro na via,
+#        visto de fora) e a da deteccao ao vivo; precisa de DISPLAY
 set -e
 cd "$(dirname "$0")/.."
 RAIZ="$(pwd)"
@@ -67,13 +70,15 @@ if [ -z "$DISPLAY" ] && [ ! -S /tmp/.X11-unix/X0 ]; then
 fi
 modulo() { "${RODAR[@]}" "$VENV/bin/python" -m "tp4_extras.$1" "${@:2}"; }
 
+VER=()
+[ "${JANELA:-0}" = "1" ] && VER=(--mostrar --janela)
 ETAPAS="${*:-faixas formas dataset cnn}"
 mkdir -p "$SAIDA"
 for etapa in $ETAPAS; do
   echo; echo "[tp4_extras] ===== $etapa ====="
   case "$etapa" in
-    faixas)  modulo deteccao_faixas ;;
-    formas)  modulo deteccao_formas ;;
+    faixas)  modulo deteccao_faixas "${VER[@]}" ;;
+    formas)  modulo deteccao_formas "${VER[@]}" ;;
     dataset) modulo coletar_dataset ;;
     cnn)     [ -f "$SAIDA/dataset/manifesto.csv" ] || modulo coletar_dataset
              modulo treinar_cnn --dispositivo "${DISPOSITIVO:-auto}" --epocas "${EPOCAS:-60}" ;;
@@ -82,7 +87,8 @@ for etapa in $ETAPAS; do
 done
 
 echo; echo "[tp4_extras] saidas em $SAIDA:"
-for f in faixas/faixas_etapas.jpg faixas/faixas_resumo.json formas/formas_etapas.jpg \
+for f in faixas/faixas_etapas.jpg faixas/faixas_reta_x_curva.jpg faixas/faixas_resumo.json \
+         formas/formas_etapas.jpg \
          formas/formas_resumo.json dataset/manifesto.csv dataset_amostras.jpg dataset_resumo.json \
          cnn/cnn_curvas.png cnn/cnn_resumo.txt cnn/cnn_resumo.json \
          cnn/cnn_sem_augmentation.keras cnn/cnn_com_augmentation.keras; do

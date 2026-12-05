@@ -6,7 +6,7 @@ nem nos do ROS 2, so compartilha o workspace e o `colcon build`.
 
 | Executavel | Modulo | Faz |
 |---|---|---|
-| `detectar_faixas` | `deteccao_faixas.py` | faixas na camera sintetica: (a) HSV + mascara de cor (branco e amarelo), (b) Canny, (c) Hough (`cv2.HoughLinesP`); agrupa os segmentos em linhas, acha as duas linhas da faixa do veiculo e sobrepoe tudo ao frame |
+| `detectar_faixas` | `deteccao_faixas.py` | faixas na camera sintetica: (a) HSV + mascara de cor (branco e amarelo), (b) Canny, (c) Hough (`cv2.HoughLinesP`), com os segmentos agrupados em linhas, (d) vista de cima: os segmentos vao ao plano do chao por uma transformacao de perspectiva (`cv2.getPerspectiveTransform` com quatro pontos do chao, `cv2.perspectiveTransform`; `cv2.warpPerspective` na figura), cada linha e ajustada com um polinomio de grau 2 em metros e as duas linhas da faixa do veiculo sao escolhidas la; tudo sobreposto ao frame. `--ajuste reta` desliga a etapa (d) |
 | `detectar_formas` | `deteccao_formas.py` | formas geometricas em placas de transito: regioes pela cor, Hough Circle (`cv2.HoughCircles`) para a placa circular e Harris Corner (`cv2.cornerHarris`) para contar os cantos (3 = triangular, 4 = losango, 5 a 9 = octogonal) |
 | `coletar_dataset` | `coletar_dataset.py` | 500 frames rotulados pelo estado do simulador em 3 classes (`via_livre`, `obstaculo`, `cruzamento`), balanceados, em treino/validacao/teste com sementes separadas |
 | `treinar_cnn` | `treinar_cnn.py` | CNN com BatchNormalization e Dropout(0,5), treinada sem e com data augmentation (rotacao +-15 graus, zoom 0,2, flip horizontal); curvas de accuracy e loss e resumo da generalizacao; GPU se houver, senao CPU |
@@ -44,7 +44,8 @@ do venv do YOLO, entao funciona tambem num terminal com o `source ros2_ws/ambien
 
 ```bash
 cd ros2_ws && colcon build --symlink-install && source install/setup.bash
-ros2 run tp4_extras detectar_faixas                  # --video grava faixas.mp4; --mostrar abre janela
+ros2 run tp4_extras detectar_faixas                  # --video grava faixas.mp4; --mostrar abre a janela da detecção; --janela, a do simulador (o carro na via)
+ros2 run tp4_extras detectar_faixas --ajuste reta    # sem a vista de cima: so a reta na imagem
 ros2 run tp4_extras detectar_formas
 ros2 run tp4_extras coletar_dataset
 ros2 run tp4_extras treinar_cnn                      # --dispositivo auto|gpu|cpu  --epocas 60
@@ -57,7 +58,7 @@ Cada executavel aceita `--help`.
 
 | Etapa | Arquivos |
 |---|---|
-| faixas | `faixas/faixas_etapas.jpg` (camera, mascara HSV, Canny, Hough sobreposto), `faixas_NN.jpg`, `faixas_resumo.json` (taxa de frames com as duas linhas da faixa do veiculo, por tipo de bloco, e erro em px contra a geometria da pista no simulador) |
+| faixas | `faixas/faixas_etapas.jpg` (camera, mascara HSV, Canny, Hough sobreposto, vista de cima), `faixas_NN.jpg`, `faixas_reta_x_curva.jpg` (as mesmas duas linhas com a reta e com a curva de grau 2, no frame de curva em que mais diferem; cruzes amarelas = bordas reais), `faixas_resumo.json` (taxa de frames com as duas linhas da faixa do veiculo, por tipo de bloco, e erro em px contra a geometria da pista no simulador, com a curva e com a reta, no total e por tipo de bloco) |
 | formas | `formas/formas_etapas.jpg` (camera, Hough Circle e Harris no frame inteiro, formas classificadas), `formas_NN.jpg`, `formas_resumo.json` (acertos por forma e por tamanho aparente, falsos positivos) |
 | dataset | `dataset/<particao>/<classe>/*.jpg` (320x180), `dataset/manifesto.csv`, `dataset_amostras.jpg`, `dataset_resumo.json` |
 | cnn | `cnn/cnn_curvas.png`, `cnn_resumo.txt`, `cnn_resumo.json`, `cnn_historico.csv`, `cnn_teste_perturbado.jpg`, `cnn_sem_augmentation.keras`, `cnn_com_augmentation.keras` |
@@ -90,9 +91,12 @@ ruido.
 
 ## Limitacoes
 
-- Hough ajusta retas: nas curvas fechadas as linhas da faixa do veiculo saem erradas com mais
-  frequencia (a taxa por tipo de bloco esta no `faixas_resumo.json`); dentro dos cruzamentos nao
-  ha linhas pintadas.
+- Faixas: a vista de cima supoe chao plano e camera fixa no carro (a homografia e calibrada uma
+  vez, no primeiro frame). Um carro na faixa ao lado encobre a linha, e o detector pode ficar com
+  as bordas dele. Numa troca de faixa, a faixa em que esta o centro do carro nao e a que o
+  simulador da como a do veiculo, e o erro medido sobe. Dentro dos cruzamentos nao ha linhas
+  pintadas. Com `--ajuste reta`, sem a etapa (d), as linhas da faixa do veiculo saem erradas nas
+  curvas (a taxa e o erro por tipo de bloco estao no `faixas_resumo.json`).
 - O MetaDrive nao tem placas: elas sao acrescentadas a cena por este pacote. Placas com menos de
   ~10 px de raio aparente nao sao classificadas com seguranca (um octogono pequeno parece um
   circulo).

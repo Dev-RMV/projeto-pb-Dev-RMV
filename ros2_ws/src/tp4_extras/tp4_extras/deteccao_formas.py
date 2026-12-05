@@ -19,6 +19,7 @@ inteiras na imagem e com raio aparente de pelo menos --raio_min px) e os falsos 
 
   ros2 run tp4_extras detectar_formas                    # 500 passos -> <ws>/log/tp4_extras/formas
   ros2 run tp4_extras detectar_formas --video --mostrar
+  ros2 run tp4_extras detectar_formas --mostrar --janela # e a do simulador, com o carro na via
   ros2 run tp4_extras detectar_formas --mapa SCSS --faixa 1
 
 Saidas: formas_etapas.jpg (camera | Hough Circle bruto | Harris bruto | formas classificadas),
@@ -277,11 +278,14 @@ def main(argv=None):
     ap.add_argument('--saida', default=None, help='pasta base (padrao <ws>/log/tp4_extras)')
     ap.add_argument('--video', action='store_true', help='grava formas.mp4 com o resultado')
     ap.add_argument('--mostrar', action='store_true', help='janela ao vivo (precisa de DISPLAY)')
+    ap.add_argument('--janela', action='store_true',
+                    help='abre tambem a janela do simulador, com o carro visto de fora')
     args = ap.parse_args(argv)
 
     pasta = pasta_saida('formas', args.saida)
     env = criar_ambiente(args.largura, args.altura, mapa=args.mapa, semente=args.semente,
-                         cenarios=args.cenarios, trafego=args.trafego, faixa_inicial=args.faixa)
+                         cenarios=args.cenarios, trafego=args.trafego, faixa_inicial=args.faixa,
+                         janela=args.janela)
     semente = args.semente
     obs, _ = env.reset(seed=semente)
     placas = instalar_placas(env)
