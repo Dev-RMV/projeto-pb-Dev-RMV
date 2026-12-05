@@ -1,0 +1,24 @@
+{
+ "arquivo": "val_s12_000172.jpg",
+ "seed": 12000208,
+ "resolucao": [
+  1280,
+  720
+ ],
+ "camera": {
+  "altura_m": 1.213,
+  "hfov_graus": 69.4,
+  "pitch_graus": 1.2,
+  "roll_graus": -2.2
+ },
+ "ambiente": "interno",
+ "externo": false,
+ "alvos": [],
+ "t_cena_s": 0.01,
+ "t_medicao_s": 0.06,
+ "t_render_s": 1.36,
+ "view_transform": "Standard",
+ "exposicao": 2.03,
+ "brilho_medido": 0.238,
+ "jpeg_qualidade": 88
+}

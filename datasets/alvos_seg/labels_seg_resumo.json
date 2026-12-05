@@ -1,0 +1,13 @@
+{
+ "imagens": 2400,
+ "poligonos": 2497,
+ "fallback_elipse": 0,
+ "sem_alvo_no_meta": 657,
+ "divergencias": [],
+ "resolucao": [
+  1280,
+  720
+ ],
+ "tolerancia_px": 2.0,
+ "tempo_s": 36.7
+}

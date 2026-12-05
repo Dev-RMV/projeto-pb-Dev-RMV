@@ -1,0 +1,24 @@
+{
+ "camera": "DV20 USB CAMERA",
+ "resolucao_captura": [
+  1280,
+  720
+ ],
+ "quadros": 40,
+ "ruido_temporal_1280": 1.05,
+ "ruido_temporal_640": 1.05,
+ "ruido_espacial_640_mediana": 0.15,
+ "largura_borda_640_media_dos_quadros": 3.75,
+ "largura_borda_640_quadro_unico_mediana": 3.75,
+ "bordas_medidas": 2085,
+ "largura_borda_1280_media_dos_quadros": 4.0,
+ "cor_media": {
+  "B": 165.6,
+  "G": 163.3,
+  "R": 160.2,
+  "R/G": 0.981,
+  "B/G": 1.014
+ },
+ "qualidade_mjpeg_estimada": null,
+ "observacao": "ruido e bordas medidos em escala de cinza; 640 = escala que a rede ve"
+}

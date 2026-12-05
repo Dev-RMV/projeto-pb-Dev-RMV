@@ -1,0 +1,41 @@
+{
+ "indice": 0,
+ "modos": [
+  {
+   "largura": 320,
+   "altura": 240,
+   "formato": "YUY2",
+   "fps_medido": 30.2
+  },
+  {
+   "largura": 640,
+   "altura": 480,
+   "formato": "YUY2",
+   "fps_medido": 1.0
+  },
+  {
+   "largura": 640,
+   "altura": 480,
+   "formato": "}\u00eb6\u00e4",
+   "fps_medido": 30.2
+  },
+  {
+   "largura": 720,
+   "altura": 480,
+   "formato": "}\u00eb6\u00e4",
+   "fps_medido": 30.2
+  },
+  {
+   "largura": 1280,
+   "altura": 720,
+   "formato": "MJPG",
+   "fps_medido": 30.2
+  },
+  {
+   "largura": 1280,
+   "altura": 720,
+   "formato": "}\u00eb6\u00e4",
+   "fps_medido": 30.2
+  }
+ ]
+}

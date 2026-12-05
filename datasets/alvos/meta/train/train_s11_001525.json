@@ -1,0 +1,148 @@
+{
+ "arquivo": "train_s11_001525.jpg",
+ "seed": 11001558,
+ "resolucao": [
+  1280,
+  720
+ ],
+ "camera": {
+  "altura_m": 1.201,
+  "hfov_graus": 94.6,
+  "pitch_graus": 11.9,
+  "roll_graus": 0.0
+ },
+ "ambiente": "externo",
+ "externo": true,
+ "alvos": [
+  {
+   "idx": 0,
+   "variante": "sem_linhas",
+   "montagem": "caixa",
+   "negativo": false,
+   "escala": 1.166,
+   "raio_m": 0.1108,
+   "curva_graus": -4.3,
+   "rugas": 0.0,
+   "brilhante": false,
+   "corte": "quadrado",
+   "margem_corte_mm": 7.0,
+   "bbox_amodal_px": [
+    423.7,
+    -50.8,
+    673.6,
+    185.0
+   ],
+   "bbox_px": [
+    423.7,
+    0,
+    673.6,
+    185.0
+   ],
+   "centro_real_px": [
+    542.81,
+    62.76
+   ],
+   "centro_bbox_px": [
+    548.64,
+    92.52
+   ],
+   "visivel": 0.719,
+   "no_quadro": 0.875,
+   "distancia_m": 0.559,
+   "bloqueado_por": {
+    "Oclusor_0": 25
+   },
+   "inclinacao_graus": 43.7,
+   "rotulado": true
+  },
+  {
+   "idx": 1,
+   "variante": "5_aneis",
+   "montagem": "fardo",
+   "negativo": true,
+   "escala": 2.497,
+   "raio_m": 0.2372,
+   "curva_graus": -1.4,
+   "rugas": 0.0,
+   "brilhante": false,
+   "corte": "folha",
+   "margem_corte_mm": 0.0,
+   "bbox_amodal_px": [
+    751.0,
+    496.4,
+    825.2,
+    574.6
+   ],
+   "bbox_px": [
+    751.0,
+    496.4,
+    825.2,
+    574.6
+   ],
+   "centro_real_px": [
+    788.22,
+    534.46
+   ],
+   "centro_bbox_px": [
+    788.11,
+    535.48
+   ],
+   "visivel": 0.0,
+   "no_quadro": 1.0,
+   "distancia_m": 3.971,
+   "bloqueado_por": {
+    "Caixa_0": 160
+   },
+   "inclinacao_graus": 20.6,
+   "rotulado": false
+  },
+  {
+   "idx": 2,
+   "variante": "principal",
+   "montagem": "fardo",
+   "negativo": false,
+   "escala": 1.309,
+   "raio_m": 0.1244,
+   "curva_graus": 0.0,
+   "rugas": 0.0,
+   "brilhante": false,
+   "corte": "quadrado",
+   "margem_corte_mm": 9.7,
+   "bbox_amodal_px": [
+    993.6,
+    18.3,
+    1450.0,
+    298.6
+   ],
+   "bbox_px": [
+    993.6,
+    18.3,
+    1280,
+    298.6
+   ],
+   "centro_real_px": [
+    1182.53,
+    152.95
+   ],
+   "centro_bbox_px": [
+    1136.8,
+    158.45
+   ],
+   "visivel": 0.694,
+   "no_quadro": 0.738,
+   "distancia_m": 0.632,
+   "bloqueado_por": {
+    "Oclusor_2": 7
+   },
+   "inclinacao_graus": 37.5,
+   "rotulado": true
+  }
+ ],
+ "t_cena_s": 0.09,
+ "t_medicao_s": 0.18,
+ "t_render_s": 1.48,
+ "view_transform": "Standard",
+ "exposicao": -2.1,
+ "brilho_medido": 0.72,
+ "jpeg_qualidade": 81
+}

@@ -1,0 +1,67 @@
+{
+ "arquivo": "train_s11_000722.jpg",
+ "seed": 11000755,
+ "resolucao": [
+  1280,
+  720
+ ],
+ "camera": {
+  "altura_m": 1.115,
+  "hfov_graus": 88.6,
+  "pitch_graus": 6.2,
+  "roll_graus": 2.9
+ },
+ "ambiente": "interno",
+ "teto_m": 2.4,
+ "externo": false,
+ "alvos": [
+  {
+   "idx": 0,
+   "variante": "sem_linhas",
+   "montagem": "parede",
+   "negativo": true,
+   "escala": 1.906,
+   "raio_m": 0.181,
+   "curva_graus": 0.0,
+   "rugas": 0.0,
+   "brilhante": false,
+   "corte": "folha",
+   "margem_corte_mm": 0.0,
+   "bbox_amodal_px": [
+    -114.2,
+    260.4,
+    295.9,
+    591.6
+   ],
+   "bbox_px": [
+    0,
+    260.4,
+    295.9,
+    591.6
+   ],
+   "centro_real_px": [
+    111.25,
+    420.86
+   ],
+   "centro_bbox_px": [
+    147.96,
+    426.0
+   ],
+   "visivel": 0.706,
+   "no_quadro": 0.875,
+   "distancia_m": 0.932,
+   "bloqueado_por": {
+    "Oclusor_0": 27
+   },
+   "inclinacao_graus": 15.9,
+   "rotulado": false
+  }
+ ],
+ "t_cena_s": 0.04,
+ "t_medicao_s": 0.18,
+ "t_render_s": 1.84,
+ "view_transform": "AgX",
+ "exposicao": 5.0,
+ "brilho_medido": 0.041,
+ "jpeg_qualidade": 80
+}

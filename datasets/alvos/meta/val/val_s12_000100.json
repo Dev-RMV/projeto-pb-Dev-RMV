@@ -1,0 +1,121 @@
+{
+ "arquivo": "val_s12_000100.jpg",
+ "seed": 12000136,
+ "resolucao": [
+  1280,
+  720
+ ],
+ "camera": {
+  "altura_m": 1.234,
+  "hfov_graus": 90.5,
+  "pitch_graus": -11.9,
+  "roll_graus": 2.3
+ },
+ "ambiente": "interno",
+ "teto_m": 2.4,
+ "externo": false,
+ "alvos": [
+  {
+   "idx": 0,
+   "variante": "sem_linhas",
+   "montagem": "solto",
+   "negativo": false,
+   "escala": 1.331,
+   "raio_m": 0.1264,
+   "curva_graus": 6.1,
+   "rugas": 0.0,
+   "brilhante": false,
+   "corte": "quadrado",
+   "margem_corte_mm": 11.6,
+   "rotulado": false,
+   "motivo": "fora_do_quadro"
+  },
+  {
+   "idx": 1,
+   "variante": "principal",
+   "montagem": "painel",
+   "negativo": false,
+   "escala": 1.031,
+   "raio_m": 0.0979,
+   "curva_graus": -3.5,
+   "rugas": 0.0,
+   "brilhante": false,
+   "corte": "circulo",
+   "margem_corte_mm": -1.3,
+   "bbox_amodal_px": [
+    1051.6,
+    2.8,
+    1476.5,
+    518.6
+   ],
+   "bbox_px": [
+    1051.6,
+    2.8,
+    1280,
+    518.6
+   ],
+   "centro_real_px": [
+    1185.31,
+    275.31
+   ],
+   "centro_bbox_px": [
+    1165.8,
+    260.71
+   ],
+   "visivel": 0.787,
+   "no_quadro": 0.787,
+   "distancia_m": 0.347,
+   "bloqueado_por": {},
+   "inclinacao_graus": 55.6,
+   "rotulado": true
+  },
+  {
+   "idx": 2,
+   "variante": "principal",
+   "montagem": "fardo",
+   "negativo": false,
+   "escala": 1.773,
+   "raio_m": 0.1685,
+   "curva_graus": 0.0,
+   "rugas": 0.0,
+   "brilhante": false,
+   "corte": "quadrado",
+   "margem_corte_mm": 7.9,
+   "bbox_amodal_px": [
+    552.0,
+    418.1,
+    740.5,
+    616.2
+   ],
+   "bbox_px": [
+    552.0,
+    418.1,
+    740.5,
+    616.2
+   ],
+   "centro_real_px": [
+    650.3,
+    516.59
+   ],
+   "centro_bbox_px": [
+    646.26,
+    517.15
+   ],
+   "visivel": 0.944,
+   "no_quadro": 1.0,
+   "distancia_m": 1.12,
+   "bloqueado_por": {
+    "Oclusor_2": 9
+   },
+   "inclinacao_graus": 21.2,
+   "rotulado": true
+  }
+ ],
+ "t_cena_s": 0.06,
+ "t_medicao_s": 0.06,
+ "t_render_s": 1.67,
+ "view_transform": "AgX",
+ "exposicao": 0.03,
+ "brilho_medido": 0.393,
+ "jpeg_qualidade": 80
+}

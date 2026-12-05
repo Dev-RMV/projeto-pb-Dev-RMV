@@ -1,0 +1,104 @@
+{
+ "arquivo": "train_s11_000015.jpg",
+ "seed": 11000048,
+ "resolucao": [
+  1280,
+  720
+ ],
+ "camera": {
+  "altura_m": 0.215,
+  "hfov_graus": 85.4,
+  "pitch_graus": -3.0,
+  "roll_graus": 1.9
+ },
+ "ambiente": "interno",
+ "teto_m": 3.083,
+ "externo": false,
+ "alvos": [
+  {
+   "idx": 0,
+   "variante": "principal",
+   "montagem": "parede",
+   "negativo": false,
+   "escala": 1.566,
+   "raio_m": 0.1488,
+   "curva_graus": 0.0,
+   "rugas": 0.0,
+   "brilhante": true,
+   "corte": "circulo",
+   "margem_corte_mm": 0.0,
+   "bbox_amodal_px": [
+    604.0,
+    88.4,
+    682.4,
+    179.2
+   ],
+   "bbox_px": [
+    604.0,
+    88.4,
+    682.4,
+    179.2
+   ],
+   "centro_real_px": [
+    642.07,
+    134.13
+   ],
+   "centro_bbox_px": [
+    643.24,
+    133.78
+   ],
+   "visivel": 1.0,
+   "no_quadro": 1.0,
+   "distancia_m": 2.454,
+   "bloqueado_por": {},
+   "inclinacao_graus": 30.7,
+   "rotulado": true
+  },
+  {
+   "idx": 1,
+   "variante": "sem_linhas",
+   "montagem": "fardo",
+   "negativo": false,
+   "escala": 1.004,
+   "raio_m": 0.0954,
+   "curva_graus": 0.0,
+   "rugas": 0.0,
+   "brilhante": false,
+   "corte": "quadrado",
+   "margem_corte_mm": 4.7,
+   "bbox_amodal_px": [
+    1105.2,
+    213.9,
+    1346.5,
+    400.4
+   ],
+   "bbox_px": [
+    1105.2,
+    213.9,
+    1280,
+    400.4
+   ],
+   "centro_real_px": [
+    1217.31,
+    307.11
+   ],
+   "centro_bbox_px": [
+    1192.6,
+    307.14
+   ],
+   "visivel": 0.831,
+   "no_quadro": 0.831,
+   "distancia_m": 0.925,
+   "bloqueado_por": {},
+   "inclinacao_graus": 9.4,
+   "rotulado": true
+  }
+ ],
+ "t_cena_s": 0.05,
+ "t_medicao_s": 0.18,
+ "t_render_s": 1.7,
+ "view_transform": "Standard",
+ "exposicao": -1.56,
+ "brilho_medido": 0.766,
+ "jpeg_qualidade": 84
+}

@@ -1,0 +1,120 @@
+{
+ "arquivo": "train_s11_000543.jpg",
+ "seed": 11000576,
+ "resolucao": [
+  1280,
+  720
+ ],
+ "camera": {
+  "altura_m": 1.022,
+  "hfov_graus": 72.2,
+  "pitch_graus": 9.5,
+  "roll_graus": -0.1
+ },
+ "ambiente": "externo",
+ "externo": true,
+ "alvos": [
+  {
+   "idx": 0,
+   "variante": "principal",
+   "montagem": "fardo",
+   "negativo": false,
+   "escala": 2.679,
+   "raio_m": 0.2545,
+   "curva_graus": 0.0,
+   "rugas": 0.0,
+   "brilhante": false,
+   "corte": "folha",
+   "margem_corte_mm": 0.0,
+   "bbox_amodal_px": [
+    66.6,
+    -117.1,
+    370.3,
+    173.1
+   ],
+   "bbox_px": [
+    66.6,
+    0,
+    370.3,
+    173.1
+   ],
+   "centro_real_px": [
+    216.03,
+    22.87
+   ],
+   "centro_bbox_px": [
+    218.47,
+    86.54
+   ],
+   "visivel": 0.619,
+   "no_quadro": 0.619,
+   "distancia_m": 1.637,
+   "bloqueado_por": {},
+   "inclinacao_graus": 44.2,
+   "rotulado": true
+  },
+  {
+   "idx": 1,
+   "variante": "8_aneis",
+   "montagem": "chao",
+   "negativo": true,
+   "escala": 0.701,
+   "raio_m": 0.0666,
+   "curva_graus": 0.0,
+   "rugas": 0.0,
+   "brilhante": false,
+   "corte": "folha",
+   "margem_corte_mm": 0.0,
+   "rotulado": false,
+   "motivo": "fora_do_quadro"
+  },
+  {
+   "idx": 2,
+   "variante": "principal",
+   "montagem": "solto",
+   "negativo": false,
+   "escala": 0.819,
+   "raio_m": 0.0778,
+   "curva_graus": 3.4,
+   "rugas": 0.002,
+   "brilhante": false,
+   "corte": "circulo",
+   "margem_corte_mm": 7.0,
+   "bbox_amodal_px": [
+    759.4,
+    80.8,
+    857.5,
+    203.9
+   ],
+   "bbox_px": [
+    759.4,
+    80.8,
+    857.5,
+    203.9
+   ],
+   "centro_real_px": [
+    806.08,
+    143.9
+   ],
+   "centro_bbox_px": [
+    808.45,
+    142.37
+   ],
+   "visivel": 0.713,
+   "no_quadro": 1.0,
+   "distancia_m": 1.181,
+   "bloqueado_por": {
+    "Oclusor_2": 46
+   },
+   "inclinacao_graus": 38.6,
+   "rotulado": true
+  }
+ ],
+ "t_cena_s": 0.07,
+ "t_medicao_s": 0.17,
+ "t_render_s": 1.39,
+ "view_transform": "Standard",
+ "exposicao": -2.24,
+ "brilho_medido": 0.794,
+ "jpeg_qualidade": 92
+}

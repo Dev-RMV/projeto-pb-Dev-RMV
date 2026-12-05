@@ -1,0 +1,24 @@
+{
+ "arquivo": "train_s11_000710.jpg",
+ "seed": 11000743,
+ "resolucao": [
+  1280,
+  720
+ ],
+ "camera": {
+  "altura_m": 0.18,
+  "hfov_graus": 93.3,
+  "pitch_graus": 3.7,
+  "roll_graus": 1.6
+ },
+ "ambiente": "externo",
+ "externo": true,
+ "alvos": [],
+ "t_cena_s": 0.02,
+ "t_medicao_s": 0.17,
+ "t_render_s": 1.33,
+ "view_transform": "Standard",
+ "exposicao": -1.24,
+ "brilho_medido": 0.752,
+ "jpeg_qualidade": 94
+}

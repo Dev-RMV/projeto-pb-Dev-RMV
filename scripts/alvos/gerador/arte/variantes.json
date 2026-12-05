@@ -1,0 +1,40 @@
+{
+  "pagina_mm": [
+    210.0,
+    297.0
+  ],
+  "raio_mm": 95.0,
+  "dpi": 300,
+  "variantes": [
+    {
+      "nome": "principal",
+      "arquivo": "alvo_principal.png",
+      "aneis": 10,
+      "peso": 0.5
+    },
+    {
+      "nome": "sem_linhas",
+      "arquivo": "alvo_sem_linhas.png",
+      "aneis": 10,
+      "peso": 0.14
+    },
+    {
+      "nome": "8_aneis",
+      "arquivo": "alvo_8_aneis.png",
+      "aneis": 8,
+      "peso": 0.12
+    },
+    {
+      "nome": "6_aneis",
+      "arquivo": "alvo_6_aneis.png",
+      "aneis": 6,
+      "peso": 0.12
+    },
+    {
+      "nome": "5_aneis",
+      "arquivo": "alvo_5_aneis.png",
+      "aneis": 5,
+      "peso": 0.12
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+ "arquivo": "val_s12_000381.jpg",
+ "seed": 12000417,
+ "resolucao": [
+  1280,
+  720
+ ],
+ "camera": {
+  "altura_m": 0.431,
+  "hfov_graus": 71.3,
+  "pitch_graus": -10.6,
+  "roll_graus": 1.2
+ },
+ "ambiente": "interno",
+ "teto_m": 2.87,
+ "externo": false,
+ "alvos": [
+  {
+   "idx": 0,
+   "variante": "principal",
+   "montagem": "fardo",
+   "negativo": true,
+   "escala": 2.416,
+   "raio_m": 0.2296,
+   "curva_graus": 2.7,
+   "rugas": 0.0032,
+   "brilhante": false,
+   "corte": "folha",
+   "margem_corte_mm": 0.0,
+   "bbox_amodal_px": [
+    1006.5,
+    168.7,
+    1073.1,
+    229.8
+   ],
+   "bbox_px": [
+    1006.5,
+    168.7,
+    1073.1,
+    229.8
+   ],
+   "centro_real_px": [
+    1039.55,
+    199.21
+   ],
+   "centro_bbox_px": [
+    1039.82,
+    199.27
+   ],
+   "visivel": 0.925,
+   "no_quadro": 1.0,
+   "distancia_m": 7.355,
+   "bloqueado_por": {
+    "Oclusor_0": 12
+   },
+   "inclinacao_graus": 16.2,
+   "rotulado": false
+  }
+ ],
+ "t_cena_s": 0.04,
+ "t_medicao_s": 0.18,
+ "t_render_s": 1.9,
+ "view_transform": "Standard",
+ "exposicao": -1.44,
+ "brilho_medido": 0.787,
+ "jpeg_qualidade": 87
+}
