@@ -6,8 +6,17 @@
     lidar   -> /scan (sensor_msgs/LaserScan, 360 amostras, 0,15-12 m, como um RPLIDAR A1)
     esteiras-> /cmd_vel -> /odom + TF odom->base_footprint. A lagarta nao e simulada: as duas rodas
                de cada lado sao acionadas juntas (skid steer), que e o efeito da lagarta.
-    juntas  -> /gazebo/joint_states (so as rodas; a torre vem do servidor_engajar, e o
-               joint_state_publisher junta as duas fontes em /joint_states)
+               A fonte do /odom e o argumento `odometria` do xacro (real ou encoder, abaixo).
+    pose real -> /pose_real (nav_msgs/Odometry, frame world): a pose do base_footprint no mundo do
+               Gazebo, sem erro. Nenhum no do robo usa: serve de referencia para medir o erro da
+               odometria e do AMCL e para o cenario (obstaculo_surpresa).
+    torre   -> ros2_control (gazebo_ros2_control): interface de posicao em torre_pan_joint e
+               torre_tilt_joint. O controlador_torre recebe [pan, tilt] em rad no topico
+               /controlador_torre/commands (quem manda e o servidor_engajar) e o
+               joint_state_broadcaster publica a posicao lida do Gazebo em
+               /joint_state_broadcaster/joint_states (config/torre_controladores.yaml)
+    juntas  -> /gazebo/joint_states (so as rodas). O joint_state_publisher dos launch files junta
+               as rodas com a torre do joint_state_broadcaster em /joint_states
 -->
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
 
@@ -102,7 +111,17 @@
     </sensor>
   </gazebo>
 
-  <!-- ===== esteiras: 2 motores, cada um puxa as duas rodas do seu lado ===== -->
+  <!-- ===== esteiras: 2 motores, cada um puxa as duas rodas do seu lado =====
+       Fonte da odometria (argumento `odometria` do xacro, repassado pelos launch files):
+         real     o plugin copia para o /odom a pose do robo no mundo do Gazebo (odometry_source 1,
+                  o padrao do plugin): odometria sem erro nenhum, que nao existe num robo de verdade;
+         encoder  o plugin integra a velocidade das rodas motrizes, como um encoder (odometry_source
+                  0). A esteira escorrega de lado ao girar (atrito anisotropico, acima), entao o
+                  robo gira menos do que as rodas indicam e desloca o centro sem que elas vejam: o
+                  /odom passa a ter o erro de uma odometria de rodas, que cresce a cada giro.
+       O navegacao.launch.py usa encoder por padrao; o padrao daqui (real) vale para os outros. -->
+  <xacro:arg name="odometria" default="real"/>
+  <xacro:property name="odometria" value="$(arg odometria)"/>
   <gazebo>
     <plugin name="esteiras" filename="libgazebo_ros_diff_drive.so">
       <update_rate>30</update_rate>
@@ -122,14 +141,69 @@
       <publish_wheel_tf>false</publish_wheel_tf>
       <odometry_frame>odom</odometry_frame>
       <robot_base_frame>base_footprint</robot_base_frame>
+      <odometry_source>${0 if odometria == 'encoder' else 1}</odometry_source>
+    </plugin>
+  </gazebo>
+
+  <!-- ===== pose real (referencia de medida, fora do robo) =====
+       Pose e velocidade do base_footprint no mundo do Gazebo, sem ruido, em /pose_real. O robo
+       nasce na origem do mundo, que e a origem do mapa, entao esta pose vale tambem no frame map.
+       Nao entra no TF e nenhum no de navegacao ou de percepcao assina este topico. -->
+  <gazebo>
+    <plugin name="pose_real" filename="libgazebo_ros_p3d.so">
+      <ros>
+        <remapping>odom:=pose_real</remapping>
+      </ros>
+      <update_rate>30</update_rate>
+      <body_name>base_footprint</body_name>
+      <frame_name>world</frame_name>
+      <gaussian_noise>0.0</gaussian_noise>
+      <xyz_offset>0 0 0</xyz_offset>
+      <rpy_offset>0 0 0</rpy_offset>
+    </plugin>
+  </gazebo>
+
+  <!-- ===== torre pan/tilt: ros2_control =====
+       O gazebo_ros2_control sobe um controller_manager dentro do gzserver e entrega a ele as duas
+       juntas da torre. Interface de comando de POSICAO: a cada ciclo o plugin poe a junta no angulo
+       comandado (sem modelo de motor); os limites sao os das juntas do URDF. As rodas ficam fora
+       deste bloco: continuam com o plugin diff drive acima.
+       Os controladores (config/torre_controladores.yaml) sao carregados pelos launch files com o
+       spawner do controller_manager, depois do spawn do robo. Sem controlador ativo o plugin
+       segura as juntas paradas (hold_joints, padrao). -->
+  <ros2_control name="torre" type="system">
+    <hardware>
+      <plugin>gazebo_ros2_control/GazeboSystem</plugin>
+    </hardware>
+    <joint name="torre_pan_joint">
+      <command_interface name="position">
+        <param name="min">${-170 * PI / 180}</param>
+        <param name="max">${170 * PI / 180}</param>
+      </command_interface>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="torre_tilt_joint">
+      <command_interface name="position">
+        <param name="min">${-40 * PI / 180}</param>
+        <param name="max">${20 * PI / 180}</param>
+      </command_interface>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+  </ros2_control>
+  <gazebo>
+    <plugin name="gazebo_ros2_control" filename="libgazebo_ros2_control.so">
+      <parameters>$(find projeto_bloco_description)/config/torre_controladores.yaml</parameters>
     </plugin>
   </gazebo>
 
   <!-- ===== estados das juntas (so as rodas) =====
-       Publica em /gazebo/joint_states, nao em /joint_states: no bringup o joint_state_publisher junta
-       estas rodas com a torre (que vem do servidor_engajar em /torre/joint_states) e publica o
-       /joint_states unico que o robot_state_publisher le. Dois publicadores em /joint_states (este
-       plugin com a torre em 0 e o joint_state_publisher) faziam a torre piscar no RViz. -->
+       Publica em /gazebo/joint_states, nao em /joint_states: nos launch files o
+       joint_state_publisher junta estas rodas com a torre (joint_state_broadcaster do ros2_control,
+       em /joint_state_broadcaster/joint_states) e publica o /joint_states unico que o
+       robot_state_publisher le. Dois publicadores em /joint_states (este plugin com a torre em 0 e
+       o joint_state_publisher) faziam a torre piscar no RViz. -->
   <gazebo>
     <plugin name="estados_juntas" filename="libgazebo_ros_joint_state_publisher.so">
       <ros>

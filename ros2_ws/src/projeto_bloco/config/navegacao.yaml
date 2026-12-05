@@ -10,3 +10,10 @@
 /rastreador_yolo:
   ros__parameters:
     frequencia_hz: 5.0
+
+# A torre e acionada no Gazebo pelo ros2_control (gazebo_ros2_control): o servidor manda [pan, tilt]
+# ao controlador de posicao (/controlador_torre/commands) em vez de publicar /torre/joint_states; as
+# juntas chegam ao /joint_states medidas pelo joint_state_broadcaster.
+/servidor_engajar:
+  ros__parameters:
+    comandar_controlador: true

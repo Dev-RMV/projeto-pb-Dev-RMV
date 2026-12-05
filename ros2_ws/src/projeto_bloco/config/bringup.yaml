@@ -15,6 +15,13 @@
   ros__parameters:
     frequencia_hz: 3.0
 
+# A torre e acionada no Gazebo pelo ros2_control (gazebo_ros2_control): o servidor manda [pan, tilt]
+# ao controlador de posicao (/controlador_torre/commands) em vez de publicar /torre/joint_states; as
+# juntas chegam ao /joint_states medidas pelo joint_state_broadcaster.
+/servidor_engajar:
+  ros__parameters:
+    comandar_controlador: true
+
 # Engajamento automatico do bringup (argumento engajar:=true): o cliente_engajar arma a torre e
 # envia um goal por item de `classes`, em sequencia; tres goals na classe "alvo" = tres disparos
 # com o robo parado na origem olhando para os alvos impressos. O servidor escolhe o alvo mais

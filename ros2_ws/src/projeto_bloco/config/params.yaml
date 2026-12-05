@@ -68,6 +68,17 @@
     tempo_max_s: 30.0
     armada_inicial: false        # trava de seguranca: comeca desarmada (/arma/controle arma)
     taxa_visao_hz: 10.0          # publicacao de /torre/visao
+    # false = sem Gazebo (tp2.launch.py): o no publica /torre/joint_states. Com Gazebo, bringup.yaml
+    # e navegacao.yaml trocam para true: os angulos vao ao controlador de posicao do ros2_control
+    # (/controlador_torre/commands) e a torre gira no simulador. Lido so na partida do no.
+    comandar_controlador: false
+    # Paralaxe entre a camera e a torre: o eixo de tilt fica atras e acima da camera, entao a mira
+    # sai dele e usa a distancia do alvo, lida do /scan (feixes do lidar que caem na caixa da
+    # deteccao). Sem /scan (tp2.launch.py) nada muda: camera e torre no mesmo ponto.
+    compensar_paralaxe: true
+    torre_atras_m: 0.12          # eixo de tilt em relacao a camera, do URDF (camera_joint,
+    torre_acima_m: 0.09          #   torre_pan_joint e torre_tilt_joint)
+    lidar_atras_m: 0.23          # lidar em relacao a camera, do URDF (mastro_joint)
     # show (janela cv2.imshow com a mira) vem do argumento show:= do launch
 
 # ---------- TP3: segmentacao por instancia e piloto da demo (bringup com Gazebo + SLAM) ----------
@@ -120,6 +131,8 @@
     tempo_max_nav2_s: 180.0      # espera pelo Nav2 ativo e pelo AMCL
     engajar_classe: "alvo"
     engajar_tempo_max_s: 10.0    # desiste do disparo depois disso e segue a patrulha
+    espera_engajar_s: 2.0        # parado no posto de tiro antes de engajar: logo depois do giro de
+                                 # chegada o rastreador ainda esta alguns pixels atras do alvo
     arquivo_csv: ""              # "" = so log
 
 /arvore_navegacao:

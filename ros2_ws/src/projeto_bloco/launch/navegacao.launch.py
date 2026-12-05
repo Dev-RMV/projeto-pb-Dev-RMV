@@ -5,11 +5,18 @@ O launch sobe, EM SEQUENCIA:
 
   1. Gazebo Classic 11 com o mundo sala_patrulha.world (a sala do mapa, mais um caixote que nao
      esta no mapa) e o robot_state_publisher com o URDF;
-  2. spawn do robo na origem (lidar -> /scan, esteiras /cmd_vel -> /odom, TF odom->base_footprint);
-  3. assim que o spawn termina: joint_state_publisher, o Nav2 (nav2_bringup/bringup_launch.py com
+  2. spawn do robo na origem (lidar -> /scan, esteiras /cmd_vel -> /odom, TF odom->base_footprint,
+     torre pan/tilt no ros2_control pelo plugin gazebo_ros2_control). O /odom e a odometria de
+     ENCODER das esteiras (argumento odometria:=encoder, o padrao): tem erro, porque a esteira
+     escorrega ao girar, e quem corrige e o AMCL. A pose real do robo no Gazebo sai a parte, em
+     /pose_real, so para medir esse erro; odometria:=real volta ao /odom sem erro dos TPs 3 e 4;
+  3. assim que o spawn termina: os controladores da torre (spawner do controller_manager:
+     joint_state_broadcaster + controlador_torre), joint_state_publisher (rodas do Gazebo + torre
+     do joint_state_broadcaster em /joint_states), o Nav2 (nav2_bringup/bringup_launch.py com
      config/nav2.yaml: map_server com o mapa salvo, AMCL, costmaps global e local, planner,
      controller, behavior server e bt_navigator), a percepcao do TP2 (rastreador_yolo +
-     servidor_engajar), o RViz2 (rviz/navegacao.rviz), a behavior tree (arvore_navegacao), o
+     servidor_engajar, que manda os angulos da torre ao controlador_torre: nos postos de tiro a
+     torre gira no Gazebo), o RViz2 (rviz/navegacao.rviz), a behavior tree (arvore_navegacao), o
      obstaculo_surpresa e a patrulha, que espera o Nav2 ficar ativo e percorre os postos de tiro;
   4. com bag:=<pasta>, um `ros2 bag record` grava a sessao inteira nessa pasta;
   5. com encerrar:=true, o launch inteiro termina quando a patrulha acaba (fecha o bag).
@@ -20,6 +27,7 @@ e ajustes da simulacao) + config/nav2.yaml (Nav2).
   ros2 launch projeto_bloco navegacao.launch.py                      # patrulha com a behavior tree
   ros2 launch projeto_bloco navegacao.launch.py arvore:=false surpresa:=false  # so Nav2 + patrulha
   ros2 launch projeto_bloco navegacao.launch.py patrulhar:=false     # goals a mao (RViz: 2D Goal)
+  ros2 launch projeto_bloco navegacao.launch.py odometria:=real      # /odom = pose real (sem erro)
   ros2 launch projeto_bloco navegacao.launch.py bag:=$HOME/bag_patrulha csv:=$HOME/patrulha.csv \
       encerrar:=true
 Outro terminal (source ros2_ws/ambiente.sh):
@@ -29,26 +37,56 @@ Outro terminal (source ros2_ws/ambiente.sh):
 
 import glob
 import os
+import re
 
 from ament_index_python.packages import get_package_prefix, get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import (DeclareLaunchArgument, EmitEvent, ExecuteProcess,
-                            IncludeLaunchDescription, LogInfo, RegisterEventHandler,
-                            SetEnvironmentVariable)
+                            IncludeLaunchDescription, LogInfo, OpaqueFunction,
+                            RegisterEventHandler, SetEnvironmentVariable)
 from launch.conditions import IfCondition
 from launch.event_handlers import OnProcessExit
 from launch.events import Shutdown
 from launch.launch_description_sources import PythonLaunchDescriptionSource
-from launch.substitutions import (Command, EnvironmentVariable, LaunchConfiguration,
-                                  PythonExpression)
+from launch.substitutions import EnvironmentVariable, LaunchConfiguration, PythonExpression
 from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
+import xacro
 
-# topicos gravados no bag: sensores, odometria, TF, comando das esteiras, localizacao, plano,
-# costmaps nao (grandes) e os topicos de estado da arvore, da patrulha e do obstaculo surpresa
-TOPICOS_BAG = ['/scan', '/odom', '/tf', '/tf_static', '/cmd_vel', '/amcl_pose', '/plan', '/map',
+# topicos gravados no bag: sensores, odometria, pose real do Gazebo (referencia de medida), TF,
+# comando das esteiras, localizacao, plano, costmaps nao (grandes) e os topicos de estado da
+# arvore, da patrulha e do obstaculo surpresa
+TOPICOS_BAG = ['/scan', '/odom', '/pose_real', '/tf', '/tf_static', '/cmd_vel', '/amcl_pose',
+               '/plan', '/map',
                '/arvore/estado', '/arvore/distancia_frontal', '/patrulha/status',
                '/patrulha/rota', '/obstaculo_surpresa/status', '/arma/disparo']
+
+
+def urdf_sem_comentarios(arquivo, odometria='real'):
+    """
+    URDF do xacro (com a fonte de odometria pedida), sem os comentarios XML.
+
+    O gazebo_ros2_control repassa o robot_description ao controller_manager como argumento
+    `--param robot_description:=<urdf>`, lido como YAML: um comentario com ': ' no texto faz o
+    plugin parar em "Couldn't parse parameter override rule" e a torre fica sem controlador.
+    """
+    urdf = xacro.process_file(arquivo, mappings={'odometria': odometria}).toxml()
+    return re.sub(r'<!--.*?-->', '', urdf, flags=re.S)
+
+
+def publicador_do_robo(context, urdf):
+    """robot_state_publisher com o URDF gerado para o argumento odometria:= do launch."""
+    odometria = LaunchConfiguration('odometria').perform(context)
+    if odometria not in ('encoder', 'real'):
+        raise RuntimeError(f"odometria:={odometria} nao existe: use encoder ou real")
+    descricao = ParameterValue(urdf_sem_comentarios(urdf, odometria), value_type=str)
+    return [
+        LogInfo(msg=f'[navegacao] odometria das esteiras: {odometria}'
+                    + (' (integra as rodas; o erro de escorregamento fica para o AMCL)'
+                       if odometria == 'encoder' else ' (pose do Gazebo, sem erro)')),
+        Node(package='robot_state_publisher', executable='robot_state_publisher',
+             parameters=[{'robot_description': descricao, 'use_sim_time': True}]),
+    ]
 
 
 def pythonpath_com_venv():
@@ -91,6 +129,9 @@ def generate_launch_description():
         DeclareLaunchArgument('nav_params', default_value=os.path.join(share, 'config',
                                                                        'nav2.yaml'),
                               description='parametros do Nav2'),
+        DeclareLaunchArgument('odometria', default_value='encoder',
+                              description='fonte do /odom: encoder (rodas das esteiras, com o '
+                                          'erro do escorregamento) ou real (pose do Gazebo)'),
         DeclareLaunchArgument('gui', default_value='true',
                               description='janela do Gazebo (gzclient)'),
         DeclareLaunchArgument('rviz', default_value='true', description='RViz2'),
@@ -130,17 +171,22 @@ def generate_launch_description():
         PythonLaunchDescriptionSource(gazebo_launch),
         launch_arguments={'world': LaunchConfiguration('world'),
                           'gui': LaunchConfiguration('gui')}.items())
-    rsp = Node(package='robot_state_publisher', executable='robot_state_publisher',
-               parameters=[{'robot_description': ParameterValue(Command(['xacro ', urdf]),
-                                                                value_type=str), **sim_time}])
+    rsp = OpaqueFunction(function=publicador_do_robo, args=[urdf])
 
     # ---- 2. spawn na origem do mundo, que e a origem do mapa (pose inicial do AMCL) ----
     spawn = Node(package='gazebo_ros', executable='spawn_entity.py', output='screen',
                  arguments=['-topic', 'robot_description', '-entity', 'robo_sniper', '-z', '0.02'])
 
     # ---- 3. depois do spawn ----
+    # controladores da torre: o controller_manager (dentro do gzserver) so existe depois que o
+    # robo entra no Gazebo
+    controladores = Node(package='controller_manager', executable='spawner', output='screen',
+                         arguments=['joint_state_broadcaster', 'controlador_torre',
+                                    '--controller-manager-timeout', '60'])
+    # /joint_states unico: rodas (plugin do Gazebo) + torre (joint_state_broadcaster)
     jsp = Node(package='joint_state_publisher', executable='joint_state_publisher',
-               parameters=[{'source_list': ['/gazebo/joint_states', '/torre/joint_states'],
+               parameters=[{'source_list': ['/gazebo/joint_states',
+                                            '/joint_state_broadcaster/joint_states'],
                             'rate': 20, **sim_time}])
     nav2 = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(nav2_launch),
@@ -175,9 +221,10 @@ def generate_launch_description():
 
     depois_do_spawn = RegisterEventHandler(OnProcessExit(
         target_action=spawn,
-        on_exit=[LogInfo(msg='[navegacao] robo no Gazebo: subindo Nav2, percepcao, RViz, arvore, '
-                             'obstaculo surpresa, gravacao e patrulha'),
-                 jsp, nav2, rastreador, servidor, rviz, arvore, surpresa, gravar, patrulha]))
+        on_exit=[LogInfo(msg='[navegacao] robo no Gazebo: subindo controladores da torre, Nav2, '
+                             'percepcao, RViz, arvore, obstaculo surpresa, gravacao e patrulha'),
+                 controladores, jsp, nav2, rastreador, servidor, rviz, arvore, surpresa, gravar,
+                 patrulha]))
 
     # ---- 5. fim da patrulha encerra tudo (o ros2 bag record fecha o bag ao receber o SIGINT) ----
     fim_da_patrulha = RegisterEventHandler(

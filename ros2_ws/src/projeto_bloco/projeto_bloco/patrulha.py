@@ -3,9 +3,10 @@ Patrulha dos postos de tiro: envia goals de pose em sequencia e engaja o alvo de
 
 A rota e a lista `postos`; cada posto tem <posto>.x e <posto>.y (metros, frame map),
 <posto>.yaw_graus (para onde o robo fica virado) e <posto>.engajar (true = posto de tiro: ao
-chegar, arma a torre e envia um goal /engajar_alvo, a action do TP2). Um goal
-nav2_msgs/action/NavigateToPose por posto, um de cada vez: o proximo so sai quando o anterior
-termina. Goal abortado e repetido ate `tentativas` vezes e depois o posto e pulado.
+chegar, arma a torre, fica `espera_engajar_s` parado para a imagem assentar e envia um goal
+/engajar_alvo, a action do TP2). Um goal nav2_msgs/action/NavigateToPose por posto, um de cada
+vez: o proximo so sai quando o anterior termina. Goal abortado e repetido ate `tentativas` vezes e
+depois o posto e pulado.
 
 A action de destino e o parametro `acao`:
   navegar_com_pausa   o no arvore_navegacao (behavior tree: pausa de 2 s com obstaculo a 0,5 m)
@@ -74,6 +75,7 @@ class Patrulha(Node):
         'tempo_max_nav2_s': 180.0,       # espera pelo Nav2 ativo e pelo AMCL
         'engajar_classe': 'alvo',
         'engajar_tempo_max_s': 10.0,     # campo tempo_max_s do goal /engajar_alvo
+        'espera_engajar_s': 2.0,         # parado no posto de tiro antes de engajar
         'arquivo_csv': '',               # '' = so log
     }
 
@@ -294,6 +296,10 @@ class Patrulha(Node):
             resp = self.esperar(self.arma.call_async(ControleArma.Request(armar=True)), 5.0)
             self.armada = resp is not None
             log.info(f"/arma/controle: {resp.mensagem if resp else 'sem resposta'}")
+        # O robo acabou de parar de girar: a caixa do rastreador e o Kalman ainda carregam o
+        # movimento da imagem e ficam alguns pixels atras do alvo por 1 a 2 s. Engajando ja, a
+        # torre trava nessa estimativa e o cano sai de lado.
+        self.dormir(self.p['espera_engajar_s'])
         goal = EngajarAlvo.Goal(classe=self.p['engajar_classe'],
                                 tempo_max_s=float(self.p['engajar_tempo_max_s']))
         gh = self.esperar(self.engajamento.send_goal_async(goal), 10.0)

@@ -6,18 +6,21 @@ O launch sobe, EM SEQUENCIA:
   1. Gazebo Classic 11 com o mundo do projeto (sala com obstaculos e alvos impressos com a arte
      real) e o robot_state_publisher com o URDF (xacro);
   2. spawn do robo no Gazebo (camera -> /camera/image_raw, lidar -> /scan, esteiras /cmd_vel ->
-     /odom + TF odom->base_footprint, rodas -> /gazebo/joint_states);
-  3. assim que o spawn termina: joint_state_publisher (junta rodas do Gazebo + torre do
-     servidor_engajar em /joint_states), SLAM Toolbox (/scan -> /map, TF map->odom) e os nos de
-     percepcao do TP2 (rastreador_yolo + servidor_engajar) mais o segmentador_yolo do TP3
-     (/vision/segmented), todos lendo a camera simulada;
+     /odom + TF odom->base_footprint, rodas -> /gazebo/joint_states, torre pan/tilt no
+     ros2_control pelo plugin gazebo_ros2_control);
+  3. assim que o spawn termina: os controladores da torre (spawner do controller_manager:
+     joint_state_broadcaster + controlador_torre), joint_state_publisher (junta as rodas do Gazebo
+     com a torre do joint_state_broadcaster em /joint_states), SLAM Toolbox (/scan -> /map, TF
+     map->odom) e os nos de percepcao do TP2 (rastreador_yolo + servidor_engajar, que manda os
+     angulos da torre ao controlador_torre) mais o segmentador_yolo do TP3 (/vision/segmented),
+     todos lendo a camera simulada;
   4. RViz2 com a configuracao salva (rviz/bringup.rviz: mapa, scan, TF, robo e as imagens);
   5. 3 s depois, o piloto_demo sobe; apos a espera inicial (30 s, config/params.yaml) ele percorre
      a rota (quadrado de 1,4 m e um giro completo) para o mapa ser construido;
   6. 10 s depois do spawn, o cliente_engajar arma a torre e envia os goals de engajamento
      (config/bringup.yaml: tres goals na classe "alvo"), com o robo ainda parado olhando para os
-     alvos: a torre mira e "dispara" (/torre/visao mostra MIRANDO -> TRAVADO -> DISPARO).
-     engajar:=false deixa isso para `ros2 run projeto_bloco cliente_engajar` a mao.
+     alvos: a torre gira no Gazebo, mira e "dispara" (/torre/visao mostra MIRANDO -> TRAVADO ->
+     DISPARO). engajar:=false deixa isso para `ros2 run projeto_bloco cliente_engajar` a mao.
 
 Parametros: config/params.yaml (nos) + config/bringup.yaml (use_sim_time para todos e ajustes da
 simulacao) + config/slam.yaml (SLAM Toolbox). Rastreador e segmentador precisam do venv do YOLO
@@ -35,6 +38,7 @@ Outro terminal: ros2 run tf2_tools view_frames | ros2 run projeto_bloco cliente_
 
 import glob
 import os
+import re
 
 from ament_index_python.packages import get_package_prefix, get_package_share_directory
 from launch import LaunchDescription
@@ -43,9 +47,21 @@ from launch.actions import (DeclareLaunchArgument, IncludeLaunchDescription, Log
 from launch.conditions import IfCondition
 from launch.event_handlers import OnProcessExit
 from launch.launch_description_sources import PythonLaunchDescriptionSource
-from launch.substitutions import Command, EnvironmentVariable, LaunchConfiguration
+from launch.substitutions import EnvironmentVariable, LaunchConfiguration
 from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
+import xacro
+
+
+def urdf_sem_comentarios(arquivo):
+    """
+    URDF do xacro, sem os comentarios XML.
+
+    O gazebo_ros2_control repassa o robot_description ao controller_manager como argumento
+    `--param robot_description:=<urdf>`, lido como YAML: um comentario com ': ' no texto faz o
+    plugin parar em "Couldn't parse parameter override rule" e a torre fica sem controlador.
+    """
+    return re.sub(r'<!--.*?-->', '', xacro.process_file(arquivo).toxml(), flags=re.S)
 
 
 def pythonpath_com_venv():
@@ -116,16 +132,22 @@ def generate_launch_description():
         launch_arguments={'world': LaunchConfiguration('world'),
                           'gui': LaunchConfiguration('gui')}.items())
     rsp = Node(package='robot_state_publisher', executable='robot_state_publisher',
-               parameters=[{'robot_description': ParameterValue(Command(['xacro ', urdf]),
+               parameters=[{'robot_description': ParameterValue(urdf_sem_comentarios(urdf),
                                                                 value_type=str), **sim_time}])
 
     # ---- 2. spawn (espera o gzserver sozinho) ----
     spawn = Node(package='gazebo_ros', executable='spawn_entity.py', output='screen',
                  arguments=['-topic', 'robot_description', '-entity', 'robo_sniper', '-z', '0.02'])
 
-    # ---- 3. depois do spawn: juntas, SLAM e percepcao ----
+    # ---- 3. depois do spawn: controladores da torre, juntas, SLAM e percepcao ----
+    # o controller_manager (dentro do gzserver) so existe depois que o robo entra no Gazebo
+    controladores = Node(package='controller_manager', executable='spawner', output='screen',
+                         arguments=['joint_state_broadcaster', 'controlador_torre',
+                                    '--controller-manager-timeout', '60'])
+    # /joint_states unico: rodas (plugin do Gazebo) + torre (joint_state_broadcaster)
     jsp = Node(package='joint_state_publisher', executable='joint_state_publisher',
-               parameters=[{'source_list': ['/gazebo/joint_states', '/torre/joint_states'],
+               parameters=[{'source_list': ['/gazebo/joint_states',
+                                            '/joint_state_broadcaster/joint_states'],
                             'rate': 20, **sim_time}])
     slam = Node(package='slam_toolbox', executable='async_slam_toolbox_node', name='slam_toolbox',
                 output='screen', parameters=[LaunchConfiguration('slam_params'), sim_time],
@@ -155,9 +177,10 @@ def generate_launch_description():
 
     depois_do_spawn = RegisterEventHandler(OnProcessExit(
         target_action=spawn,
-        on_exit=[LogInfo(msg='[bringup] robo no Gazebo: subindo juntas, SLAM, percepcao, RViz, '
-                             'piloto e engajamento'),
-                 jsp, slam, rastreador, segmentador, servidor, rviz, piloto, engajador]))
+        on_exit=[LogInfo(msg='[bringup] robo no Gazebo: subindo controladores da torre, juntas, '
+                             'SLAM, percepcao, RViz, piloto e engajamento'),
+                 controladores, jsp, slam, rastreador, segmentador, servidor, rviz, piloto,
+                 engajador]))
 
     return LaunchDescription(argumentos + ambiente + [
         LogInfo(msg='[bringup] 1/5 Gazebo + robot_state_publisher'),

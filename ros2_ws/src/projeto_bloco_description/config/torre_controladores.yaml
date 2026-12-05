@@ -1,0 +1,30 @@
+# Controladores do ros2_control para a torre pan/tilt no Gazebo Classic 11.
+# Lido pelo plugin gazebo_ros2_control (urdf/robo_sniper.gazebo.xacro), que sobe o
+# controller_manager dentro do gzserver. Os dois controladores sao carregados e ativados pelos
+# launch files com `ros2 run controller_manager spawner joint_state_broadcaster controlador_torre`.
+#
+#   controlador_torre        recebe [pan, tilt] em rad (std_msgs/Float64MultiArray) no topico
+#                            /controlador_torre/commands e repassa a interface de posicao das juntas
+#   joint_state_broadcaster  publica posicao e velocidade das duas juntas, lidas do Gazebo
+#
+# Conferir com o sistema no ar:
+#   ros2 control list_controllers
+#   ros2 topic pub -1 /controlador_torre/commands std_msgs/msg/Float64MultiArray "{data: [0.5, -0.2]}"
+#   ros2 topic echo /joint_state_broadcaster/joint_states --once
+controller_manager:
+  ros__parameters:
+    update_rate: 50              # Hz (tempo simulado): leitura das juntas e escrita do comando
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+    controlador_torre:
+      type: position_controllers/JointGroupPositionController
+
+joint_state_broadcaster:
+  ros__parameters:
+    # publica em /joint_state_broadcaster/joint_states, nao em /joint_states: ele so conhece as
+    # juntas da torre, e o /joint_states unico (rodas + torre) e o do joint_state_publisher
+    use_local_topics: true
+
+controlador_torre:
+  ros__parameters:
+    joints: ["torre_pan_joint", "torre_tilt_joint"]     # ordem do vetor de comando

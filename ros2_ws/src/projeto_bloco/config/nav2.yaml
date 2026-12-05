@@ -51,7 +51,11 @@ amcl:
     beam_skip_threshold: 0.3
     save_pose_rate: 0.5
     tf_broadcast: true           # publica map -> odom
-    transform_tolerance: 1.0
+    # O AMCL carimba o map -> odom esse tanto no futuro, e quem consulta o TF "agora" recebe a
+    # correcao calculada esse tanto antes. Com a odometria de encoder o odom gira ~20% a mais que
+    # o robo a cada giro: com 1,0 s a direcao lida pelo controlador errava ate 12 graus durante os
+    # giros (4 a 6 com a correcao mais nova). 0,3 s cobre tres varreduras do lidar (10 Hz).
+    transform_tolerance: 0.3
     # pose inicial conhecida: o robo nasce na origem do mundo, que e a origem do mapa
     set_initial_pose: true
     initial_pose: {x: 0.0, y: 0.0, z: 0.0, yaw: 0.0}
@@ -64,7 +68,13 @@ bt_navigator:
     robot_base_frame: base_footprint
     odom_topic: /odom
     bt_loop_duration: 10
-    default_server_timeout: 20
+    # Espera (ms) dos nos da arvore pela resposta de um action server. Com os 20 ms padrao, cada
+    # cancelamento de goal (a pausa por obstaculo do arvore_navegacao cancela o navigate_to_pose)
+    # podia escrever "[ERROR] Failed to get result for follow_path in node halt!": o
+    # controller_server so responde ao cancelamento no ciclo seguinte dele (20 Hz, ate 50 ms) e o
+    # bt_navigator desistia de esperar antes. Era so a mensagem (o robo para do mesmo jeito),
+    # mas saia em mais da metade dos cancelamentos. 100 ms = dois ciclos do controlador.
+    default_server_timeout: 100
     wait_for_service_timeout: 1000
     # Arvore interna do Nav2: replaneja so quando o caminho fica INVALIDO (obstaculo novo no
     # costmap global) ou o goal muda, em vez de replanejar a cada 1 s (arvore padrao,
@@ -163,13 +173,15 @@ controller_server:
       xy_goal_tolerance: 0.25
       yaw_goal_tolerance: 0.15         # ~9 graus (a torre corrige o resto)
     FollowPath:
-      # Rotation Shim: no inicio de cada caminho o robo gira NO LUGAR ate ficar a menos de 45
+      # Rotation Shim: no inicio de cada caminho o robo gira NO LUGAR ate ficar a menos de 20
       # graus da direcao do caminho e so entao passa o controle ao DWB. E o jeito natural de uma
       # esteira sair de um posto (os postos pedem giros de 80 a 200 graus) e evita os arcos largos
-      # que o DWB faz quando comeca de costas para o caminho.
+      # que o DWB faz quando comeca de costas para o caminho. Eram 45 graus ate o TP5: com a
+      # odometria de encoder o DWB recebia o robo ao lado da caixa surpresa ainda apontado para
+      # ela, sem arco livre para a frente, e girava de volta (docs/decisoes.md, 04/12).
       plugin: "nav2_rotation_shim_controller::RotationShimController"
       primary_controller: "dwb_core::DWBLocalPlanner"
-      angular_dist_threshold: 0.785    # 45 graus
+      angular_dist_threshold: 0.35     # 20 graus
       forward_sampling_distance: 0.5   # ponto do caminho usado para medir a direcao
       rotate_to_heading_angular_vel: 0.9
       max_angular_accel: 3.0
@@ -198,6 +210,11 @@ controller_server:
       angular_granularity: 0.025
       transform_tolerance: 0.2
       xy_goal_tolerance: 0.12          # o DWB para de andar e passa a girar para o yaw do goal
+      # O DWB so guarda o trecho ja percorrido do plano ate 1 m do robo. Com o padrao (2 m, que a
+      # janela de 3 m do costmap local reduz a 1,5 m), o desvio da caixa saia e voltava a entrar
+      # nesse raio quando o robo chegava perto do vigia_oeste: o plano recortado ficava com 2
+      # poses, 1,5 m atras, e o robo dava meia-volta.
+      prune_distance: 1.0
       trans_stopped_velocity: 0.25
       short_circuit_trajectory_evaluation: True
       stateful: True

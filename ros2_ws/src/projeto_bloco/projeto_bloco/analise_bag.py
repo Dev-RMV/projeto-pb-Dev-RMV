@@ -2,8 +2,8 @@
 Analise offline da navegacao: ouve a reproducao de um bag e valida a pausa por obstaculo.
 
 Roda SEM o Gazebo e sem o Nav2: os dados vem do `ros2 bag play` da sessao gravada. O no assina
-/scan, /odom, /cmd_vel, /amcl_pose, /arvore/estado, /patrulha/status, /patrulha/rota e
-/obstaculo_surpresa/status e, quando a reproducao termina (`silencio_s` sem mensagens), confere:
+/scan, /odom, /pose_real, /cmd_vel, /amcl_pose, /arvore/estado, /patrulha/status, /patrulha/rota
+e /obstaculo_surpresa/status e, quando a reproducao termina (`silencio_s` sem mensagens), confere:
 
   1. cada vez que o lidar passou a ver um obstaculo a menos de `distancia_parada_m` no setor
      frontal (mesma conta e mesma histerese da arvore_navegacao), o robo parou em ate
@@ -11,9 +11,15 @@ Roda SEM o Gazebo e sem o Nav2: os dados vem do `ros2 bag play` da sessao gravad
   2. o estado PAUSADO publicado pela arvore cobre esses mesmos intervalos;
   3. a patrulha alcancou todos os postos (mensagens "chegou" e "fim" do /patrulha/status).
 
-Saidas em `pasta`: trajetoria.png (caminho do /odom e do /amcl_pose sobre o mapa, postos, pausas
-e os obstaculos fora do mapa), pausa_obstaculo.png (distancia frontal, velocidade e estado da
-arvore no tempo), validacao.txt e validacao.json. Codigo de saida 0 = tudo conferido.
+Mede tambem o erro da odometria (/odom) e o da estimativa do AMCL (/amcl_pose) contra a pose real
+do robo no Gazebo (/pose_real, gravada so como referencia de medida): e o que mostra o que o
+AMCL faz com uma odometria que deriva. Bag antigo, sem /pose_real: a referencia e o proprio
+/odom, que naquelas sessoes era a pose real.
+
+Saidas em `pasta`: trajetoria.png (pose real, odometria e /amcl_pose sobre o mapa, postos, pausas
+e os obstaculos fora do mapa), odometria_x_amcl.png (erro da odometria e do AMCL no tempo; so
+com /pose_real no bag), pausa_obstaculo.png (distancia frontal, velocidade e estado da arvore no
+tempo), validacao.txt e validacao.json. Codigo de saida 0 = tudo conferido.
 
   ros2 run projeto_bloco analise_bag --ros-args -p pasta:=log/tp4 &
   ros2 bag play log/tp4/bag_patrulha --clock
@@ -72,7 +78,9 @@ class AnaliseBag(Node):
         self.p = {nome: self.get_parameter(nome).value for nome in self.PARAMETROS}
         self.scan = []           # (t, distancia frontal)
         self.odom = []           # (t, x, y, yaw, v, w)
-        self.amcl = []           # (t, x, y)
+        self.real = []           # (t, x, y, yaw): pose do robo no mundo do Gazebo (/pose_real)
+        self.ref = None          # pose de referencia em vetores (t, x, y, yaw continuo)
+        self.amcl = []           # (t, x, y, yaw)
         self.cmd = []            # (t, v, w)
         self.estados = []        # (t, rotulo)
         self.status = []         # (t, texto)
@@ -82,6 +90,7 @@ class AnaliseBag(Node):
         self.t_dados = 0.0       # carimbo mais recente visto (tempo da gravacao)
         self.create_subscription(LaserScan, '/scan', self.ao_scan, qos_profile_sensor_data)
         self.create_subscription(Odometry, '/odom', self.ao_odom, 50)
+        self.create_subscription(Odometry, '/pose_real', self.ao_real, 50)
         self.create_subscription(Twist, '/cmd_vel', self.ao_cmd, 50)
         self.create_subscription(PoseWithCovarianceStamped, '/amcl_pose', self.ao_amcl, 10)
         self.create_subscription(String, '/arvore/estado', self.ao_estado, 50)
@@ -107,9 +116,16 @@ class AnaliseBag(Node):
                           msg.twist.twist.linear.x, msg.twist.twist.angular.z))
         self.chegou(t)
 
+    def ao_real(self, msg):
+        t = segundos(msg.header.stamp)
+        pos = msg.pose.pose.position
+        self.real.append((t, pos.x, pos.y, yaw_de(msg.pose.pose.orientation)))
+        self.chegou(t)
+
     def ao_amcl(self, msg):
         t = segundos(msg.header.stamp)
-        self.amcl.append((t, msg.pose.pose.position.x, msg.pose.pose.position.y))
+        pos = msg.pose.pose.position
+        self.amcl.append((t, pos.x, pos.y, yaw_de(msg.pose.pose.orientation)))
         self.chegou(t)
 
     # mensagens sem carimbo: valem o carimbo mais recente ja visto (scan a 10 Hz, odom a 30 Hz)
@@ -187,7 +203,9 @@ class AnaliseBag(Node):
                     break
             ev['reacao_s'] = round(parou[0] - ev['t'], 2) if parou else None
             ev['parado_s'] = round(retomou - parou[0], 2) if parou and retomou else None
-            ev['x'], ev['y'] = (round(parou[1], 3), round(parou[2], 3)) if parou else (None, None)
+            # onde o robo parou: na pose de referencia, nao na odometria (que pode ter derivado)
+            ev['x'], ev['y'] = (tuple(round(c, 3) for c in self.pose_ref(parou[0])[:2])
+                                if parou else (None, None))
             ev['t_parou'] = parou[0] if parou else None
             ev['t_retomou'] = retomou
             # intervalo PAUSADO da arvore que comeca logo depois da deteccao
@@ -201,19 +219,69 @@ class AnaliseBag(Node):
                 and ev['parado_s'] >= self.p['espera_s'] - 0.05)
         return eventos
 
-    def erro_amcl(self):
-        """Distancia entre o /amcl_pose e o /odom (pose real no Gazebo) no mesmo instante."""
-        if len(self.amcl) < 2 or len(self.odom) < 2:
+    # ---------- pose de referencia e erros ----------
+    def referencia(self):
+        """Pose de referencia em vetores: o /pose_real ou, em bag antigo, o proprio /odom."""
+        dados = self.real if len(self.real) >= 2 else [o[:4] for o in self.odom]
+        t, x, y, yaw = (np.array(c) for c in zip(*dados))
+        return t, x, y, np.unwrap(yaw)
+
+    def pose_ref(self, t):
+        """Pose de referencia (x, y, yaw continuo) no instante t, interpolada."""
+        tr, xr, yr, gr = self.ref
+        return (float(np.interp(t, tr, xr)), float(np.interp(t, tr, yr)),
+                float(np.interp(t, tr, gr)))
+
+    def erros(self, amostras, continuo=False):
+        """
+        Erro de `amostras` (t, x, y, yaw, ...) contra a pose de referencia no mesmo instante.
+
+        Devolve linhas (t, erro de posicao em m, erro de yaw em graus). Com `continuo`, o yaw das
+        amostras e desenrolado antes da conta: a odometria pode acumular mais de 180 graus de erro.
+        """
+        if len(amostras) < 2:
+            return []
+        tr = self.ref[0]
+        yaws = np.array([a[3] for a in amostras])
+        if continuo:
+            yaws = np.unwrap(yaws)
+        linhas = []
+        for (t, x, y, *_), yaw in zip(amostras, yaws):
+            if not tr[0] <= t <= tr[-1]:
+                continue
+            xr, yr, gr = self.pose_ref(t)
+            dyaw = yaw - gr
+            if not continuo:
+                dyaw = math.atan2(math.sin(dyaw), math.cos(dyaw))
+            linhas.append((t, math.hypot(x - xr, y - yr), math.degrees(dyaw)))
+        return linhas
+
+    @staticmethod
+    def resumo_erro(linhas):
+        """Media, maximo e valor final de uma lista devolvida por `erros`."""
+        if not linhas:
             return None
-        to = np.array([o[0] for o in self.odom])
-        xo = np.array([o[1] for o in self.odom])
-        yo = np.array([o[2] for o in self.odom])
-        erros = [math.hypot(x - np.interp(t, to, xo), y - np.interp(t, to, yo))
-                 for t, x, y in self.amcl if to[0] <= t <= to[-1]]
-        if not erros:
+        pos = np.array([e[1] for e in linhas])
+        yaw = np.abs(np.array([e[2] for e in linhas]))
+        return {'amostras': len(linhas), 'medio_m': round(float(pos.mean()), 3),
+                'max_m': round(float(pos.max()), 3), 'final_m': round(float(pos[-1]), 3),
+                'yaw_medio_graus': round(float(yaw.mean()), 1),
+                'yaw_max_graus': round(float(yaw.max()), 1),
+                'yaw_final_graus': round(float(linhas[-1][2]), 1)}
+
+    def odometria_x_real(self):
+        """Quanto as rodas dizem que o robo andou e girou, contra o que ele andou e girou."""
+        if not self.real:
             return None
-        return {'amostras': len(erros), 'medio_m': round(float(np.mean(erros)), 3),
-                'max_m': round(float(np.max(erros)), 3)}
+        _, xr, yr, gr = self.ref
+        go = np.unwrap(np.array([o[3] for o in self.odom]))
+        return {
+            'percorrido_odom_m': round(sum(math.hypot(b[1] - a[1], b[2] - a[2])
+                                           for a, b in zip(self.odom, self.odom[1:])), 2),
+            'percorrido_real_m': round(float(np.hypot(np.diff(xr), np.diff(yr)).sum()), 2),
+            'giro_odom_graus': round(math.degrees(float(np.abs(np.diff(go)).sum())), 0),
+            'giro_real_graus': round(math.degrees(float(np.abs(np.diff(gr)).sum())), 0),
+        }
 
     def analisar(self):
         log = self.get_logger()
@@ -222,11 +290,14 @@ class AnaliseBag(Node):
         if len(self.odom) < 10 or len(self.scan) < 10:
             log.error(f'dados insuficientes: {len(self.scan)} scans, {len(self.odom)} odometrias')
             return 1
+        self.ref = self.referencia()
         eventos = self.pausas()
         validos = [e for e in eventos if e['em_missao']]
         t0 = self.odom[0][0]
-        percorrido = sum(math.hypot(b[1] - a[1], b[2] - a[2])
-                         for a, b in zip(self.odom, self.odom[1:]))
+        percorrido = float(np.hypot(np.diff(self.ref[1]), np.diff(self.ref[2])).sum())
+        # com /pose_real no bag da para medir a odometria; sem ele, ela e a propria referencia
+        erros_odom = self.erros(self.odom, continuo=True) if self.real else []
+        erros_amcl = self.erros(self.amcl)
         chegadas = [s for _, s in self.status if s.startswith('chegou ')]
         falhas = [s for _, s in self.status if s.startswith('falhou ')]
         disparos = [s for _, s in self.status if s.startswith('disparo ')]
@@ -246,7 +317,10 @@ class AnaliseBag(Node):
                           'patrulha_status': len(self.status)},
             'postos_alcancados': len(chegadas), 'postos_falhos': len(falhas),
             'disparos': len(disparos), 'fim_da_patrulha': fim,
-            'erro_amcl': self.erro_amcl(),
+            'referencia': '/pose_real' if self.real else '/odom',
+            'erro_odometria': self.resumo_erro(erros_odom),
+            'odometria_x_real': self.odometria_x_real(),
+            'erro_amcl': self.resumo_erro(erros_amcl),
             'pausas': [{c: e[c] for c in ('distancia_m', 'reacao_s', 'parado_s',
                                           'pausado_arvore_s', 'x', 'y', 'estado_arvore', 'ok')}
                        | {'t_s': round(e['t'] - t0, 2)} for e in eventos],
@@ -268,7 +342,12 @@ class AnaliseBag(Node):
             log.info(linha)
         self.grafico_trajetoria(os.path.join(pasta, 'trajetoria.png'), eventos, resumo)
         self.grafico_pausa(os.path.join(pasta, 'pausa_obstaculo.png'), eventos, t0)
-        log.info(f'saidas em {pasta}: trajetoria.png, pausa_obstaculo.png, validacao.txt/json')
+        graficos = 'trajetoria.png, pausa_obstaculo.png'
+        if erros_odom:
+            self.grafico_erros(os.path.join(pasta, 'odometria_x_amcl.png'), erros_odom,
+                               erros_amcl, t0)
+            graficos += ', odometria_x_amcl.png'
+        log.info(f'saidas em {pasta}: {graficos}, validacao.txt/json')
         return 0 if aprovado else 1
 
     def texto(self, r):
@@ -281,10 +360,22 @@ class AnaliseBag(Node):
             f"  patrulha: {r['postos_alcancados']} postos alcancados, {r['postos_falhos']} "
             f"falhos, {r['disparos']} disparos | {r['fim_da_patrulha'] or 'sem mensagem de fim'}",
         ]
+        if r['erro_odometria']:
+            e, o = r['erro_odometria'], r['odometria_x_real']
+            linhas += [
+                f"  odometria (/odom) x pose real ({r['referencia']} do Gazebo): erro medio "
+                f"{e['medio_m']} m, maximo {e['max_m']} m, no fim {e['final_m']} m e "
+                f"{e['yaw_final_graus']} graus de yaw",
+                f"    as rodas indicam {o['giro_odom_graus']:.0f} graus de giro e "
+                f"{o['percorrido_odom_m']} m; o robo girou {o['giro_real_graus']:.0f} graus e "
+                f"andou {o['percorrido_real_m']} m",
+            ]
         if r['erro_amcl']:
             e = r['erro_amcl']
-            linhas.append(f"  AMCL x pose real (/odom do Gazebo): erro medio {e['medio_m']} m, "
-                          f"maximo {e['max_m']} m em {e['amostras']} amostras")
+            linhas.append(f"  AMCL x pose real ({r['referencia']} do Gazebo): erro medio "
+                          f"{e['medio_m']} m, maximo {e['max_m']} m, yaw medio "
+                          f"{e['yaw_medio_graus']} e maximo {e['yaw_max_graus']} graus em "
+                          f"{e['amostras']} amostras")
         linhas.append(f"  obstaculos a menos de {r['criterios']['distancia_parada_m']} m no setor "
                       f"frontal de {r['criterios']['setor_graus']:.0f} graus: {len(r['pausas'])}")
         for i, p in enumerate(r['pausas'], start=1):
@@ -333,14 +424,22 @@ class AnaliseBag(Node):
         img, extensao = self.carregar_mapa()
         if img is not None:
             ax.imshow(img, cmap='gray', vmin=0, vmax=255, extent=extensao, origin='upper')
-        ax.plot([o[1] for o in self.odom], [o[2] for o in self.odom], color='#1f77b4', lw=2.0,
-                label='pose real (/odom do Gazebo)')
+        _, xr, yr, _ = self.ref
+        ax.plot(xr, yr, color='#1f77b4', lw=2.0,
+                label=f"pose real ({resumo['referencia']} do Gazebo)")
+        if self.real:
+            # a odometria crua, no frame odom (que nasce igual ao mapa): sem o AMCL, o robo
+            # acharia que andou por aqui
+            ax.plot([o[1] for o in self.odom], [o[2] for o in self.odom], color='#2ca02c',
+                    lw=1.3, ls=':', label='odometria das esteiras (/odom), sem correcao')
         if self.amcl:
             ax.plot([a[1] for a in self.amcl], [a[2] for a in self.amcl], color='#ff7f0e',
                     lw=1.2, ls='--', marker='.', ms=3, label='estimativa do AMCL (/amcl_pose)')
-        ax.plot(self.odom[0][1], self.odom[0][2], 'o', color='green', ms=9, label='inicio')
-        ax.plot(self.odom[-1][1], self.odom[-1][2], 'D', color='#17becf', ms=8, mec='black',
-                label='fim')
+        ax.plot(xr[0], yr[0], 'o', color='green', ms=9, label='inicio')
+        ax.plot(xr[-1], yr[-1], 'D', color='#17becf', ms=8, mec='black', label='fim')
+        if extensao is not None:         # a odometria pode sair do mapa: o quadro e o do mapa
+            ax.set_xlim(extensao[0], extensao[1])
+            ax.set_ylim(extensao[2], extensao[3])
         for i, (x, y) in enumerate(self.rota, start=1):
             ax.plot(x, y, '*', color='#9467bd', ms=15, mec='white',
                     label='postos da patrulha (goals)' if i == 1 else None)
@@ -371,6 +470,33 @@ class AnaliseBag(Node):
         ax.set_aspect('equal')
         ax.grid(alpha=0.3)
         ax.legend(loc='lower left', fontsize=8, framealpha=0.9)
+        fig.tight_layout()
+        fig.savefig(arquivo)
+        plt.close(fig)
+
+    def grafico_erros(self, arquivo, erros_odom, erros_amcl, t0):
+        """Erro da odometria e do AMCL contra a pose real, no tempo: posicao e yaw."""
+        import matplotlib
+        matplotlib.use('Agg')
+        import matplotlib.pyplot as plt
+        fig, (a1, a2) = plt.subplots(2, 1, figsize=(11, 6.5), dpi=130, sharex=True)
+        to = [e[0] - t0 for e in erros_odom]
+        ta = [e[0] - t0 for e in erros_amcl]
+        a1.plot(to, [e[1] for e in erros_odom], color='#2ca02c', lw=1.5,
+                label='odometria das esteiras (/odom)')
+        a1.plot(ta, [e[1] for e in erros_amcl], color='#ff7f0e', lw=1.0, marker='.', ms=4,
+                label='estimativa do AMCL (/amcl_pose)')
+        a1.set_ylabel('erro de posicao (m)')
+        a1.legend(loc='upper left', fontsize=9)
+        a2.plot(to, [e[2] for e in erros_odom], color='#2ca02c', lw=1.5)
+        a2.plot(ta, [e[2] for e in erros_amcl], color='#ff7f0e', lw=1.0, marker='.', ms=4)
+        a2.axhline(0.0, color='gray', lw=0.8)
+        a2.set_ylabel('erro de yaw (graus)')
+        a2.set_xlabel('tempo da sessao (s)')
+        for ax in (a1, a2):
+            ax.grid(alpha=0.3)
+        a1.set_title('Erro contra a pose real do Gazebo: a odometria acumula o escorregamento '
+                     'das esteiras; o AMCL corrige com o lidar')
         fig.tight_layout()
         fig.savefig(arquivo)
         plt.close(fig)

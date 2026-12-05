@@ -8,9 +8,11 @@ Gazebo e cria uma caixa estatica com a face a `distancia_m` do lidar, na direcao
 esta virado. Dispara uma vez so. Com `remover_apos_s` > 0 a caixa some depois desse tempo
 (/delete_entity), como alguem que cruzou o caminho e saiu.
 
-A pose do robo vem do /odom: no Gazebo o plugin das esteiras publica a pose no mundo, que e o
-mesmo referencial do mapa. Publica /obstaculo_surpresa/status (String: "criada x=.. y=.." e
-"removida") para o bag e o grafico da trajetoria.
+A pose do robo vem do /pose_real (plugin p3d do URDF: a pose no mundo do Gazebo, que e o mesmo
+referencial do mapa), e nao do /odom, que na navegacao e a odometria de encoder e deriva. Este
+no faz parte do cenario, nao do robo: precisa saber onde o robo esta de verdade para por a caixa
+na frente dele. Publica /obstaculo_surpresa/status (String: "criada x=.. y=.." e "removida") para
+o bag e o grafico da trajetoria.
 
   ros2 run projeto_bloco obstaculo_surpresa --ros-args -p use_sim_time:=true \
       -p gatilho_x:=0.8 -p gatilho_y:=1.37
@@ -72,27 +74,30 @@ class ObstaculoSurpresa(Node):
         self.pub = self.create_publisher(String, '/obstaculo_surpresa/status', 10)
         self.disparou = False
         self.t_criada = None
-        self.create_subscription(Odometry, '/odom', self.ao_odom, 10)
+        self.create_subscription(Odometry, '/pose_real', self.ao_pose, 10)
         self.create_timer(0.5, self.checar_remocao)
         self.get_logger().info(
             f"gatilho em ({self.p['gatilho_x']:.2f}, {self.p['gatilho_y']:.2f}), raio "
             f"{self.p['gatilho_raio']:.2f} m; caixa a {self.p['distancia_m']:.2f} m do lidar")
 
-    def ao_odom(self, msg):
+    def ao_pose(self, msg):
         if self.disparou:
             return
         pos = msg.pose.pose.position
         if math.hypot(pos.x - self.p['gatilho_x'], pos.y - self.p['gatilho_y']) > \
                 self.p['gatilho_raio']:
             return
-        if msg.twist.twist.linear.x < self.p['velocidade_min']:
+        q = msg.pose.pose.orientation
+        yaw = math.atan2(2.0 * (q.w * q.z + q.x * q.y), 1.0 - 2.0 * (q.y * q.y + q.z * q.z))
+        # o /pose_real traz a velocidade no frame do mundo: vale a componente na direcao do robo
+        vel = msg.twist.twist.linear
+        v_frente = vel.x * math.cos(yaw) + vel.y * math.sin(yaw)
+        if v_frente < self.p['velocidade_min']:
             return
         if not self.criar.service_is_ready():
             self.get_logger().warn('/spawn_entity indisponivel', throttle_duration_sec=5.0)
             return
         self.disparou = True
-        q = msg.pose.pose.orientation
-        yaw = math.atan2(2.0 * (q.w * q.z + q.x * q.y), 1.0 - 2.0 * (q.y * q.y + q.z * q.z))
         # centro da caixa: lidar + (distancia ate a face + meio lado) na direcao do robo
         avanco = self.p['lidar_x'] + self.p['distancia_m'] + self.p['lado_m'] / 2.0
         x = pos.x + avanco * math.cos(yaw)
@@ -108,7 +113,7 @@ class ObstaculoSurpresa(Node):
         pedido.initial_pose.orientation.w = math.cos(yaw / 2.0)
         pedido.reference_frame = 'world'
         self.get_logger().warn(
-            f"robo em ({pos.x:.2f}, {pos.y:.2f}) a {msg.twist.twist.linear.x:.2f} m/s: criando "
+            f"robo em ({pos.x:.2f}, {pos.y:.2f}) a {v_frente:.2f} m/s: criando "
             f"{self.p['nome']} em ({x:.2f}, {y:.2f}), a {self.p['distancia_m']:.2f} m do lidar")
         self.criar.call_async(pedido).add_done_callback(lambda f: self.ao_criar(f, x, y))
 
