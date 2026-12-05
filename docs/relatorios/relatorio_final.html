@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Relatório final do Projeto de Bloco — Robô Sniper</title>
+<style>
+  @page { size: A4; margin: 13mm 16mm 13mm 16mm; }
+  :root { --azul: #1f5aa6; --cinza: #f2f3f5; --borda: #c9ccd1; --texto: #1d1f23; }
+  body { font-family: "Segoe UI", "Noto Sans", Arial, sans-serif; font-size: 9.8pt; line-height: 1.36;
+         color: var(--texto); background: #fff; margin: 0; }
+  h1 { font-size: 17pt; margin: 0 0 2px 0; }
+  .sub { color: #5a5f66; font-size: 9.6pt; margin-bottom: 10px; }
+  .ident { display: grid; grid-template-columns: 1fr 1fr; gap: 1px 18px; font-size: 9.8pt; margin-bottom: 12px; }
+  h2 { color: var(--azul); font-size: 12.5pt; margin: 13px 0 6px 0; padding-bottom: 3px;
+       border-bottom: 2px solid var(--azul); break-after: avoid; }
+  h3 { font-size: 10.5pt; margin: 8px 0 4px 0; break-after: avoid; }
+  table { border-collapse: collapse; width: 100%; font-size: 9.2pt; margin: 4px 0 6px 0; table-layout: fixed; }
+  th, td { border: 1px solid var(--borda); padding: 4px 7px; vertical-align: top; text-align: left; }
+  th { background: #e9ebee; font-weight: 600; }
+  tr { break-inside: avoid; }
+  table.num td, table.num th { text-align: right; }
+  table.num td:first-child, table.num th:first-child,
+  table.num td:last-child, table.num th:last-child { text-align: left; }
+  code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 8.7pt; background: var(--cinza);
+         border: 1px solid #e1e3e6; border-radius: 3px; padding: 0 3px; overflow-wrap: anywhere; }
+  pre { font-family: Consolas, "Cascadia Mono", monospace; font-size: 8.1pt; background: var(--cinza);
+        border: 1px solid #dfe1e4; border-radius: 4px; padding: 7px 9px; margin: 5px 0 8px 0;
+        white-space: pre-wrap; break-inside: avoid; }
+  ul, ol { margin: 4px 0 6px 0; padding-left: 18px; }
+  li { margin: 2px 0; }
+  figure { margin: 6px 0 8px 0; break-inside: avoid; text-align: center; }
+  figure img { width: 92%; border: 1px solid var(--borda); }
+  figure.larga img { width: 100%; }
+  .duas { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: start; }
+  .duas img { width: 100%; border: 1px solid var(--borda); }
+  .tres { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; align-items: start; }
+  .tres img { width: 100%; border: 1px solid var(--borda); }
+  figcaption { font-size: 8.8pt; color: #4a4f56; margin-top: 3px; text-align: left; }
+  a { color: var(--azul); }
+  @page paisagem { size: A4 landscape; margin: 13mm 16mm 13mm 16mm; }
+  .paisagem { page: paisagem; }
+</style>
+</head>
+<body>
+
+<h1>Relatório final do Projeto de Bloco — Robô Sniper: um robô de esteiras que patrulha postos de tiro e acerta alvos com um feixe de luz</h1>
+<div class="sub">PB Sistemas Robóticos 2026.2 · turma GRPEDCR3C1-M1-P1 · entrega final · 04/12/2026</div>
+<div class="ident">
+  <div><b>Aluno:</b> Rodrigo das Mercês Vianna</div>
+  <div><b>GitHub:</b> <a href="https://github.com/Dev-RMV/projeto-pb-Dev-RMV" style="white-space: nowrap">github.com/Dev-RMV/projeto-pb-Dev-RMV</a></div>
+  <div><b>Ambiente:</b> Ubuntu 22.04 (WSL2) · ROS 2 Humble · Gazebo Classic 11 · Nav2 1.1 · SLAM Toolbox · ros2_control 2.54 e gazebo_ros2_control 0.4.10 · YOLOv8 (Ultralytics) · MoveIt 2.5.10 · PX4 v1.16.2 · MetaDrive 0.4.3 · TensorFlow 2.21 · Stable Baselines3 2.9.2 · GPU RTX 4070 Ti SUPER nos treinos</div>
+  <div><b>Demonstração:</b> ao vivo, pelo menu <code>scripts/menu.py</code> (seção 5.1)</div>
+</div>
+
+<h2>1. O problema e o projeto</h2>
+<p>O <b>Robô Sniper</b> é um robô de esteiras para uma <b>competição de tiro esportivo/robótico sem munição</b>. Numa pista com alvos de papel, como os das provas de tiro, ele percorre sozinho os postos de tiro, encontra cada alvo com a câmera e “acerta” a mosca com um feixe de luz emitido por uma torre pan/tilt. A passagem é medida como numa prova: alvos engajados, tempo até o disparo e distância entre o ponto de impacto e o centro do alvo. O usuário é uma equipe de competição de robótica ou um clube de tiro que queira uma modalidade ou uma demonstração sem projétil. O robô percebe uma classe só, <code>alvo</code>: o alvo de tiro impresso numa folha de papel.</p>
+<p>São três problemas encadeados: <b>chegar</b> (navegar numa sala mapeada e desviar do que não está no mapa), <b>achar</b> (detectar e rastrear o alvo na imagem) e <b>acertar</b> (apontar a torre para a mosca e decidir o disparo). O projeto entrega os três num sistema que sobe com um comando e grava a própria sessão para ser conferida depois.</p>
+<p><b>Trilha S: tudo é simulado.</b> A intenção inicial era montar o robô, com um Arduino UNO Q como computador. A montagem foi descartada em 30/11/2026: a alimentação por bateria e o espaço no chassi não foram resolvidos, e faltou conhecimento da parte elétrica para dimensionar e ligar tudo com segurança. Era o primeiro risco listado na proposta desde o TP1, com a alternativa já prevista: entregar o robô simulado no Gazebo. A decisão muda três coisas: cada peça de hardware passou a ser um elemento do URDF com um plugin do Gazebo (seção 1.2); todos os números deste relatório são de simulação; e a validação com a câmera e o alvo reais ficou como trabalho futuro (seções 7 e 8). Do robô físico ficaram no projeto a câmera DV20, cujos quadros calibraram as imagens de treino (seção 3.1), e o perfil leve do detector para o UNO Q.</p>
+<table>
+  <tr><th style="width:11%">Etapa</th><th>O que entrou no robô</th><th style="width:34%">Fora do robô, em pacote à parte</th></tr>
+  <tr><td>TP1 · 28/08</td><td>Comunicação ROS 2 (publisher, subscriber, serviço) e visão clássica: segmentação por cor em HSV, rostos com Haar, ORB e HOG; perfil do Fast-DDS para imagens grandes.</td><td>—</td></tr>
+  <tr><td>TP2 · 28/09</td><td>Oito interfaces próprias, detector treinado para a classe <code>alvo</code>, rastreamento com ByteTrack e filtro de Kalman, action de engajamento da torre, parâmetros trocados em execução, URDF e Gazebo.</td><td>—</td></tr>
+  <tr><td>TP3 · 27/10</td><td>Bringup único com a ordem garantida por eventos, SLAM Toolbox e mapa da sala, árvore de TF completa, segmentação por instância dos alvos.</td><td>Análise da arquitetura de percepção de um veículo (CAN, Ethernet) comparada com a do robô.</td></tr>
+  <tr><td>TP4 · 23/11</td><td>Navegação com Nav2 sobre o mapa, patrulha dos postos de tiro, behavior tree que pausa diante de um obstáculo, sessão em bag validada offline.</td><td><code>tp4_extras</code>: faixas, formas de placas e CNN de estados da via no MetaDrive.</td></tr>
+  <tr><td>TP5 · 30/11</td><td>O sistema integrado como demonstração única, num comando.</td><td><code>tp5_extras</code>: MoveIt 2 no braço Panda, drone PX4, PID × Behavioral Cloning, PPO.</td></tr>
+  <tr><td>Final · 04/12</td><td>Torre acionada no Gazebo com <code>ros2_control</code>, mira corrigida e medida, dataset e treino dos alvos no repositório, retornos do professor (seção 6).</td><td><code>tp4_extras</code>: faixas ajustadas com grau 2 na vista de cima.</td></tr>
+</table>
+<p>Braço manipulador, drone e direção de veículos não são partes de um robô de esteiras que atira em alvos. Por isso os itens dos enunciados que tratam deles ficaram em <code>tp4_extras</code> e <code>tp5_extras</code>, com launch files e roteiros próprios, e o robô continua nos pacotes <code>projeto_bloco*</code>. O detalhe de cada etapa está no relatório do TP correspondente, em <code>docs/relatorios/</code>; este relatório conta o projeto uma vez.</p>
+
+<h3>1.1 O que o robô faz</h3>
+<table>
+  <tr><th style="width:21%">Função</th><th>Como faz</th><th style="width:33%">Nós e interfaces</th></tr>
+  <tr><td>Mapeia a sala</td><td>Um piloto de rota fixa percorre a sala enquanto o SLAM Toolbox monta o mapa de ocupação com o lidar. O mapa salvo passa a ser o mapa estático da navegação.</td><td><code>bringup.launch.py</code>, <code>piloto_demo</code>, <code>config/slam.yaml</code></td></tr>
+  <tr><td>Localiza-se no mapa</td><td>AMCL com o lidar, corrigindo a odometria de encoder das esteiras.</td><td>Nav2 (<code>map_server</code>, <code>amcl</code>); TF <code>map → odom → base_footprint</code></td></tr>
+  <tr><td>Patrulha os postos</td><td>Envia cinco postos em sequência (três postos de tiro, um de vigia e a base), reenvia uma vez um goal abortado e registra cada posto num CSV.</td><td><code>patrulha</code>; action <code>/navegar_com_pausa</code>; <code>/patrulha/status</code></td></tr>
+  <tr><td>Planeja e desvia</td><td>NavFn no costmap global e DWB no local: contorna o que só o lidar vê, como o caixote que não está no mapa.</td><td>Nav2; action <code>/navigate_to_pose</code>; <code>/cmd_vel</code></td></tr>
+  <tr><td>Para diante de um obstáculo próximo</td><td>Behavior tree: obstáculo a menos de 0,5 m no setor frontal de 60° cancela o goal, espera 2 s com o robô parado e retoma o mesmo goal.</td><td><code>arvore_navegacao</code>; <code>/arvore/estado</code></td></tr>
+  <tr><td>Detecta e rastreia os alvos</td><td>YOLOv8s treinado para a classe <code>alvo</code>, ids estáveis do ByteTrack e centro da caixa filtrado por Kalman.</td><td><code>rastreador_yolo</code>; <code>/vision/deteccoes</code>, <code>/vision/rastreamento</code></td></tr>
+  <tr><td>Segmenta cada alvo</td><td>YOLOv8n-seg: uma máscara por instância, com o centroide da máscara.</td><td><code>segmentador_yolo</code> (bringup do TP3); <code>/vision/segmentacao</code>, <code>/vision/segmented</code></td></tr>
+  <tr><td>Mira e dispara</td><td>Com a arma armada, gira a torre até a mira ficar sobre a mosca (PROCURANDO → MIRANDO → TRAVADO → DISPARO) e dispara depois de 0,5 s com o erro dentro de 15 px. A distância do alvo vem do lidar.</td><td><code>servidor_engajar</code>; action <code>/engajar_alvo</code>; serviço <code>/arma/controle</code>; <code>/arma/disparo</code></td></tr>
+  <tr><td>Grava e confere a própria sessão</td><td>A sessão vai para um <code>ros2 bag</code>. Depois o bag é reproduzido sem simulador, e um nó refaz as contas (pausas, postos, erro da odometria e do AMCL) e gera os gráficos.</td><td><code>analise_bag</code>; <code>validacao.txt</code></td></tr>
+  <tr><td>Visão clássica (TP1)</td><td>Segmentação por cor em HSV e rostos com Haar, ORB e HOG sobre um vídeo. Não participa da missão.</td><td><code>camera_publisher</code>, <code>color_segmenter</code>, <code>face_features</code>; serviços <code>/vision/status</code> e <code>/vision/face_status</code></td></tr>
+</table>
+
+<h3 style="break-before: page">1.2 O hardware simulado</h3>
+<p>Não há hardware físico. Cada componente do robô é um elemento do URDF com um plugin do Gazebo que publica nos mesmos tópicos que o driver de verdade publicaria; os nós do projeto não mudam entre o vídeo, o simulador e, depois, o robô montado.</p>
+<table>
+  <tr><th style="width:16%">Componente</th><th>Como é simulado</th><th style="width:28%">Tópicos e interfaces</th></tr>
+  <tr><td>Chassi e esteiras</td><td>Corpo de 26 × 14 × 7 cm e 1,2 kg. Duas rodas de 7 cm por lado, acionadas juntas (<i>skid steer</i>), com 19 cm entre as esteiras; a lagarta não é simulada. Plugin diferencial do Gazebo, com odometria de encoder a 30 Hz, que erra quando as rodas escorregam nos giros.</td><td><code>/cmd_vel</code> → <code>/odom</code> e TF <code>odom → base_footprint</code></td></tr>
+  <tr><td>Câmera</td><td>Sensor de câmera na frente do chassi: 640 × 480, 15 Hz, 70° de campo horizontal, com ruído gaussiano. Faz o papel da câmera DV20.</td><td><code>/camera/image_raw</code>, <code>/camera/camera_info</code></td></tr>
+  <tr><td>Lidar 2D</td><td>Sensor de raios num mastro, a 0,285 m do chão: 360 feixes em 360°, de 0,15 a 12 m, 10 Hz, ruído de 1 cm (como um RPLIDAR A1).</td><td><code>/scan</code></td></tr>
+  <tr><td>Torre pan/tilt</td><td>Duas juntas de rotação (pan de ±170°, tilt de −40° a +20°), acionadas pelo <code>ros2_control</code> dentro do Gazebo, com interface de posição.</td><td><code>/controlador_torre/commands</code>; <code>/joint_state_broadcaster/joint_states</code></td></tr>
+  <tr><td>Emissor de luz</td><td>Cano de 14 cm preso à junta de tilt. Não há feixe nem projétil simulado: o disparo é uma mensagem, e o ponto de impacto é calculado pela linha do cano no TF (seção 4.1).</td><td><code>/arma/disparo</code></td></tr>
+  <tr><td>Pose real</td><td>Plugin que publica a pose do robô no mundo, sem erro. Nenhum nó do robô usa: serve para medir o erro da odometria e do AMCL.</td><td><code>/pose_real</code></td></tr>
+  <tr><td>Pista</td><td><code>sala_patrulha.world</code>: sala de 6 × 6 m com paredes de 0,5 m, pilar, caixas, muro, três folhas A4 com a arte real do alvo e um caixote que não está no mapa. Uma caixa surge na frente do robô durante a patrulha.</td><td>serviços <code>/spawn_entity</code> e <code>/delete_entity</code> do Gazebo</td></tr>
+  <tr><td>Computador</td><td>O PC (WSL2). No robô físico seria o Arduino UNO Q, para o qual existe um perfil leve (<code>config/params_uno_q.yaml</code>: YOLOv8n com entrada de 320 px).</td><td>—</td></tr>
+</table>
+<div class="duas">
+  <figure style="margin:0"><img src="../evidencias/tp2/rviz_urdf.jpg" alt="URDF do robô no RViz"><figcaption>O URDF do robô no RViz: chassi, esteiras, câmera, mastro do lidar e torre pan/tilt com o emissor.</figcaption></figure>
+  <figure style="margin:0"><img src="../evidencias/tp5/robo/gazebo_torre_engajando_1.jpg" alt="O robô no Gazebo com a torre girada para o alvo"><figcaption>O mesmo robô no Gazebo (04/12), com a torre girada para a folha do alvo.</figcaption></figure>
+</div>
+
+<h2>2. Arquitetura</h2>
+<pre>navegacao.launch.py  (um comando; parâmetros em config/params.yaml, navegacao.yaml e nav2.yaml)
+
+ Gazebo Classic 11: sala_patrulha.world + URDF do robô (esteiras, câmera, lidar no mastro, torre pan/tilt)
+    | /scan (10 Hz)   /odom, TF                     | /camera/image_raw (640 × 480, 15 Hz)
+    v                                               v
+ LOCALIZAÇÃO E PLANEJAMENTO                       PERCEPÇÃO
+ Nav2: map_server (mapa do SLAM) + AMCL           rastreador_yolo: YOLOv8s (classe alvo) + ByteTrack + Kalman
+       + costmaps + NavFn + Rotation Shim/DWB       | /vision/deteccoes  (DeteccaoArray)
+    ^  action /navigate_to_pose                     v
+ DECISÃO                                          CONTROLE DA TORRE
+ arvore_navegacao: behavior tree; obstáculo a     servidor_engajar: action /engajar_alvo
+   menos de 0,5 m à frente pausa a navegação 2 s    serviço /arma/controle; lê /scan (distância do alvo)
+    ^  action /navegar_com_pausa                    pan e tilt -&gt; /controlador_torre/commands (ros2_control)
+ patrulha: postos em sequência ----- action /engajar_alvo ^
+ ros2 bag record (sessão inteira)  -&gt;  ros2 bag play + analise_bag (validação offline e gráficos)</pre>
+<ul>
+  <li><b>Percepção:</b> o <code>rastreador_yolo</code> roda o detector treinado para o alvo, dá a cada alvo um id estável (ByteTrack) e filtra o centro da caixa com um Kalman de velocidade constante; o centro filtrado é a estimativa da mosca. O <code>segmentador_yolo</code> (bringup do TP3) entrega a máscara de cada alvo.</li>
+  <li><b>Localização e planejamento:</b> o mapa vem do SLAM Toolbox (TP3) e é servido como mapa estático; o AMCL localiza o robô com o lidar e corrige a odometria de encoder das esteiras; o NavFn planeja no costmap global e o DWB segue o caminho no costmap local, onde entram os obstáculos que o mapa não tem.</li>
+  <li><b>Decisão:</b> a <code>patrulha</code> envia os postos em sequência e, nos postos de tiro, pede o engajamento; a <code>arvore_navegacao</code> fica entre a patrulha e o Nav2 e decide a pausa diante de um obstáculo (seção 3.2).</li>
+  <li><b>Controle:</b> as esteiras recebem o <code>/cmd_vel</code> do Nav2 pelo plugin diferencial do Gazebo. A torre é um controle proporcional sobre o erro de mira, com antecipação pela velocidade que o Kalman estima; o servidor passa por MIRANDO → TRAVADO → DISPARO e só dispara com o erro dentro da tolerância por 0,5 s. Os ângulos vão a um controlador de posição do <code>ros2_control</code>.</li>
+  <li><b>Comunicação:</b> tópicos para os fluxos contínuos (imagem, lidar, detecções), serviços para pedidos curtos (armar a torre, consultar o status da visão) e actions para o que demora e pode ser cancelado (navegar, engajar). São 8 interfaces próprias: 4 mensagens, 3 serviços e 1 action. O middleware é o Fast-DDS, com um perfil só de memória compartilhada e segmento de 32 MB (seção 4.2); o <code>camera_publisher</code> publica as imagens em <i>best effort</i>, e as imagens de visualização saem em <i>reliable</i>, para o RViz.</li>
+  <li><b>Descrição do robô:</b> URDF em xacro, com os plugins do Gazebo num arquivo separado; a mesma descrição alimenta o RViz, o TF e o simulador.</li>
+</ul>
+<p><b>Como executar.</b> <code>./scripts/setup.sh</code> instala o que faltar e <code>./scripts/reproduzir.sh</code> compila, roda o sistema integrado do robô (parte 1, cerca de 3 min) e os itens do <code>tp5_extras</code> (parte 2, cerca de 31 min, mais da metade no treino do PPO); <code>SEM_EXTRAS=1</code> roda só o robô. À mão, com <code>source ros2_ws/ambiente.sh</code>: <code>ros2 launch projeto_bloco navegacao.launch.py</code>. As demonstrações dos TPs anteriores continuam em <code>scripts/reproduzir_tp2.sh</code>, <code>reproduzir_tp3.sh</code> e <code>reproduzir_tp4.sh</code>, e a do TP1 em <code>ros2 launch projeto_bloco projeto_bloco.launch.py</code>. O menu <code>scripts/menu.py</code> reúne todas elas, com uma opção por pergunta da rubrica (seção 5.1).</p>
+
+<div class="paisagem">
+<h3>2.1 Grafo do sistema em execução</h3>
+<figure class="larga">
+  <img src="../evidencias/tp5/robo/grafo_ros.png" alt="Grafo de nós, tópicos, serviços e actions do sistema integrado">
+  <figcaption>Grafo lido do sistema no ar (<code>navegacao.launch.py</code>, 04/12) pelo <code>scripts/grafo_ros.py</code>: 32 nós. Os 15 do Nav2 e os 10 do Gazebo (plugins do robô e <code>ros2_control</code>) estão juntos em duas caixas. Setas pretas são tópicos, tracejadas são serviços e azuis são actions. Ficam de fora o que todo nó tem (<code>/tf</code>, <code>/clock</code>, <code>/rosout</code>, parâmetros) e os tópicos sem assinante naquele instante, que o RViz e o <code>ros2 bag record</code> assinam: <code>/arvore/estado</code>, <code>/patrulha/status</code>, <code>/arma/disparo</code> e as imagens de visualização. A lista completa, nó por nó, está em <code>docs/evidencias/tp5/robo/grafo_ros.txt</code>.</figcaption>
+</figure>
+</div>
+
+<h3>2.2 Serviços, actions e mensagens</h3>
+<table>
+  <tr><th style="width:20%">Interface</th><th style="width:24%">Quem serve ← quem usa</th><th>Para quê</th></tr>
+  <tr><td>action <code>/engajar_alvo</code><br><code>EngajarAlvo</code> (própria)</td><td><code>servidor_engajar</code> ← <code>patrulha</code>, <code>cliente_engajar</code></td><td>Mirar e disparar. Goal: classe, confiança mínima, tolerância em pixels, tempo travado e tempo máximo. Feedback a cada ciclo: estado, progresso, erro de mira, pan e tilt. Result: se disparou, tempos até a detecção e até o disparo, erro médio e final, ângulos. O goal é rejeitado com a arma desarmada ou com outro engajamento em curso; o cancelamento devolve as métricas parciais.</td></tr>
+  <tr><td>action <code>/navegar_com_pausa</code><br><code>nav2_msgs/NavigateToPose</code></td><td><code>arvore_navegacao</code> ← <code>patrulha</code></td><td>Ir a um posto passando pela behavior tree, que repassa o goal ao Nav2 e decide a pausa. É o mesmo tipo da action do Nav2, e a patrulha troca de uma para a outra mudando só o nome.</td></tr>
+  <tr><td>action <code>/navigate_to_pose</code><br><code>nav2_msgs/NavigateToPose</code></td><td>Nav2 ← <code>arvore_navegacao</code></td><td>Planejar e seguir o caminho até a pose.</td></tr>
+  <tr><td>serviço <code>/arma/controle</code><br><code>ControleArma</code> (próprio)</td><td><code>servidor_engajar</code> ← <code>patrulha</code>, <code>cliente_engajar</code></td><td>Trava de segurança do emissor: armar ou desarmar. A torre começa desarmada; desarmar aborta o engajamento em curso.</td></tr>
+  <tr><td>serviços <code>/vision/status</code> e <code>/vision/face_status</code><br><code>VisionStatus</code>, <code>FaceStatus</code> (próprios)</td><td><code>color_segmenter</code>, <code>face_features</code> ← linha de comando</td><td>Consultar o último quadro da visão clássica: objetos por cor e número de rostos (TP1).</td></tr>
+  <tr><td>serviços <code>/spawn_entity</code> e <code>/delete_entity</code><br><code>gazebo_msgs</code></td><td>Gazebo ← <code>obstaculo_surpresa</code></td><td>Pôr e tirar a caixa que surge na frente do robô.</td></tr>
+  <tr><td>mensagens <code>DeteccaoObj</code> e <code>DeteccaoArray</code> (próprias)</td><td><code>rastreador_yolo</code> → <code>servidor_engajar</code></td><td><code>/vision/deteccoes</code>: por alvo, classe, confiança, caixa, id do rastreador, centro filtrado e velocidade estimada, em pixels. O <code>/arma/disparo</code> leva a detecção em que a torre disparou.</td></tr>
+  <tr><td>mensagens <code>Face</code> e <code>FaceArray</code> (próprias)</td><td><code>face_features</code></td><td><code>/vision/faces</code>: caixa, olhos, pontos ORB e descritor HOG de cada rosto (TP1).</td></tr>
+</table>
+
+<h2>3. Decisões técnicas</h2>
+<h3>3.1 Um detector treinado para a classe do projeto, com dataset sintético</h3>
+<ul>
+  <li><b>O que escolhi:</b> um YOLOv8s com fine-tuning para uma única classe, <code>alvo</code>, treinado por 100 épocas num dataset sintético gerado no Blender: 2000 imagens de treino e 400 de validação, com a arte real do alvo e uma degradação que imita a câmera DV20 do robô.</li>
+  <li><b>O que deixei de lado:</b> o YOLO pré-treinado no COCO, usado no começo do TP2 (bola e pessoa), porque nenhuma classe do COCO é um alvo de tiro; e fotografar e rotular alvos reais, que dependia do robô montado. No sintético o rótulo sai da geometria da cena, e os polígonos da segmentação do TP3 foram derivados do mesmo gerador, sem renderizar de novo.</li>
+  <li><b>O que isso custou:</b> todas as métricas do modelo são em dados sintéticos (seção 4.2). Os quadros reais da DV20 só serviram para calibrar a degradação das imagens de treino. No Gazebo, o detector não reconheceu os anéis geométricos do primeiro mundo; por isso os alvos da simulação passaram a ser folhas com a arte real como textura.</li>
+  <li><b>Onde está:</b> <code>projeto_bloco/modelos/</code>, <code>rastreador_yolo.py</code>; gerador, labels e treino em <code>scripts/alvos/</code>, <code>datasets/alvos/</code> e <code>datasets/alvos_seg/</code>; <code>docs/decisoes.md</code>, 28/09 e 04/12.</li>
+  <li><b>Uso de IA:</b> o dataset e o pipeline do Blender que o gera foram feitos com auxílio de IA (Claude); ver a seção 9.</li>
+</ul>
+<p><b>Como o dataset foi criado.</b> Um script do Blender (<code>scripts/alvos/gerador/gerar_dataset.py</code>) monta uma cena nova e aleatória para cada imagem (randomização de domínio) e a renderiza no Cycles, em 1280 × 720:</p>
+<ul>
+  <li><b>Câmera:</b> altura de 0,15 a 1,3 m e campo de visão de 60° a 100°, como a de um robô baixo.</li>
+  <li><b>Alvos:</b> de 0 a 4 por imagem, do tamanho A5 ao A2, de 7 px de raio até 42% da altura da imagem, em seis montagens (parede, fardo de tiro com arco, painel, caixa, solto no ar e no chão). O papel aparece em folha inteira ou recortado em círculo ou quadrado, curvado e com rugas; 15% dos alvos ficam cortados na borda da imagem e 28% têm um objeto na frente.</li>
+  <li><b>Negativos:</b> 10% das folhas são folhas em branco, com um círculo vermelho ou com outro padrão, e não recebem rótulo; a cena tem ainda folhas brancas soltas e de 3 a 18 objetos, parte deles vermelhos ou listrados. Servem para a rede não aprender que papel branco ou círculo vermelho é alvo.</li>
+  <li><b>Ambiente e luz:</b> 70% das cenas são internas e 30% externas, com materiais procedurais sorteados, de 1 a 4 lâmpadas nas internas, exposição automática e JPEG de qualidade 72 a 95.</li>
+  <li><b>Rótulos:</b> saem da geometria da cena. São projetados na câmera 96 pontos da borda externa do alvo, e a caixa cobre só o círculo, sem a margem da folha, inteira mesmo quando algo tapa parte dele, para o centro continuar certo para a mira. O alvo só é rotulado com pelo menos 30% visível. Os polígonos da segmentação vêm dos mesmos 96 pontos, com cada cena remontada pela semente, sem renderizar de novo.</li>
+  <li><b>Tamanho:</b> 2000 imagens de treino, com 2112 alvos rotulados e 27% das imagens sem alvo, e 400 de validação, com 385 alvos, geradas com sementes diferentes, a cerca de 2 s por imagem na GPU; 231 MB.</li>
+  <li><b>Aproximação da câmera real:</b> os renders saem cerca de 2,3 vezes mais nítidos que a câmera DV20. Em vez de degradar os arquivos, o treino sorteia a cada época uma degradação (imagem mais macia, ruído leve, contraste, cor e compressão JPEG) calibrada com 40 quadros da câmera: a largura das bordas mais nítidas é de 1,75 px na DV20, 1,00 px no render limpo e 2,00 px no render degradado.</li>
+</ul>
+<p><b>Modelos e parâmetros de treino.</b> Três redes saíram do mesmo dataset, todas por fine-tuning dos pesos do COCO no Ultralytics, com o script <code>scripts/alvos/treino/treinar.py</code>. O <code>args.yaml</code> e o <code>results.csv</code> de cada treino estão nas pastas <code>treino_alvo_*</code> de <code>docs/evidencias/tp2/</code> e <code>tp3/</code>.</p>
+<table class="num">
+  <tr><th style="width:25%"></th><th style="width:21%">Detector do robô</th><th style="width:21%">Detector leve</th><th>Segmentação por instância</th></tr>
+  <tr><td>Rede de partida</td><td>YOLOv8s</td><td>YOLOv8n</td><td>YOLOv8n-seg</td></tr>
+  <tr><td>Imagem de entrada</td><td>640 px</td><td>416 px</td><td>416 px</td></tr>
+  <tr><td>Lote (escolhido pela memória da GPU)</td><td>16</td><td>automático</td><td>58</td></tr>
+  <tr><td>Tempo de treino (RTX 4070 Ti SUPER)</td><td>17,6 min</td><td>5,4 min</td><td>11,3 min</td></tr>
+  <tr><td>Melhor época, de 100</td><td>90</td><td>80</td><td>89</td></tr>
+  <tr><td>mAP50 / mAP50-95 na validação</td><td>0,951 / 0,834</td><td>0,893 / 0,731</td><td>caixa 0,890 / 0,739; máscara 0,857 / 0,619</td></tr>
+  <tr><td>Limiar de confiança em uso</td><td>0,5</td><td>0,3</td><td>0,3</td></tr>
+  <tr><td>Onde roda</td><td><code>rastreador_yolo</code>, no PC e na simulação</td><td>perfil do Arduino UNO Q</td><td><code>segmentador_yolo</code></td></tr>
+  <tr><td>Data do treino</td><td>28/09</td><td>23/10</td><td>27/10</td></tr>
+</table>
+<p>Os parâmetros são os mesmos nos três treinos: 100 épocas, com parada antecipada depois de 30 épocas sem melhora (não foi acionada); otimizador AdamW com taxa de aprendizado de 0,002 e momento de 0,9, escolhidos pelo modo automático do Ultralytics; <i>weight decay</i> de 0,0005; 3 épocas de aquecimento; precisão mista; semente 0. Como augmentation: mosaico, desligado nas 10 últimas épocas; espelhamento horizontal em metade das imagens; variação de matiz, saturação e brilho (0,015; 0,7; 0,4); rotação de até 5°, translação de até 10% e escala de até 50%; e a degradação da DV20.</p>
+<div class="duas">
+  <figure style="margin:0"><img src="../evidencias/tp2/treino_alvo_yolov8s_640/val_batch0_pred.jpg" alt="Predições do detector em imagens de validação do dataset sintético"><figcaption>Imagens de validação do dataset sintético com as predições do YOLOv8s (classe e confiança).</figcaption></figure>
+  <figure style="margin:0"><img src="../evidencias/tp2/treino_alvo_yolov8s_640/results.png" alt="Curvas do treino do YOLOv8s"><figcaption>Curvas do treino do YOLOv8s ao longo das 100 épocas: perdas de treino e de validação, precisão, recall e mAP.</figcaption></figure>
+</div>
+<h3>3.2 Uma behavior tree própria por cima do Nav2, com a prova tirada do bag</h3>
+<ul>
+  <li><b>O que escolhi:</b> uma behavior tree escrita em Python (sequência, fallback, uma condição e quatro ações), num nó ROS 2 ticado a cada 0,1 s. Ela recebe o goal por uma action do mesmo tipo da do Nav2; quando o lidar vê um obstáculo a menos de 0,5 m no setor frontal de 60°, cancela o goal no Nav2, espera 2 s com o robô parado e reenvia o mesmo goal.</li>
+  <li><b>O que deixei de lado:</b> pôr a condição dentro da árvore do próprio Nav2, que é um XML do BehaviorTree.CPP e exigiria um plugin em C++. Fora do Nav2, a decisão do projeto fica legível e separada da navegação, e a patrulha fala com a árvore ou direto com o Nav2 trocando só o nome da action.</li>
+  <li><b>Duas escolhas dentro dela:</b> o setor é frontal, e não os 360° do lidar, senão passar ao lado de uma parede já pararia o robô; e o obstáculo que causou uma pausa fica “tratado” até sair do setor, senão um obstáculo fixo prenderia o robô num ciclo de parar e esperar.</li>
+  <li><b>Como sei que funciona:</b> a sessão é gravada em bag, e o nó <code>analise_bag</code> roda sem Gazebo e sem Nav2: refaz sobre o lidar gravado a conta de distância e confere, pela odometria, que cada detecção parou o robô. O estado publicado pela própria árvore só entra como conferência cruzada.</li>
+  <li><b>O que isso custou:</b> há duas árvores no sistema (a do Nav2 e a do projeto), e a missão em si (patrulhar, engajar, tratar falhas) continua em código sequencial na <code>patrulha</code> (seções 6 e 7).</li>
+  <li><b>Onde está:</b> <code>arvore_navegacao.py</code>, <code>analise_bag.py</code>, <code>obstaculo_surpresa.py</code>; <code>docs/decisoes.md</code>, 23/11.</li>
+</ul>
+<h3>3.3 A mira calculada a partir do eixo de tilt, com a distância do lidar</h3>
+<ul>
+  <li><b>O problema:</b> até 30/11 a torre não se movia no simulador; o servidor calculava os ângulos e os publicava para o URDF. Em 04/12 as juntas passaram a ser acionadas no Gazebo pelo <code>ros2_control</code>, e com a torre girando apareceu um erro que a imagem não mostrava: o eixo de tilt fica 9 cm acima e 12 cm atrás da câmera, e o cano, paralelo à linha da câmera ao alvo, cruzava a folha 12 a 13 cm acima do centro. O robô acertava na imagem e errava no mundo.</li>
+  <li><b>O que escolhi:</b> transformar o alvo visto na imagem num ponto no espaço (modelo pinhole e a distância até ele) e calcular pan e tilt da linha que vai do eixo de tilt a esse ponto. A distância vem do lidar: a mediana dos feixes que caem na metade central da caixa da detecção.</li>
+  <li><b>O que deixei de lado:</b> estimar a distância pelo tamanho da caixa, que depende de conhecer o tamanho do alvo; consultar o TF a cada goal, mais um ponto de falha para três números que não mudam (ficaram em parâmetros que repetem o URDF); e esperar dentro do servidor. Ao medir o impacto apareceu um segundo erro, de lado, de 3 a 6 cm: a patrulha engajava no instante em que o robô parava de girar, com o rastreador ainda atrasado. Quem sabe que o robô acabou de parar é a patrulha, e foi ela que ganhou uma espera de 2 s.</li>
+  <li><b>O que isso custou:</b> a distância só é lida porque as folhas cruzam o plano do lidar; os três deslocamentos estão repetidos no <code>params.yaml</code>; a espera é fixa.</li>
+  <li><b>Onde está:</b> <code>servidor_engajar.py</code>, <code>patrulha.py</code>, <code>robo_sniper.gazebo.xacro</code>; <code>docs/decisoes.md</code>, 04/12; resultado na seção 4.1.</li>
+</ul>
+
+<h2>4. Resultados</h2>
+<p>Cada número traz o arquivo de onde saiu. Os gráficos são gerados pelos scripts do repositório a partir dos bags e dos CSVs; as capturas são das execuções descritas. Tudo foi medido em simulação.</p>
+<h3>4.1 A missão: patrulha com engajamento</h3>
+<p>Uma execução da parte do robô do <code>./scripts/reproduzir.sh</code>, sem janelas, numa cópia do repositório sem <code>build</code>, <code>install</code> nem <code>log</code>: cinco postos, três deles postos de tiro, um caixote que não está no mapa e uma caixa que aparece na frente do robô. A mesma missão foi medida em três datas:</p>
+<table class="num">
+  <tr><th style="width:25%">Medida</th><th style="width:13%">TP4 (23/11)</th><th style="width:13%">TP5 (30/11)</th><th style="width:17%">Final (04/12), torre no Gazebo</th><th>De onde saiu</th></tr>
+  <tr><td>Postos alcançados / disparos</td><td>5 de 5 / 3 de 3</td><td>5 de 5 / 3 de 3</td><td><b>5 de 5 / 3 de 3</b></td><td rowspan="5"><code>validacao.txt</code> e <code>patrulha.csv</code>, gerados pelo <code>analise_bag</code> e pela <code>patrulha</code>, em <code>docs/evidencias/tp4/</code> e <code>docs/evidencias/tp5/robo/</code>; a coluna de 04/12 está em <code>docs/evidencias/tp5/robo/torre_gazebo.txt</code></td></tr>
+  <tr><td>Percurso e duração da patrulha</td><td>9,45 m em 80 s</td><td>9,65 m em 82 s</td><td>9,73 m em 88 s</td></tr>
+  <tr><td>Erro do AMCL contra a pose real (médio / máximo)</td><td>6,3 / 9,9 cm</td><td>6,8 / 10,7 cm</td><td>6,1 / 10,3 cm</td></tr>
+  <tr><td>Pausa diante da caixa: parou em / ficou parado</td><td>0,19 s / 2,14 s</td><td>0,23 s / 2,07 s</td><td>0,25 s / 2,21 s</td></tr>
+  <tr><td>Tempo até o disparo nos três postos de tiro</td><td>1,1; 0,5; 0,7 s</td><td>1,1; 0,5; 0,8 s</td><td>0,9; 0,5; 0,6 s</td></tr>
+  <tr><td>Distância do impacto ao centro do alvo</td><td>não medida</td><td>não medida</td><td><b>0,2; 0,5; 0,5 cm</b></td><td><code>torre_gazebo.txt</code> (item 3) e <code>mira_impacto.png</code></td></tr>
+</table>
+<p>Os 6 s a mais da última coluna são as três esperas de 2 s antes de engajar. O robô chega aos postos com erro de 0,15 a 0,29 m e de 5° a 9°: o controlador para de andar a 0,12 m do ponto, e a esteira ainda desloca o centro do robô ao girar no lugar para a orientação final. A torre absorve esse erro, porque mira pelo que a câmera vê. A validação offline exige ao menos uma pausa, todas com 2 s ou mais, e todos os postos alcançados; nas três datas o resultado foi APROVADO.</p>
+<p><b>Com odometria de encoder (04/12).</b> As três colunas acima foram medidas com a pose real do simulador no <code>/odom</code>. O retorno do TP4 pediu uma odometria com erro, e desde 04/12 a navegação usa a de encoder do plugin das esteiras: a integração da rotação das rodas, que escorregam quando o robô gira. A pose real passou a sair à parte, só para medir. A mesma patrulha, no mesmo código, com as duas fontes:</p>
+<table class="num">
+  <tr><th style="width:37%">Medida</th><th style="width:15%">Odometria real</th><th style="width:18%">Odometria de encoder</th><th>De onde saiu</th></tr>
+  <tr><td>Postos alcançados / disparos</td><td>5 de 5 / 3 de 3</td><td><b>5 de 5 / 3 de 3</b></td><td rowspan="6"><code>validacao.txt</code> e <code>patrulha.csv</code> em <code>docs/evidencias/tp5/robo/odometria_encoder/</code> e, para a odometria real, na subpasta <code>odometria_real/</code></td></tr>
+  <tr><td>Erro do <code>/odom</code> contra a pose real (médio / máximo)</td><td>0 / 0 m</td><td>0,92 / 1,43 m</td></tr>
+  <tr><td>Giro somado: indicado pelas rodas / feito pelo robô</td><td>1011° / 1009°</td><td>1416° / 1191°</td></tr>
+  <tr><td>Erro do AMCL contra a pose real (médio / máximo)</td><td>6,4 / 9,7 cm</td><td><b>7,2 / 13,4 cm</b></td></tr>
+  <tr><td>Erro de orientação do AMCL (médio / máximo)</td><td>0,4° / 1,2°</td><td><b>2,9° / 7,0°</b></td></tr>
+  <tr><td>Duração da patrulha / do trecho da caixa surpresa</td><td>85 s / 16,1 s</td><td>96 s / 26,1 s</td></tr>
+</table>
+<p>As rodas indicam 19% mais giro do que o robô faz, e o <code>/odom</code> sem correção termina a patrulha a 1,4 m da pose real. O AMCL absorve esse erro no TF <code>map → odom</code>: em posição a estimativa quase não muda; em orientação ela piora de 0,4° para 2,9° em média, com picos de 7° nos giros. O erro de chegada aos postos (0,10 a 0,26 m) e o tempo até o disparo (0,9; 0,7 e 0,6 s) ficaram na mesma faixa. O que a odometria com erro quebrou foi o controlador local, e não a localização: com os parâmetros do TP5, o trecho da caixa surpresa levou 41,6 s e 83,2 s, em vez de 17 a 18 s. Os bags mostraram três causas: a correção do AMCL chegava pelo TF com 1 s de atraso; o Rotation Shim entregava o robô ao DWB ainda apontado para a caixa; e, perto do posto, o DWB recortava o plano para um pedaço que ficava atrás do robô. Com três parâmetros do <code>nav2.yaml</code> ajustados, esse trecho levou de 17,3 a 26,1 s em quatro rodadas (<code>docs/decisoes.md</code>, 04/12).</p>
+<figure>
+  <img src="../evidencias/tp5/robo/odometria_encoder/odometria_x_amcl.png" alt="Erro da odometria e do AMCL contra a pose real, no tempo">
+  <figcaption>Erro contra a pose real ao longo da patrulha de 04/12 com odometria de encoder, gerado do bag pelo <code>analise_bag</code>: a odometria das esteiras acumula o escorregamento (até 1,43 m e 31°), e a estimativa do AMCL fica em 7,2 cm e 2,9° em média.</figcaption>
+</figure>
+<div class="duas">
+  <figure style="margin:0"><img src="../evidencias/tp5/robo/odometria_encoder/trajetoria.png" alt="Trajetória da patrulha gerada do bag"><figcaption>Trajetória gerada do bag de 04/12 (odometria de encoder) pelo <code>analise_bag</code>: pose real, odometria sem correção (pontilhada) e estimativa do AMCL sobre o mapa, os cinco postos, a pausa e os obstáculos fora do mapa.</figcaption></figure>
+  <figure style="margin:0"><img src="../evidencias/tp5/robo/gazebo_torre_posto_alvo_2_engajando.jpg" alt="Gazebo: torre apontada para o alvo no posto de tiro"><figcaption>Gazebo, 04/12: o robô num posto de tiro com a torre girada para a folha do alvo durante o engajamento.</figcaption></figure>
+</div>
+<figure class="larga">
+  <img src="../evidencias/tp5/robo/mira_impacto.png" alt="Ponto em que a linha do cano cruza a folha do alvo, antes e depois da correção da mira">
+  <figcaption>Ponto em que a linha do cano cruza a folha em cada disparo da patrulha (04/12): com a câmera e a torre tratadas como um ponto só (13,0; 13,0 e 12,0 cm do centro), com a mira a partir do eixo de tilt (3,3; 5,5 e 5,2 cm) e com a espera antes de engajar (0,2; 0,5 e 0,5 cm). A medida vem de um nó de teste que não usa a conta do servidor: a pose do cano sai do TF do simulador e é comparada com a posição das folhas no mundo.</figcaption>
+</figure>
+<div class="duas">
+  <figure style="margin:0"><img src="../evidencias/tp4/pausa_obstaculo.png" alt="Pausa diante do obstáculo, do bag"><figcaption>Bag de 23/11 reproduzido offline: a distância frontal do lidar cruza 0,5 m, a velocidade vai a zero por 2,14 s e a árvore publica NAVEGANDO → PAUSADO → NAVEGANDO.</figcaption></figure>
+  <figure style="margin:0"><img src="../evidencias/tp4/rviz_1_desvio_caixote.jpg" alt="RViz: costmaps e plano contornando o caixote"><figcaption>RViz, 23/11: costmaps, o plano do Nav2 contornando o caixote que só o lidar vê, a rota da patrulha e as partículas do AMCL.</figcaption></figure>
+</div>
+
+<h3>4.2 Percepção e comunicação</h3>
+<table>
+  <tr><th style="width:27%">Resultado</th><th>Número</th><th style="width:32%">De onde saiu</th></tr>
+  <tr><td>Detector de alvos (YOLOv8s, 640 px)</td><td>mAP50 de 0,951 e mAP50-95 de 0,834 na validação sintética (400 imagens), na época 90 de 100</td><td><code>docs/evidencias/tp2/treino_alvo_yolov8s_640/results.csv</code></td></tr>
+  <tr><td>Detector no vídeo de teste do robô</td><td>os 5 alvos visíveis, com confiança de 0,72 ou mais (mediana 0,93); cerca de 54 ms por quadro na CPU</td><td><code>docs/evidencias/tp2/reproduzir_saida.txt</code></td></tr>
+  <tr><td>Filtro de Kalman</td><td>trilha 72% mais lisa (segunda diferença do centro), com cerca de 5 px de atraso</td><td>calibração sobre as trilhas do vídeo; <code>docs/decisoes.md</code>, 28/09</td></tr>
+  <tr><td>Action de engajamento, no vídeo</td><td>DISPARO em 0,9 s, com o erro caindo de 59,6 para 1,5 px em 10 feedbacks; goal cancelado aos 2,0 s devolve as métricas parciais; goal com a arma desarmada é rejeitado</td><td><code>docs/evidencias/tp2/reproduzir_saida.txt</code> e <code>engajamentos.csv</code></td></tr>
+  <tr><td>Segmentação por instância (YOLOv8n-seg, 416 px)</td><td>caixa: mAP50 de 0,890; máscara: mAP50 de 0,857 e mAP50-95 de 0,619, na validação sintética; 25 ms por quadro na CPU</td><td><code>docs/evidencias/tp3/treino_alvo_yolov8n_seg_416/results.csv</code>; relatório do TP3</td></tr>
+  <tr><td>Visão clássica (TP1)</td><td>segmentação por cor em todos os quadros (24 de 24 fps em 720p); rostos com Haar, ORB e HOG em cerca de 7 ms por quadro</td><td>relatório do TP1; execução de 04/12 em <code>docs/evidencias/tp1/</code></td></tr>
+  <tr><td>Fast-DDS e imagens grandes (TP1)</td><td>com o segmento padrão de 512 kB chegavam de 4 a 6 dos 24 quadros por segundo; com 32 MB, 24 de 24</td><td>relatório do TP1; <code>config/fastdds_profile.xml</code></td></tr>
+  <tr><td>Chegada dos quadros da câmera (04/12)</td><td>18 001 de 18 001 quadros em 600 s a 30 fps (e 4501 de 4501 em 150 s); maior intervalo entre dois quadros de 44 ms</td><td><code>docs/evidencias/tp2/quadros_camera.txt</code></td></tr>
+</table>
+<div class="tres">
+  <figure style="margin:0"><img src="../evidencias/tp2/rastreamento_yolo_kalman.jpg" alt="Rastreamento dos alvos"><figcaption>Rastreamento no vídeo de teste: caixa, id e confiança; trilha branca do detector e colorida do Kalman.</figcaption></figure>
+  <figure style="margin:0"><img src="../evidencias/tp3/gazebo_segmented.jpg" alt="Segmentação por instância no Gazebo"><figcaption>Segmentação por instância na câmera do Gazebo: uma máscara por alvo.</figcaption></figure>
+  <figure style="margin:0"><img src="../evidencias/tp2/mira_estados.jpg" alt="Estados da mira"><figcaption>A mira em MIRANDO → TRAVADO → DISPARO; a barra é o progresso do feedback.</figcaption></figure>
+</div>
+
+<h3>4.3 Mapa, TF e taxas</h3>
+<table>
+  <tr><th style="width:27%">Resultado</th><th>Número</th><th style="width:32%">De onde saiu</th></tr>
+  <tr><td>Mapa do SLAM Toolbox</td><td>119 × 120 células de 5 cm; 717 ocupadas e 13 563 livres; sala, pilar, caixas, muro e postes dos alvos reconhecíveis</td><td><code>docs/evidencias/tp3/mapa_tp3.pgm</code>, <code>.yaml</code> e <code>.png</code></td></tr>
+  <tr><td>Árvore de TF</td><td>17 frames numa só árvore, de <code>map</code> ao emissor da torre</td><td><code>docs/evidencias/tp3/frames_tp3.pdf</code></td></tr>
+  <tr><td>Taxas no bringup</td><td><code>/scan</code> 10,0 Hz · câmera 15,0 Hz · <code>/odom</code> 29 Hz · <code>/tf</code> 50 Hz · detecções 5,1 Hz</td><td><code>ros2 topic hz</code>; relatório do TP3</td></tr>
+  <tr><td>Localização</td><td>erro do AMCL de 6 a 7 cm em média com a pose real como odometria e de 7,2 cm com a odometria de encoder (04/12), giros incluídos; o modelo de movimento é o omnidirecional (a esteira escorrega de lado ao girar)</td><td>seção 4.1; <code>docs/decisoes.md</code>, 23/11 e 04/12</td></tr>
+</table>
+
+<h3 style="break-before: page">4.4 Estudos fora do robô</h3>
+<table>
+  <tr><th style="width:27%">Estudo</th><th>Número</th><th style="width:32%">De onde saiu</th></tr>
+  <tr><td>Faixas no MetaDrive (HSV, Canny, Hough e ajuste de grau 2 na vista de cima)</td><td>as duas linhas da faixa em 300 de 300 quadros; erro mediano de 1,4 px à esquerda e 0,9 px à direita; percentil 90 de 3,3 px e 3,5 px (só nas curvas, 5,1 px e 4,4 px). No TP4, com a reta na imagem: 260 de 300 quadros e percentil 90 de 75 px à esquerda (<code>faixas_grau2_resumo.json</code> e <code>faixas_resumo.json</code>)</td><td rowspan="3"><code>docs/evidencias/tp4/extras/</code></td></tr>
+  <tr><td>Formas de placas (Hough Circle e Harris)</td><td>275 de 297 formas certas (92,6%); 100% com raio aparente a partir de 15 px</td></tr>
+  <tr><td>CNN de estados da via</td><td>acurácia no teste de 0,827 sem augmentation e 0,880 com; no teste perturbado, 0,640 e 0,827</td></tr>
+  <tr><td>MoveIt 2 no braço Panda</td><td>60 de 60 trechos planejados e executados, 30 deles com o anteparo no caminho; pick-and-place de 3 de 3 peças; pose dentro do anteparo recusada</td><td><code>docs/evidencias/tp5/moveit/</code></td></tr>
+  <tr><td>Drone PX4</td><td>4 de 4 waypoints com erro de até 8 cm, 49,8 m em 63 s, um desvio disparado pela câmera de profundidade a 3,97 m do muro; sem o desvio, o drone bate</td><td><code>docs/evidencias/tp5/drone/resumo_voo.txt</code></td></tr>
+  <tr><td>PID × Behavioral Cloning (MetaDrive)</td><td>10 de 10 rotas para os dois, sem colisão; erro lateral de 0,038 m no PID e 0,084 m no BC; volante parado: 0 de 10</td><td><code>docs/evidencias/tp5/conducao/</code> e <code>comparativo.md</code></td></tr>
+  <tr><td>PPO (highway-env, 300 mil passos)</td><td>9 de 10 episódios concluídos (36 de 50); a linha de base que não decide conclui 1 de 10 (4 de 50)</td><td><code>docs/evidencias/tp5/ppo/</code></td></tr>
+</table>
+<p>A análise das três formas de controle (o que cada uma vê, o que custou e onde quebra) está na seção 6 do relatório do TP5. O essencial: PID e BC não se separam pelas medidas do enunciado em 10 episódios, só pelo erro lateral; o PPO se separa das linhas de base, mas ainda bate em 28% dos 50 episódios; e PID/BC e PPO estão em simuladores diferentes, de modo que nenhum número os ordena entre si.</p>
+
+<h2>5. As cinco competências no projeto</h2>
+<table>
+  <tr><th style="width:23%">Competência</th><th>O essencial</th><th style="width:38%">Onde aparece</th></tr>
+  <tr><td>1. Sistemas perceptivos básicos com ROS 2 e OpenCV</td><td>Nós que trocam imagens por tópicos e respondem a serviços; a imagem passa por HSV, limiar por faixa de cor, morfologia e contornos; rostos por cascata de Haar, com ORB e HOG como features.</td><td><code>camera_publisher</code>, <code>color_segmenter</code>, <code>face_features</code>, <code>projeto_bloco.launch.py</code>; <code>docs/evidencias/tp1/</code>. Não participa da missão do robô (seção 7).</td></tr>
+  <tr><td>2. Interfaces avançadas, detecção e rastreamento</td><td>Mensagens, serviços e uma action próprios; a action aceita ou rejeita o goal, dá feedback, pode ser cancelada e devolve métricas; parâmetros trocados em execução; detector de rede neural com rastreamento.</td><td><code>projeto_bloco_interfaces</code>, <code>rastreador_yolo</code>, <code>filtro_kalman</code>, <code>servidor_engajar</code>, <code>cliente_engajar</code>; <code>docs/evidencias/tp2/</code>.</td></tr>
+  <tr><td>3. Launch files, TF e URDF, SLAM e percepção veicular</td><td>Um launch que sobe tudo na ordem certa; a descrição do robô gera a árvore de TF; o SLAM constrói o mapa e corrige a deriva da odometria; segmentação dos alvos; como os sensores de um veículo chegam ao computador (CAN, Ethernet).</td><td><code>bringup.launch.py</code>, <code>robo_sniper.urdf.xacro</code>, <code>config/slam.yaml</code>, <code>segmentador_yolo</code>; relatório do TP3, seção 4; <code>docs/evidencias/tp3/</code>.</td></tr>
+  <tr><td>4. Navegação 2D com Nav2 e percepção veicular com CNNs</td><td>Localizar-se no mapa, planejar, seguir o caminho e desviar; uma behavior tree decide por cima; o bag prova o comportamento; faixas, formas e uma CNN treinada e avaliada com e sem augmentation.</td><td><code>navegacao.launch.py</code>, <code>config/nav2.yaml</code>, <code>arvore_navegacao</code>, <code>patrulha</code>, <code>analise_bag</code>; pacote <code>tp4_extras</code>; <code>docs/evidencias/tp4/</code>.</td></tr>
+  <tr><td>5. Integração, MoveIt 2, Behavioral Cloning e PPO</td><td>As camadas juntas num sistema que cumpre a missão sem intervenção; planejamento com colisão e cinemática inversa num braço; clonar um piloto e treinar por reforço, comparados com um controle clássico.</td><td>seção 4.1; pacote <code>tp5_extras</code>; <code>docs/evidencias/tp5/</code>.</td></tr>
+</table>
+<p><b>Três pontos da avaliação em que o projeto atende por outro caminho, ou só em parte:</b></p>
+<ul>
+  <li><b>Rastreamento:</b> o projeto não usa nenhum algoritmo de rastreamento do OpenCV. Os ids vêm do ByteTrack, que acompanha o detector, e a suavização e a previsão vêm de um filtro de Kalman escrito para o projeto. Escrever o filtro permitiu calibrar os ruídos nas trilhas do próprio vídeo e usar a velocidade estimada como antecipação na mira.</li>
+  <li><b>Segmentação semântica:</b> o que o projeto tem é segmentação por <b>instância</b>: cada alvo recebe a sua máscara. A semântica dá uma classe a cada pixel, sem separar um objeto do outro; a de instância separa. O <code>segmentador_yolo</code> entrega as duas leituras: em <code>/vision/segmented</code> as máscaras são pintadas por classe, e em <code>/vision/segmentacao</code> sai uma entrada por instância. Com uma classe só, o mapa semântico é a união das máscaras.</li>
+  <li><b>Transformação de perspectiva:</b> existe só nas faixas do <code>tp4_extras</code>, desde 04/12: os segmentos do Hough são levados à vista de cima por uma homografia e ajustados com um polinômio de grau 2 (seção 6). Na cena do robô não há nenhuma (seção 7).</li>
+</ul>
+
+<h3>5.1 Aplicação de demonstração: uma opção por pergunta</h3>
+<p>Para ver tudo o que foi feito no Projeto de Bloco de forma mais intuitiva, o repositório traz uma aplicação de terminal, <code>scripts/menu.py</code>, escrita só com a biblioteca padrão do Python. Ela tem uma opção para cada uma das 20 perguntas das cinco competências (1.1 a 5.4) e onze opções para os itens dos TPs 4 e 5 fora do robô (e1 a e11). A demonstração da entrega final é feita ao vivo com ela.</p>
+<pre>python3 scripts/menu.py            # menu interativo
+python3 scripts/menu.py --listar   # lista as opções, o que cada uma abre e a duração
+python3 scripts/menu.py 3.1 e7     # roda só essas opções, em sequência</pre>
+<p>Ao escolher uma opção, o menu mostra a pergunta da rubrica, o que vai abrir e a duração. Depois sobe o launch que responde à pergunta, com as janelas abertas (Gazebo, RViz2, janelas do OpenCV, <code>rqt_graph</code>), roda no terminal os comandos que mostram o que a pergunta pede (<code>ros2 topic</code>, <code>service</code>, <code>action</code>, <code>param</code>, <code>tf2</code>) e deixa o sistema no ar até o Enter. As opções 4.2 e 5.1 e as dos extras chamam os scripts <code>reproduzir*.sh</code> e abrem no fim as figuras geradas. Ctrl+C interrompe a opção e volta ao menu, que encerra tudo o que ela subiu. No menu, <code>c</code> recompila o workspace, <code>k</code> encerra sobras de simulação e <code>q</code> sai. O log completo de cada launch fica em <code>ros2_ws/log/menu/&lt;opção&gt;/launch.log</code>.</p>
+<table style="break-before: page">
+  <thead><tr><th style="width:7%">Opção</th><th style="width:31%">O que demonstra</th><th>O que abre</th><th style="width:16%">Duração</th></tr></thead>
+  <tr><td colspan="4" style="background: var(--cinza)"><b>Competência 1:</b> Sistemas robóticos perceptivos básicos com ROS 2 e OpenCV (TP1)</td></tr>
+  <tr><td>1.1</td><td>Ambiente ROS 2 e arquitetura (nós, tópicos, serviços, middleware)</td><td><code>projeto_bloco.launch.py</code>: janelas do OpenCV (segmentado, mascara, rostos) e rqt_graph</td><td>até o Enter</td></tr>
+  <tr><td>1.2</td><td>Sensores, atuadores e componentes, com os tópicos padrão</td><td><code>gazebo.launch.py</code>: Gazebo e RViz2 (lidar e câmera); o robô gira e a torre se move</td><td>até o Enter</td></tr>
+  <tr><td>1.3</td><td>Publisher/Subscriber e Client/Server</td><td><code>projeto_bloco.launch.py</code>: janelas do OpenCV; no terminal, o tópico da câmera e os serviços</td><td>até o Enter</td></tr>
+  <tr><td>1.4</td><td>OpenCV: vídeo, espaços de cor, faces e características</td><td><code>projeto_bloco.launch.py</code>: janelas segmentado, mascara (HSV) e rostos (Haar, ORB, HOG)</td><td>até o Enter</td></tr>
+  <tr><td colspan="4" style="background: var(--cinza)"><b>Competência 2:</b> Interfaces avançadas em ROS 2, detecção e rastreamento com redes neurais (TP2)</td></tr>
+  <tr><td>2.1</td><td>Interfaces .msg/.srv e action com feedback e cancelamento</td><td><code>tp2.launch.py</code>: janelas rastreamento e mira, RViz2 com a torre; action pelo terminal</td><td>cerca de 1 min + Enter</td></tr>
+  <tr><td>2.2</td><td>Parâmetros dinâmicos e URDF (links, joints, sensores)</td><td>parte 1: <code>display.launch.py</code> (RViz2 e sliders); parte 2: <code>tp2.launch.py</code> e ros2 param</td><td>cerca de 3 min</td></tr>
+  <tr><td>2.3</td><td>Detector com aprendizado de máquina e rastreamento</td><td><code>tp2.launch.py</code>: janela rastreamento (caixas, ids e velocidade) e mira</td><td>até o Enter</td></tr>
+  <tr><td>2.4</td><td>Redes treinadas e detecção em tempo real</td><td><code>tp2.launch.py</code>: detecção ao vivo, taxa medida e as curvas do treino do YOLOv8s</td><td>até o Enter</td></tr>
+  <tr><td colspan="4" style="background: var(--cinza)"><b>Competência 3:</b> Localização, mapeamento (SLAM) e percepção veicular com launch files (TP3)</td></tr>
+  <tr><td>3.1</td><td>Launch file que orquestra simulação, nós, parâmetros e visualização</td><td><code>bringup.launch.py</code>: Gazebo, RViz2 (mapa, lidar, TF, imagens), SLAM, percepção e piloto</td><td>até o Enter (rota de ~1,5 min)</td></tr>
+  <tr><td>3.2</td><td>TFs e modelo cinemático (URDF) dando suporte ao SLAM</td><td><code>bringup.launch.py</code>: Gazebo e RViz2 (TF e mapa); a árvore de TF aberta numa janela</td><td>até o Enter</td></tr>
+  <tr><td>3.3</td><td>Segmentação semântica e por instância</td><td><code>bringup.launch.py</code> com o robô parado diante dos alvos: janela segmentacao, Gazebo e RViz2</td><td>até o Enter</td></tr>
+  <tr><td>3.4</td><td>Protocolos veiculares, sensores automotivos e OpenCV veicular</td><td>diagrama da arquitetura veicular; o carro na via e as placas ao vivo no MetaDrive</td><td>cerca de 1 min</td></tr>
+  <tr><td colspan="4" style="background: var(--cinza)"><b>Competência 4:</b> Navegação autônoma 2D e percepção veicular com OpenCV e CNNs (TP4)</td></tr>
+  <tr><td>4.1</td><td>Simulação, TFs e decisão por behavior tree</td><td><code>navegacao.launch.py</code>: Gazebo e RViz2; patrulha com Nav2, pausa da árvore diante da caixa</td><td>cerca de 3,5 min</td></tr>
+  <tr><td>4.2</td><td>Câmera e lidar no pipeline, navegação 2D e registro em bag</td><td><code>reproduzir_tp4.sh</code>: patrulha com janelas, ros2 bag record, validação offline e gráficos</td><td>cerca de 4 min</td></tr>
+  <tr><td>4.3</td><td>Faixas: cor, bordas, perspectiva e filtragem</td><td>o carro na via e as faixas ao vivo no MetaDrive; figura das etapas (HSV, Canny, Hough, vista de cima)</td><td>cerca de 1 min</td></tr>
+  <tr><td>4.4</td><td>Data augmentation e arquitetura da CNN</td><td>treino da CNN de estados da via com e sem augmentation; amostras do dataset e curvas</td><td>1 a 4 min (mais ~6,5 min se o dataset ainda não foi coletado)</td></tr>
+  <tr style="break-before: page"><td colspan="4" style="background: var(--cinza)"><b>Competência 5:</b> Sistema completo: simulação avançada, Behavioral Cloning e reforço (TP5)</td></tr>
+  <tr><td>5.1</td><td>Simulação final do projeto: TFs e behavior tree</td><td><code>reproduzir.sh</code> (parte do robô): Gazebo, RViz2, rastreamento e mira; bag, validação e gráficos</td><td>cerca de 4 min</td></tr>
+  <tr><td>5.2</td><td>Câmera de profundidade em simulação avançada (drone PX4), navegação e bag</td><td><code>drone.launch.py</code>: Gazebo com o drone, prévia da câmera de profundidade, bag e gráficos</td><td>cerca de 2 min</td></tr>
+  <tr><td>5.3</td><td>Faixas no pipeline veicular: cor, bordas e transformações geométricas</td><td>o carro na via e as faixas ao vivo no MetaDrive; comparação reta × curva na vista de cima</td><td>cerca de 1 min</td></tr>
+  <tr><td>5.4</td><td>Workflow de Deep Learning: Behavioral Cloning dirigindo</td><td>MetaDrive com a janela do simulador: a CNN dirige; histograma das ações e curvas do treino</td><td>cerca de 2 min</td></tr>
+  <tr><td colspan="4" style="background: var(--cinza)"><b>Extras:</b> itens dos TPs 4 e 5 fora do robô (pacotes tp4_extras e tp5_extras)</td></tr>
+  <tr><td>e1</td><td>TP4: detecção de faixas (HSV, Canny, Hough, vista de cima)</td><td><code>reproduzir_tp4_extras.sh</code> faixas: o carro na via e a detecção ao vivo; figuras no fim</td><td>menos de 1 min</td></tr>
+  <tr><td>e2</td><td>TP4: placas com Hough Circle e Harris Corner</td><td><code>reproduzir_tp4_extras.sh</code> formas: o carro na via e as placas ao vivo; figura no fim</td><td>menos de 1 min</td></tr>
+  <tr><td>e3</td><td>TP4: coleta do dataset de estados da via (500 quadros)</td><td><code>reproduzir_tp4_extras.sh</code> dataset; amostras no fim</td><td>cerca de 6,5 min</td></tr>
+  <tr><td>e4</td><td>TP4: CNN com e sem data augmentation</td><td><code>reproduzir_tp4_extras.sh</code> cnn; curvas no fim</td><td>1 a 4 min (+ a coleta, se faltar)</td></tr>
+  <tr><td>e5</td><td>TP4: todos os itens acima</td><td><code>reproduzir_tp4_extras.sh</code>: as quatro etapas, com o carro na via nas duas primeiras</td><td>cerca de 10 min</td></tr>
+  <tr><td>e6</td><td>TP5: MoveIt 2, pick-and-place com o braço Panda</td><td><code>manipulador.launch.py</code> com o RViz2: poses destino e pick-and-place desviando do anteparo</td><td>cerca de 3,5 min</td></tr>
+  <tr><td>e7</td><td>TP5: drone PX4 com desvio pela câmera de profundidade</td><td><code>drone.launch.py</code>: Gazebo, prévia da profundidade, bag e gráficos do voo</td><td>cerca de 2 min</td></tr>
+  <tr><td>e8</td><td>TP5: PID × Behavioral Cloning no MetaDrive</td><td><code>reproduzir_tp5_extras.sh</code> conducao; figuras no fim</td><td>cerca de 7 min</td></tr>
+  <tr><td>e9</td><td>TP5: PPO (Stable Baselines3) no highway-env</td><td><code>reproduzir_tp5_extras.sh</code> ppo; curva no fim</td><td>avaliação: 1 a 2 min; sem modelo salvo, treina antes (~19 min)</td></tr>
+  <tr><td>e10</td><td>TP5: comparativo PID × BC × PPO</td><td><code>reproduzir_tp5_extras.sh</code> comparar; gráfico de barras no fim</td><td>segundos</td></tr>
+  <tr><td>e11</td><td>TP5: todos os itens acima</td><td><code>reproduzir_tp5_extras.sh</code></td><td>cerca de 31 min</td></tr>
+</table>
+
+<h2>6. Evolução e retornos incorporados</h2>
+<p>Os retornos são os do professor para o TP1, o TP2, o TP3 e o TP4; o TP5 não teve retorno até esta entrega. As linhas de cima são o que mudou; as de baixo, o que não mudou, com o motivo.</p>
+<table>
+  <tr><th style="width:30%">O que foi apontado</th><th>O que mudei</th><th style="width:27%">Onde está</th></tr>
+  <tr><td>A aplicação descrita como “conflito armado e criação de memes” (TP1 a TP4)</td><td>A aplicação passou a ser a competição de tiro esportivo/robótico, com usuário, classe percebida, forma de medir e trilha simulada.</td><td><code>PROJETO.md</code> (“Aplicação prática”), <code>README.md</code></td></tr>
+  <tr><td>Segmentar o objeto do domínio em vez da bola azul e das pessoas; definir as classes (TP1)</td><td>Detector treinado para a classe <code>alvo</code> no TP2 e segmentação por instância no TP3.</td><td><code>rastreador_yolo</code>, <code>segmentador_yolo</code>, <code>projeto_bloco/modelos/</code></td></tr>
+  <tr><td>Evidências do TP1: <code>ros2 doctor</code>, o workspace compilando e as janelas em execução (TP1)</td><td>Geradas em 04/12, com os nós do TP1 como estão na entrega final.</td><td><code>docs/evidencias/tp1/</code></td></tr>
+  <tr><td>Capturas do servidor e do cliente em dois terminais e do RViz com o URDF (TP2)</td><td>Feitas em 04/12.</td><td><code>docs/evidencias/tp2/terminais_servidor_cliente.png</code> e <code>rviz_urdf.jpg</code></td></tr>
+  <tr><td>Trazer ao repositório o gerador do dataset, os labels de segmentação e a configuração dos treinos (TP2 e TP3)</td><td>Gerador, datasets, scripts de treino e o <code>args.yaml</code> de cada treino estão no repositório; uma época de cada treino foi rodada a partir dele.</td><td><code>scripts/alvos/</code>, <code>datasets/</code>, <code>docs/evidencias/tp2/</code> e <code>tp3/</code> (<code>treino_alvo_*</code>)</td></tr>
+  <tr><td>Investigar a perda periódica de quadros da câmera, de 2,5 s a cada 34 s (TP2)</td><td>Medido de novo em 04/12 com o perfil atual do Fast-DDS: a perda não se repetiu (seção 4.2). Não testei QoS <i>reliable</i> nem outro DDS, porque não havia perda para comparar; a causa da perda de setembro não foi isolada.</td><td><code>docs/decisoes.md</code> (04/12), <code>docs/evidencias/tp2/quadros_camera.txt</code></td></tr>
+  <tr><td>Preencher o diário, as decisões e os metadados do README (TP1, TP3 e TP4)</td><td>Diário e decisões em uso desde o TP2; metadados e tabela de status preenchidos para as entregas já feitas.</td><td><code>docs/diario.md</code>, <code>docs/decisoes.md</code>, <code>README.md</code></td></tr>
+  <tr><td>Torre acionada no Gazebo com <code>ros2_control</code> (TP3 e TP4)</td><td>Feita em 04/12, e a mira foi corrigida com o que a torre girando mostrou (seção 3.3).</td><td><code>robo_sniper.gazebo.xacro</code>, <code>servidor_engajar.py</code>, <code>docs/evidencias/tp5/robo/torre_gazebo.txt</code></td></tr>
+  <tr><td>Criar a tag <code>tp4</code> no commit da entrega (TP4)</td><td>Criada no commit <code>616a123</code>, o mesmo da branch <code>entrega-tp4</code>.</td><td>tag <code>tp4</code></td></tr>
+  <tr><td>Navegar com odometria com ruído ou escorregamento, e não com a pose real do simulador, e mostrar o que o AMCL faz com isso (TP4)</td><td>Feito em 04/12. O <code>/odom</code> da navegação passou a ser a odometria de encoder do plugin das esteiras; a pose real sai à parte, só para medir. A odometria erra 0,92 m em média, e o AMCL fica a 7,2 cm e 2,9° da pose real (6,4 cm e 0,4° com a odometria real). Três parâmetros do Nav2 mudaram para o controlador local voltar a andar perto da caixa surpresa (seção 4.1).</td><td><code>robo_sniper.gazebo.xacro</code>, <code>navegacao.launch.py</code>, <code>analise_bag.py</code>, <code>config/nav2.yaml</code>; <code>docs/evidencias/tp5/robo/odometria_encoder/</code></td></tr>
+  <tr><td>Faixas: vista de cima antes do Hough ou ajuste polinomial, com o percentil 90 medido de novo (TP4)</td><td>Feito em 04/12. Os segmentos do Hough são levados à vista de cima por uma homografia (quatro pontos do chão) e cada linha é ajustada com um polinômio de grau 2, em metros; as duas linhas da faixa passaram a ser escolhidas no chão. Nos mesmos 300 quadros, o percentil 90 caiu de 75 px para 3,3 px à esquerda e de 15 px para 3,5 px à direita (só nas curvas, 5,1 px e 4,4 px), e a faixa completa passou de 260 para 300 quadros. Foram precisas as duas mudanças: só com o grau 2, a esquerda ficou em 77 px, porque nas curvas a reta extrapolada fazia a escolha cair na linha da faixa vizinha; só com a escolha no chão e a reta, ficam 16 px à esquerda e 83 px à direita.</td><td><code>tp4_extras/deteccao_faixas.py</code>; <code>docs/evidencias/tp4/extras/</code> (<code>faixas_grau2_*</code>); <code>docs/decisoes.md</code> (04/12)</td></tr>
+  <tr><td>Migrar para o Gazebo Harmonic ou manter a justificativa atualizada (TP3)</td><td>Não migrei. A justificativa foi atualizada: os plugins do robô, a torre com <code>gazebo_ros2_control</code>, os mundos, o drone do PX4 e todas as medições dependem do Gazebo Classic.</td><td><code>docs/decisoes.md</code> (04/12)</td></tr>
+  <tr><td>A missão inteira numa única behavior tree: patrulhar, engajar, tratar goal abortado e alvo não encontrado (TP4)</td><td>Não mudei: não houve tempo. O tratamento existe, em código sequencial: o goal abortado é enviado de novo uma vez e depois o posto é pulado; o posto sem disparo é registrado como <code>sem_disparo</code>.</td><td><code>patrulha.py</code>; seção 8</td></tr>
+  <tr><td>Um nó de visão clássica com OpenCV sobre a cena do próprio robô, no bringup (TP3)</td><td>Não mudei: não houve tempo. A visão clássica do projeto está no pipeline do TP1 e no <code>tp4_extras</code>, fora da missão do robô.</td><td>seções 7 e 8</td></tr>
+  <tr><td>Validar o detector com fotos reais do alvo (pendência declarada no TP3)</td><td>Não foi feita: dependia do robô montado. O detector só foi medido em imagens sintéticas.</td><td>seção 7</td></tr>
+</table>
+
+<h2>7. Limitações</h2>
+<ul>
+  <li><b>Nada foi validado fora do simulador.</b> O robô físico não foi montado. O detector e a segmentação só foram medidos em imagens sintéticas; os quadros reais da câmera só calibraram a degradação das imagens de treino.</li>
+  <li><b>O erro da odometria é só o do modelo.</b> A navegação usa a odometria de encoder desde 04/12, mas o erro dela é o escorregamento das esteiras no atrito do Gazebo: não há ruído de encoder nem folga. Foram 15 patrulhas nessa condição, quatro com os parâmetros finais, e numa dessas o robô ainda demorou 4,6 s para sair de perto da caixa surpresa. O mapa do TP3 foi feito com a pose real como odometria e não foi refeito; as colunas de 23/11 e 30/11 da seção 4.1 também são dessa condição.</li>
+  <li><b>A torre não tem dinâmica.</b> No Gazebo ela é movida por uma interface de posição: a junta chega ao ângulo comandado em menos de 50 ms. Um servo real atrasa e oscila, e o tempo até o disparo cresceria. A distância usada na mira vem do lidar, que só mede o alvo porque as folhas cruzam o plano dele (0,285 m do chão); um alvo inteiro acima ou abaixo desse plano seria mirado com a distância errada.</li>
+  <li><b>A missão não é uma behavior tree.</b> A árvore do projeto decide só a pausa; patrulhar, engajar e tratar falhas estão em código sequencial. A espera antes de engajar é fixa, de 2 s, sem conferir se o rastreador já assentou.</li>
+  <li><b>A visão clássica ficou fora da missão.</b> O pipeline do TP1 (cor e rostos) roda no seu launch, sobre um vídeo, e não sobre a cena do robô. A transformação de perspectiva só existe nas faixas do <code>tp4_extras</code>, e lá a vista de cima supõe chão plano e câmera fixa no carro. Um carro na faixa ao lado encobre a linha: num mapa com tráfego, o percentil 90 à direita ficou em 34 px, e nos trechos retos desse mapa o resultado ficou pior que o do TP4 (114 px contra 23 px).</li>
+  <li><b>O simulador é o Gazebo Classic 11,</b> e não o Harmonic que o enunciado do TP3 pede. O Classic chegou ao fim de vida, e os plugins do robô, os mundos e o drone dependem dele.</li>
+  <li><b>Os estudos fora do robô não se ligam a ele.</b> O braço é o Panda de referência, com hardware simulado e sem física; o drone só sabe desviar subindo; PID e BC estão num simulador e o PPO em outro; com 10 episódios os intervalos são largos, e as diferenças pequenas foram escritas como “não separa”.</li>
+  <li><b>O processo deixou pouco rastro.</b> Cada TP entrou num commit só, e não há vídeo do TP3, do TP4, do TP5 nem da entrega final, que é demonstrada ao vivo (seção 5.1).</li>
+  <li><b>A perda de quadros de setembro não foi explicada.</b> Ela não se repetiu na medição de 04/12, mas a causa não foi isolada: entre uma data e outra o perfil do Fast-DDS mudou, e o relógio do WSL, que em novembro dava saltos com período parecido, não saltou durante a medição.</li>
+</ul>
+
+<h2>8. Trabalhos futuros</h2>
+<p>Na ordem em que eu faria, do que mais pesa sobre os resultados atuais e custa menos para o que custa mais:</p>
+<ol>
+  <li><b>Odometria mais perto da de um robô real.</b> Somar ruído de encoder à odometria do plugin, repetir a patrulha dezenas de vezes em vez de quatro e refazer o mapa do TP3 nessa condição. A troca de 04/12 mostrou que o AMCL absorve o escorregamento; falta saber o que o SLAM faz com ele.</li>
+  <li><b>A missão numa única behavior tree.</b> Patrulhar, engajar, repetir um goal abortado e registrar um alvo não encontrado como nós da mesma árvore, reaproveitando as classes que já existem. A espera fixa antes de engajar viraria uma condição: o rastreador assentou.</li>
+  <li><b>Visão clássica na cena do robô.</b> Um nó de OpenCV que segmente os anéis do alvo por cor, ache as bordas e estime a inclinação da folha por transformação de perspectiva, integrado ao bringup.</li>
+  <li><b>Validação com imagens reais.</b> Fotografar o alvo impresso com a câmera do robô e medir o detector fora do sintético.</li>
+  <li><b>Migração para o novo Gazebo.</b> Trocar os plugins, a ponte de tópicos e a parte de <code>ros2_control</code> da torre, converter os mundos e repetir as medições.</li>
+  <li><b>Hardware.</b> Resolver alimentação e montagem; o perfil leve do detector para o Arduino UNO Q já existe (<code>config/params_uno_q.yaml</code>).</li>
+  <li><b>Controle aprendido no próprio robô.</b> Clonar o Nav2 com a câmera, com o que o Behavioral Cloning do TP5 ensinou: o dataset precisa conter recuperações, e a medida que importa é a rota concluída.</li>
+</ol>
+
+<h2>9. Uso de IA</h2>
+<p>O dataset sintético dos alvos (<code>datasets/</code>) e o pipeline do Blender que o gera (<code>scripts/alvos/</code>; seção 3.1) foram feitos com auxílio de IA (Claude).</p>
+
+<h2>10. Referências</h2>
+<ul>
+  <li>Material da disciplina: repositório <a href="https://github.com/Prof-Dacio-INFNET/PBRoboticos_prof_dacio">PBRoboticos_prof_dacio</a> (aulas, exemplos e a página da entrega final).</li>
+  <li>ROS 2 Humble: <a href="https://docs.ros.org/en/humble/">docs.ros.org/en/humble</a>; Nav2: <a href="https://docs.nav2.org/">docs.nav2.org</a>; SLAM Toolbox: <a href="https://github.com/SteveMacenski/slam_toolbox">github.com/SteveMacenski/slam_toolbox</a>; ros2_control: <a href="https://control.ros.org/humble/">control.ros.org/humble</a>.</li>
+  <li>Ultralytics YOLOv8 e ByteTrack: <a href="https://docs.ultralytics.com/">docs.ultralytics.com</a>; Zhang et al., <i>ByteTrack: Multi-Object Tracking by Associating Every Detection Box</i>, 2022.</li>
+  <li>MoveIt 2: <a href="https://moveit.picknik.ai/humble/">moveit.picknik.ai/humble</a>; PX4 Autopilot: <a href="https://docs.px4.io/v1.16/en/">docs.px4.io</a>; MetaDrive: <a href="https://metadrive-simulator.readthedocs.io/">metadrive-simulator.readthedocs.io</a>; highway-env: <a href="https://highway-env.farama.org/">highway-env.farama.org</a>; Stable Baselines3: <a href="https://stable-baselines3.readthedocs.io/">stable-baselines3.readthedocs.io</a>.</li>
+  <li>Do próprio projeto: <code>PROJETO.md</code>, <code>docs/decisoes.md</code>, <code>docs/diario.md</code>, os <code>LEIAME.md</code> de <code>docs/evidencias/</code> e os relatórios dos cinco TPs em <code>docs/relatorios/</code>.</li>
+</ul>
+
+</body>
+</html>
