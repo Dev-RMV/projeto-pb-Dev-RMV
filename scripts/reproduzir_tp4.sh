@@ -12,17 +12,20 @@
 #        0,5 m interrompe a navegação, espera 2 s e retoma o goal) + obstaculo_surpresa (caixa que
 #        aparece na frente do robô) + patrulha (goals de pose em sequência pelos postos de tiro;
 #        em cada posto engaja o alvo). A sessão inteira é gravada com `ros2 bag record` e o launch
-#        termina sozinho quando a patrulha acaba;
+#        termina sozinho quando a patrulha acaba. O /odom é a odometria de encoder das esteiras,
+#        que erra a cada giro (entrega final); a pose real do Gazebo é gravada só para medir;
 #     2) `ros2 bag info` da sessão gravada;
 #     3) reprodução offline (`ros2 bag play`, sem Gazebo nem Nav2) para o nó analise_bag, que
-#        confere a pausa de 2 s, os postos alcançados e gera o gráfico da trajetória.
+#        confere a pausa de 2 s, os postos alcançados, mede o erro da odometria e o do AMCL contra
+#        a pose real e gera os gráficos.
 #   Parte 2, itens de percepção veicular do TP4 (pacote tp4_extras, MetaDrive + CNN):
 #     ./scripts/reproduzir_tp4_extras.sh, chamado no fim (SEM_EXTRAS=1 pula essa parte).
 #   Saídas em ros2_ws/log/tp4/: bag_patrulha/ (o bag), patrulha.csv, validacao.txt e .json,
-#   trajetoria.png, pausa_obstaculo.png e reproduzir.log (log de todos os nós).
+#   trajetoria.png, odometria_x_amcl.png, pausa_obstaculo.png e reproduzir.log (log de todos os nós).
 #   Uso: ./scripts/reproduzir_tp4.sh             (tudo; sem DISPLAY sobe sem janelas)
 #        ./scripts/reproduzir_tp4.sh gui:=false  (sem a janela do Gazebo; qualquer arg:= vai ao launch)
 #        ./scripts/reproduzir_tp4.sh arvore:=false surpresa:=false   (só Nav2 + patrulha, sem a árvore)
+#        ./scripts/reproduzir_tp4.sh odometria:=real   (/odom = pose do Gazebo, sem erro, como nos TPs 4 e 5)
 #        SEM_EXTRAS=1 ./scripts/reproduzir_tp4.sh    (só a navegação)
 #        ./scripts/reproduzir_tp3.sh             (demo do TP3: bringup com SLAM e segmentação)
 #        ./scripts/reproduzir_tp2.sh             (demo do TP2: vídeo + action + parâmetros)
@@ -40,6 +43,7 @@ if [ ! -f /opt/ros/humble/setup.bash ] || \
              ros-humble-rviz2 ros-humble-xacro ros-humble-robot-state-publisher ros-humble-joint-state-publisher \
              ros-humble-tf2-tools ros-humble-gazebo-ros-pkgs ros-humble-slam-toolbox ros-humble-nav2-map-server \
              ros-humble-navigation2 ros-humble-nav2-bringup ros-humble-rosbag2 python3-matplotlib \
+             ros-humble-ros2-controllers ros-humble-gazebo-ros2-control \
              >/dev/null 2>&1 || \
    ! "$VENV/bin/python" -c "import ultralytics, lap" >/dev/null 2>&1; then
   echo "[reproduzir] faltam dependências: rodando ./scripts/setup.sh (pede sudo; alguns minutos)"

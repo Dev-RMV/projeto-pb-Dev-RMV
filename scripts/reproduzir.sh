@@ -14,7 +14,8 @@
 #     (detector de alvos) + torre (action de engajamento) + behavior tree + patrulha dos postos
 #     de tiro, com a sessão gravada em `ros2 bag`; depois o bag é reproduzido offline e validado
 #     (gráfico da trajetória). É o robô do projeto de ponta a ponta: perceber, decidir, navegar
-#     e engajar.
+#     e engajar. A navegação usa a odometria de encoder das esteiras, que erra a cada giro, e o
+#     AMCL corrige; a análise mede esse erro contra a pose real do Gazebo (odometria_x_amcl.png).
 #   Parte 2, os itens do TP5 que não fazem parte do robô (pacote tp5_extras):
 #     ./scripts/reproduzir_tp5_extras.sh, com as etapas
 #       manipulador  MoveIt 2 no braço Panda: Collision Objects, cinemática inversa, 3 poses
@@ -33,6 +34,7 @@
 #        SEM_EXTRAS=1 ./scripts/reproduzir.sh    (só o sistema integrado do robô)
 #        SEM_ROBO=1 ./scripts/reproduzir.sh      (só os itens do tp5_extras)
 #        ./scripts/reproduzir.sh gui:=false      (qualquer arg:= vai ao launch da navegação)
+#        ./scripts/reproduzir.sh odometria:=real (/odom = pose do Gazebo, sem erro, como no TP5)
 #        ./scripts/reproduzir_tp5_extras.sh manipulador drone   (só essas etapas; ver o script)
 #        ./scripts/reproduzir_tp4.sh             (demo do TP4, com os itens do tp4_extras)
 #        ./scripts/reproduzir_tp3.sh             (demo do TP3: bringup com SLAM e segmentação)
@@ -44,7 +46,8 @@ cd "$(dirname "$0")/.."
 if [ ! -f /opt/ros/humble/setup.bash ] || \
    ! dpkg -s ros-humble-navigation2 ros-humble-nav2-bringup ros-humble-gazebo-ros-pkgs ros-humble-rosbag2 \
              ros-humble-moveit ros-humble-moveit-resources-panda-moveit-config ros-humble-ros2-control \
-             ros-humble-ros2-controllers ros-humble-mavros ros-humble-mavros-extras ninja-build \
+             ros-humble-ros2-controllers ros-humble-gazebo-ros2-control \
+             ros-humble-mavros ros-humble-mavros-extras ninja-build \
              >/dev/null 2>&1 || \
    ! ros2_ws/.venv/bin/python -c "import ultralytics, lap" >/dev/null 2>&1; then
   echo "[reproduzir] faltam dependências: rodando ./scripts/setup.sh (pede sudo; vários minutos)"

@@ -16,6 +16,9 @@
 # as dependencias de compilacao do PX4 SITL pelo apt; o simple-pid no venv ros2_ws/.venv_tp4; um
 # terceiro venv, ros2_ws/.venv_tp5_rl (PyTorch + Stable Baselines3 + highway-env); e o PX4
 # Autopilot, baixado e compilado em ~/PX4-Autopilot (scripts/preparar_px4.sh).
+# Entrega final: gazebo_ros2_control pelo apt, para a torre pan/tilt do robo girar no Gazebo
+# (os controladores usados, joint_state_broadcaster e position_controllers, vem com o
+# ros2_controllers, que ja estava na lista).
 set -e
 cd "$(dirname "$0")/.."
 
@@ -51,7 +54,8 @@ fi
 echo "[setup] 3/6 ROS 2 Humble (ros-base), cv_bridge, OpenCV, colcon, g++; RViz, URDF (xacro, check_urdf),"
 echo "              robot/joint_state_publisher, tf2_tools, Gazebo Classic 11, SLAM Toolbox, map_server,"
 echo "              teleop_twist_keyboard, Nav2 (navigation2 + nav2_bringup), rosbag2, matplotlib"
-echo "              MoveIt 2 + Panda + ros2_control, MAVROS, dependencias do PX4 SITL, xvfb"
+echo "              MoveIt 2 + Panda + ros2_control, gazebo_ros2_control (torre do robo no Gazebo),"
+echo "              MAVROS, dependencias do PX4 SITL, xvfb"
 echo "              (alguns minutos na 1a vez)"
 $SUDO apt-get install -y -qq ros-humble-ros-base ros-humble-cv-bridge build-essential \
                              python3-colcon-common-extensions python3-opencv python3-numpy opencv-data \
@@ -65,6 +69,7 @@ $SUDO apt-get install -y -qq ros-humble-ros-base ros-humble-cv-bridge build-esse
                              python3-yaml \
                              ros-humble-moveit ros-humble-moveit-resources-panda-moveit-config \
                              ros-humble-ros2-control ros-humble-ros2-controllers \
+                             ros-humble-gazebo-ros2-control \
                              ros-humble-mavros ros-humble-mavros-extras ros-humble-mavros-msgs \
                              git cmake ninja-build libxml2-utils libeigen3-dev protobuf-compiler \
                              libprotobuf-dev libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev \

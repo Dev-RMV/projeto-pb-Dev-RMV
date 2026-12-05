@@ -37,6 +37,7 @@ if [ ! -f /opt/ros/humble/setup.bash ] || \
    ! dpkg -s ros-humble-cv-bridge python3-opencv opencv-data python3-colcon-common-extensions build-essential \
              ros-humble-rviz2 ros-humble-xacro ros-humble-robot-state-publisher ros-humble-joint-state-publisher \
              ros-humble-tf2-tools ros-humble-gazebo-ros-pkgs ros-humble-slam-toolbox ros-humble-nav2-map-server \
+             ros-humble-ros2-controllers ros-humble-gazebo-ros2-control \
              >/dev/null 2>&1 || \
    ! "$VENV/bin/python" -c "import ultralytics, lap" >/dev/null 2>&1; then
   echo "[reproduzir] faltam dependências: rodando ./scripts/setup.sh (pede sudo; alguns minutos)"
