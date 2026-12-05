@@ -1,0 +1,140 @@
+[reproduzir] ===== PARTE 1: sistema integrado do Robô Sniper (navegação + percepção + engajamento) =====
+Starting >>> projeto_bloco_description
+Starting >>> projeto_bloco_interfaces
+Starting >>> tp4_extras
+Starting >>> tp5_extras
+Finished <<< tp4_extras [0.75s]
+Finished <<< tp5_extras [0.75s]
+Finished <<< projeto_bloco_description [5.91s]
+Finished <<< projeto_bloco_interfaces [19.1s]
+Starting >>> projeto_bloco
+Finished <<< projeto_bloco [3.69s]
+
+Summary: 5 packages finished [23.0s]
+
+[reproduzir] ===== 1) patrulha com Nav2 + behavior tree, gravando o bag (log em ros2_ws/log/tp5/reproduzir.log) =====
+   [INFO] [launch.user]: [navegacao] 1/3 Gazebo + robot_state_publisher
+   [INFO] [launch.user]: [navegacao] odometria das esteiras: encoder (integra as rodas; o erro de escorregamento fica para o AMCL)
+   [INFO] [launch.user]: [navegacao] 2/3 spawn do robo (aguarda o gzserver)
+   [INFO] [launch.user]: [navegacao] robo no Gazebo: subindo controladores da torre, Nav2, percepcao, RViz, arvore, obstaculo surpresa, gravacao e patrulha
+   [INFO] [lifecycle_manager_localization]: Managed nodes are active
+   [INFO] [obstaculo_surpresa]: gatilho em (0.80, 1.37), raio 0.30 m; caixa a 0.55 m do lidar
+   [INFO] [patrulha]: rota: posto_alvo_2 -> posto_alvo_1 -> posto_alvo_3 -> vigia_oeste -> base (1 volta(s)), goals em /navegar_com_pausa
+   [INFO] [patrulha]: lifecycle_manager_localization: ativo
+   [INFO] [arvore_navegacao]: Arvore no ar. Tick a cada 0.10 s; pausa de 2.0 s com obstaculo a menos de 0.50 m no setor frontal de 60 graus. Goals em /navegar_com_pausa.
+   [INFO] [lifecycle_manager_navigation]: Managed nodes are active
+   [INFO] [patrulha]: lifecycle_manager_navigation: ativo
+   [INFO] [patrulha]: localizado no mapa: (0.00, 0.00), 0 graus
+   [INFO] [patrulha]: [1/5] indo para posto_alvo_2: (1.30, -1.61), 23 graus
+   [INFO] [arvore_navegacao]: goal recebido: (1.30, -1.61) no frame map
+   [INFO] [arvore_navegacao]: NavegarParaPose: RUNNING  (goal (1.30, -1.61) enviado ao Nav2)
+   [INFO] [arvore_navegacao]: --- raiz: RUNNING ---  (NAVEGANDO)
+   [INFO] [arvore_navegacao]: NavegarParaPose: SUCCESS  (o Nav2 chegou ao goal)
+   [INFO] [arvore_navegacao]: --- raiz: SUCCESS ---  (CHEGOU)
+   [INFO] [patrulha]: [1/5] CHEGOU em posto_alvo_2 em 15.1 s (erro 0.185 m, 8.4 graus)
+   [INFO] [patrulha]: /arma/controle: arma ARMADA: goals de /engajar_alvo liberados
+   [INFO] [patrulha]: posto_alvo_2: DISPARO em 0.9 s (erro final 0.9 px, alvo #18)
+   [INFO] [patrulha]: [2/5] indo para posto_alvo_1: (0.70, 0.30), 0 graus
+   [INFO] [arvore_navegacao]: goal recebido: (0.70, 0.30) no frame map
+   [INFO] [arvore_navegacao]: NavegarParaPose: RUNNING  (goal (0.70, 0.30) enviado ao Nav2)
+   [INFO] [arvore_navegacao]: --- raiz: RUNNING ---  (NAVEGANDO)
+   [INFO] [arvore_navegacao]: NavegarParaPose: SUCCESS  (o Nav2 chegou ao goal)
+   [INFO] [arvore_navegacao]: --- raiz: SUCCESS ---  (CHEGOU)
+   [INFO] [patrulha]: [2/5] CHEGOU em posto_alvo_1 em 14.3 s (erro 0.255 m, -8.3 graus)
+   [INFO] [patrulha]: posto_alvo_1: DISPARO em 0.7 s (erro final 0.7 px, alvo #47)
+   [INFO] [patrulha]: [3/5] indo para posto_alvo_3: (1.44, 1.60), 0 graus
+   [INFO] [arvore_navegacao]: goal recebido: (1.44, 1.60) no frame map
+   [INFO] [arvore_navegacao]: NavegarParaPose: RUNNING  (goal (1.44, 1.60) enviado ao Nav2)
+   [INFO] [arvore_navegacao]: --- raiz: RUNNING ---  (NAVEGANDO)
+   [INFO] [arvore_navegacao]: NavegarParaPose: SUCCESS  (o Nav2 chegou ao goal)
+   [INFO] [arvore_navegacao]: --- raiz: SUCCESS ---  (CHEGOU)
+   [INFO] [patrulha]: [3/5] CHEGOU em posto_alvo_3 em 11.7 s (erro 0.125 m, -8.1 graus)
+   [INFO] [patrulha]: posto_alvo_3: DISPARO em 0.6 s (erro final 0.9 px, alvo #68)
+   [INFO] [patrulha]: [4/5] indo para vigia_oeste: (-0.80, 0.80), 180 graus
+   [INFO] [arvore_navegacao]: goal recebido: (-0.80, 0.80) no frame map
+   [INFO] [arvore_navegacao]: NavegarParaPose: RUNNING  (goal (-0.80, 0.80) enviado ao Nav2)
+   [INFO] [arvore_navegacao]: --- raiz: RUNNING ---  (NAVEGANDO)
+   [WARN] [obstaculo_surpresa]: robo em (1.09, 1.32) a 0.25 m/s: criando caixa_surpresa em (0.50, 1.18), a 0.55 m do lidar
+   [INFO] [obstaculo_surpresa]: caixa_surpresa criada no Gazebo
+   [WARN] [arvore_navegacao]: CaminhoLivre: FAILURE  (obstaculo a 0.48 m, limite 0.50 m)
+   [WARN] [arvore_navegacao]: NavegarParaPose: interrompido - goal cancelado no Nav2
+   [INFO] [arvore_navegacao]: --- raiz: RUNNING ---  (PAUSADO)
+   [INFO] [arvore_navegacao]: InterromperNavegacao: SUCCESS  (robo parado em 0.20 s)
+   [INFO] [arvore_navegacao]: Esperar: RUNNING  (0.0/2.0 s)
+   [INFO] [arvore_navegacao]: Esperar: SUCCESS  (2.1 s parado)
+   [INFO] [arvore_navegacao]: RetomarGoal: SUCCESS  (pausa 1 encerrada)
+   [INFO] [arvore_navegacao]: NavegarParaPose: RUNNING  (goal (-0.80, 0.80) retomado, envio 2)
+   [INFO] [arvore_navegacao]: --- raiz: RUNNING ---  (NAVEGANDO)
+   [INFO] [arvore_navegacao]: CaminhoLivre: SUCCESS  (setor livre de novo, 1.94 m)
+   [INFO] [arvore_navegacao]: NavegarParaPose: SUCCESS  (o Nav2 chegou ao goal)
+   [INFO] [arvore_navegacao]: --- raiz: SUCCESS ---  (CHEGOU)
+   [INFO] [patrulha]: [4/5] CHEGOU em vigia_oeste em 26.1 s (erro 0.112 m, 8.0 graus)
+   [INFO] [patrulha]: [5/5] indo para base: (0.00, 0.00), 0 graus
+   [INFO] [arvore_navegacao]: goal recebido: (0.00, 0.00) no frame map
+   [INFO] [arvore_navegacao]: NavegarParaPose: RUNNING  (goal (0.00, 0.00) enviado ao Nav2)
+   [INFO] [arvore_navegacao]: --- raiz: RUNNING ---  (NAVEGANDO)
+   [INFO] [arvore_navegacao]: NavegarParaPose: SUCCESS  (o Nav2 chegou ao goal)
+   [INFO] [arvore_navegacao]: --- raiz: SUCCESS ---  (CHEGOU)
+   [INFO] [patrulha]: [5/5] CHEGOU em base em 10.1 s (erro 0.102 m, 5.2 graus)
+   [INFO] [patrulha]: patrulha concluida: 5/5 postos alcancados, 3/3 disparos, 8.9 m em 96 s
+   [INFO] [launch.user]: [navegacao] patrulha terminou: encerrando o launch
+
+[reproduzir] ===== 2) ros2 bag info ros2_ws/log/tp5/bag_patrulha =====
+   
+   Files:             bag_patrulha_0.db3
+   Bag size:          10.3 MiB
+   Storage id:        sqlite3
+   Duration:          99.278384890s
+   Start:             Dec  4 2026 20:02:57.290957693 (1796425377.290957693)
+   End:               Dec  4 2026 20:04:36.569342583 (1796425476.569342583)
+   Messages:          15411
+   Topic information: Topic: /patrulha/rota | Type: nav_msgs/msg/Path | Count: 1 | Serialization Format: cdr
+                      Topic: /scan | Type: sensor_msgs/msg/LaserScan | Count: 980 | Serialization Format: cdr
+                      Topic: /plan | Type: nav_msgs/msg/Path | Count: 6 | Serialization Format: cdr
+                      Topic: /tf | Type: tf2_msgs/msg/TFMessage | Count: 4844 | Serialization Format: cdr
+                      Topic: /arvore/distancia_frontal | Type: std_msgs/msg/Float32 | Count: 980 | Serialization Format: cdr
+                      Topic: /odom | Type: nav_msgs/msg/Odometry | Count: 2883 | Serialization Format: cdr
+                      Topic: /amcl_pose | Type: geometry_msgs/msg/PoseWithCovarianceStamped | Count: 202 | Serialization Format: cdr
+                      Topic: /arma/disparo | Type: projeto_bloco_interfaces/msg/DeteccaoObj | Count: 3 | Serialization Format: cdr
+                      Topic: /map | Type: nav_msgs/msg/OccupancyGrid | Count: 1 | Serialization Format: cdr
+                      Topic: /patrulha/status | Type: std_msgs/msg/String | Count: 14 | Serialization Format: cdr
+                      Topic: /tf_static | Type: tf2_msgs/msg/TFMessage | Count: 1 | Serialization Format: cdr
+                      Topic: /arvore/estado | Type: std_msgs/msg/String | Count: 980 | Serialization Format: cdr
+                      Topic: /obstaculo_surpresa/status | Type: std_msgs/msg/String | Count: 1 | Serialization Format: cdr
+                      Topic: /pose_real | Type: nav_msgs/msg/Odometry | Count: 2883 | Serialization Format: cdr
+                      Topic: /cmd_vel | Type: geometry_msgs/msg/Twist | Count: 1632 | Serialization Format: cdr
+   
+
+[reproduzir] ===== 3) reprodução offline (ros2 bag play a 2.0x, sem Gazebo nem Nav2) + analise_bag =====
+   Validacao offline da sessao de navegacao (dados do ros2 bag play)
+     duracao 97.2 s | percorrido 9.98 m | velocidade maxima 0.255 m/s
+     mensagens: {'scan': 972, 'odom': 2859, 'cmd_vel': 1632, 'amcl_pose': 201, 'arvore_estado': 972, 'patrulha_status': 14}
+     patrulha: 5 postos alcancados, 0 falhos, 3 disparos | fim postos=5/5 disparos=3/3 percorrido_m=8.88 duracao_s=95.8
+     odometria (/odom) x pose real (/pose_real do Gazebo): erro medio 0.919 m, maximo 1.43 m, no fim 1.414 m e 4.0 graus de yaw
+       as rodas indicam 1416 graus de giro e 8.88 m; o robo girou 1191 graus e andou 9.98 m
+     AMCL x pose real (/pose_real do Gazebo): erro medio 0.072 m, maximo 0.134 m, yaw medio 2.9 e maximo 7.0 graus em 201 amostras
+     obstaculos a menos de 0.5 m no setor frontal de 60 graus: 1
+       1. t=61.71 s  distancia 0.477 m  arvore NAVEGANDO  parou em 0.21 s  ficou parado 2.21 s (PAUSADO 2.31 s)  em (1.0, 1.312)  -> OK
+     [OK] toda deteccao a menos de 0.5 m parou o robo em ate 1.5 s por pelo menos 2.0 s (minimo de 1 pausa)
+     [OK] /arvore/estado ficou PAUSADO nesses intervalos
+     [OK] todos os postos da patrulha alcancados
+     RESULTADO: APROVADO
+[reproduzir] saídas em ros2_ws/log/tp5:
+   analise_bag.log
+   bag_patrulha
+   bag_play.log
+   odometria_x_amcl.png
+   patrulha.csv
+   pausa_obstaculo.png
+   reproduzir.log
+   trajetoria.png
+   validacao.json
+   validacao.txt
+
+[reproduzir] para navegar à mão (outro terminal: source ros2_ws/ambiente.sh):
+   ros2 launch projeto_bloco navegacao.launch.py patrulhar:=false surpresa:=false   # e use 2D Goal Pose no RViz
+   ros2 run projeto_bloco patrulha --ros-args --params-file ros2_ws/src/projeto_bloco/config/params.yaml -p use_sim_time:=true
+[reproduzir] concluído
+
+[reproduzir] concluído (código 0)
+[t28_encoder] codigo de saida: 0

@@ -1,0 +1,110 @@
+Faixas: ajuste de grau 2 na vista de cima (etapa d), medido em 04/12/2026
+WSL2 Ubuntu 22.04, Python 3.10, venv do reproduzir_tp4_extras.sh (MetaDrive 0.4.3, OpenCV 5.1.0, numpy 2.2.6).
+Copia limpa: so o script, o requirements_tp4_extras.txt e o pacote ros2_ws/src/tp4_extras.
+As linhas de aviso do panda3d e do Xlib foram retiradas. "reta na imagem" e o modelo do TP4;
+na rodada sem --ajuste reta, ela e medida nas mesmas duas linhas escolhidas na vista de cima.
+
+=================== 1. O script do repositorio, etapa faixas (mapa SCSCS, semente 0) ===================
+$ ./scripts/reproduzir_tp4_extras.sh faixas
+
+[tp4_extras] ===== faixas =====
+[faixas] 300 frames (300 na via, 0 dentro de cruzamento)
+[faixas] na via: alguma linha em 100.0%, as duas linhas da faixa do veiculo em 100.0%
+[faixas] faixa do veiculo por bloco (I inicio, S reta, C curva): C 164/164, I 35/35, S 101/101
+[faixas] grau 2 na vista de cima, borda esquerda contra o simulador: mediana 1.4 px, p90 3.3 px (627 medidas)
+[faixas] grau 2 na vista de cima, borda direita contra o simulador: mediana 0.9 px, p90 3.5 px (627 medidas)
+[faixas] reta na imagem, borda esquerda contra o simulador: mediana 1.8 px, p90 16.1 px (627 medidas)
+[faixas] reta na imagem, borda direita contra o simulador: mediana 1.6 px, p90 83.1 px (627 medidas)
+[faixas] bloco C: curva esquerda p90 5.1, curva direita p90 4.4, reta esquerda p90 48.2, reta direita p90 145.8 (px)
+[faixas] bloco I: curva esquerda p90 2.3, curva direita p90 1.6, reta esquerda p90 2.5, reta direita p90 1.4 (px)
+[faixas] bloco S: curva esquerda p90 2.6, curva direita p90 2.8, reta esquerda p90 2.5, reta direita p90 3.6 (px)
+[faixas] linhas da faixa do veiculo: 161 com grau 2, 439 com grau 1 no chao, 0 so com a reta da imagem
+[faixas] 4.0 ms por frame; saidas em <copia>/ros2_ws/log/tp4_extras/faixas
+
+[tp4_extras] saidas em <copia>/ros2_ws/log/tp4_extras:
+   ros2_ws/log/tp4_extras/faixas/faixas_etapas.jpg
+   ros2_ws/log/tp4_extras/faixas/faixas_reta_x_curva.jpg
+   ros2_ws/log/tp4_extras/faixas/faixas_resumo.json
+[tp4_extras] concluido
+
+=================== 2. O pipeline do TP4 no mesmo mapa (--ajuste reta) e outros tres mapas ===================
+(python = ros2_ws/.venv_tp4/bin/python, com PYTHONPATH=ros2_ws/src/tp4_extras)
+
+$ python -m tp4_extras.deteccao_faixas --ajuste reta
+[faixas] 300 frames (300 na via, 0 dentro de cruzamento)
+[faixas] na via: alguma linha em 100.0%, as duas linhas da faixa do veiculo em 86.7%
+[faixas] faixa do veiculo por bloco (I inicio, S reta, C curva): C 131/164, I 35/35, S 94/101
+[faixas] reta na imagem, borda esquerda contra o simulador: mediana 1.8 px, p90 75.3 px (606 medidas)
+[faixas] reta na imagem, borda direita contra o simulador: mediana 1.3 px, p90 15.2 px (549 medidas)
+[faixas] bloco C: reta esquerda p90 100.3, reta direita p90 47.9 (px)
+[faixas] bloco I: reta esquerda p90 2.5, reta direita p90 1.4 (px)
+[faixas] bloco S: reta esquerda p90 2.6, reta direita p90 3.5 (px)
+
+$ python -m tp4_extras.deteccao_faixas --mapa CSCSC --semente 3 --ajuste reta
+[faixas] 300 frames (300 na via, 0 dentro de cruzamento)
+[faixas] na via: alguma linha em 100.0%, as duas linhas da faixa do veiculo em 83.7%
+[faixas] faixa do veiculo por bloco (I inicio, S reta, C curva): C 146/185, I 34/35, S 71/80
+[faixas] reta na imagem, borda esquerda contra o simulador: mediana 2.3 px, p90 87.2 px (549 medidas)
+[faixas] reta na imagem, borda direita contra o simulador: mediana 2.3 px, p90 39.3 px (495 medidas)
+[faixas] bloco C: reta esquerda p90 103.2, reta direita p90 53.9 (px)
+[faixas] bloco I: reta esquerda p90 3.9, reta direita p90 43.5 (px)
+[faixas] bloco S: reta esquerda p90 3.6, reta direita p90 4.7 (px)
+
+$ python -m tp4_extras.deteccao_faixas --mapa CSCSC --semente 3
+[faixas] 300 frames (300 na via, 0 dentro de cruzamento)
+[faixas] na via: alguma linha em 100.0%, as duas linhas da faixa do veiculo em 100.0%
+[faixas] faixa do veiculo por bloco (I inicio, S reta, C curva): C 185/185, I 35/35, S 80/80
+[faixas] grau 2 na vista de cima, borda esquerda contra o simulador: mediana 1.1 px, p90 4.0 px (576 medidas)
+[faixas] grau 2 na vista de cima, borda direita contra o simulador: mediana 1.1 px, p90 11.3 px (576 medidas)
+[faixas] reta na imagem, borda esquerda contra o simulador: mediana 2.5 px, p90 65.5 px (576 medidas)
+[faixas] reta na imagem, borda direita contra o simulador: mediana 3.0 px, p90 38.6 px (576 medidas)
+[faixas] bloco C: curva esquerda p90 6.2, curva direita p90 15.2, reta esquerda p90 137.4, reta direita p90 77.5 (px)
+[faixas] bloco I: curva esquerda p90 2.7, curva direita p90 10.5, reta esquerda p90 3.9, reta direita p90 4.2 (px)
+[faixas] bloco S: curva esquerda p90 2.1, curva direita p90 3.3, reta esquerda p90 3.6, reta direita p90 4.7 (px)
+[faixas] linhas da faixa do veiculo: 211 com grau 2, 389 com grau 1 no chao, 0 so com a reta da imagem
+
+$ python -m tp4_extras.deteccao_faixas --mapa SCCSC --semente 11 --trafego 0.2 --ajuste reta
+[faixas] 300 frames (300 na via, 0 dentro de cruzamento)
+[faixas] na via: alguma linha em 100.0%, as duas linhas da faixa do veiculo em 83.3%
+[faixas] faixa do veiculo por bloco (I inicio, S reta, C curva): C 131/172, I 76/77, S 43/51
+[faixas] reta na imagem, borda esquerda contra o simulador: mediana 1.5 px, p90 78.1 px (537 medidas)
+[faixas] reta na imagem, borda direita contra o simulador: mediana 3.0 px, p90 52.5 px (507 medidas)
+[faixas] bloco C: reta esquerda p90 104.7, reta direita p90 24.6 (px)
+[faixas] bloco I: reta esquerda p90 3.0, reta direita p90 130.1 (px)
+[faixas] bloco S: reta esquerda p90 11.9, reta direita p90 23.0 (px)
+
+$ python -m tp4_extras.deteccao_faixas --mapa SCCSC --semente 11 --trafego 0.2
+[faixas] 300 frames (300 na via, 0 dentro de cruzamento)
+[faixas] na via: alguma linha em 100.0%, as duas linhas da faixa do veiculo em 91.0%
+[faixas] faixa do veiculo por bloco (I inicio, S reta, C curva): C 145/172, I 77/77, S 51/51
+[faixas] grau 2 na vista de cima, borda esquerda contra o simulador: mediana 1.1 px, p90 5.7 px (546 medidas)
+[faixas] grau 2 na vista de cima, borda direita contra o simulador: mediana 2.4 px, p90 34.4 px (558 medidas)
+[faixas] reta na imagem, borda esquerda contra o simulador: mediana 1.5 px, p90 28.2 px (546 medidas)
+[faixas] reta na imagem, borda direita contra o simulador: mediana 3.2 px, p90 69.6 px (558 medidas)
+[faixas] bloco C: curva esquerda p90 12.1, curva direita p90 8.6, reta esquerda p90 84.9, reta direita p90 25.0 (px)
+[faixas] bloco I: curva esquerda p90 2.9, curva direita p90 130.9, reta esquerda p90 3.0, reta direita p90 121.5 (px)
+[faixas] bloco S: curva esquerda p90 2.7, curva direita p90 114.0, reta esquerda p90 2.9, reta direita p90 115.0 (px)
+[faixas] linhas da faixa do veiculo: 133 com grau 2, 440 com grau 1 no chao, 0 so com a reta da imagem
+
+$ python -m tp4_extras.deteccao_faixas --mapa SXCTS --semente 7 --ajuste reta
+[faixas] 300 frames (259 na via, 41 dentro de cruzamento)
+[faixas] na via: alguma linha em 96.9%, as duas linhas da faixa do veiculo em 85.7%
+[faixas] faixa do veiculo por bloco (I inicio, S reta, C curva): C 42/54, I 69/70, S 93/101, T 9/17, X 9/17
+[faixas] reta na imagem, borda esquerda contra o simulador: mediana 1.8 px, p90 4.5 px (399 medidas)
+[faixas] reta na imagem, borda direita contra o simulador: mediana 1.2 px, p90 4.5 px (417 medidas)
+[faixas] bloco C: reta esquerda p90 17.5, reta direita p90 24.6 (px)
+[faixas] bloco I: reta esquerda p90 2.9, reta direita p90 4.1 (px)
+[faixas] bloco S: reta esquerda p90 2.7, reta direita p90 2.9 (px)
+
+$ python -m tp4_extras.deteccao_faixas --mapa SXCTS --semente 7
+[faixas] 300 frames (259 na via, 41 dentro de cruzamento)
+[faixas] na via: alguma linha em 96.9%, as duas linhas da faixa do veiculo em 86.9%
+[faixas] faixa do veiculo por bloco (I inicio, S reta, C curva): C 48/54, I 70/70, S 93/101, T 7/17, X 7/17
+[faixas] grau 2 na vista de cima, borda esquerda contra o simulador: mediana 2.0 px, p90 3.9 px (423 medidas)
+[faixas] grau 2 na vista de cima, borda direita contra o simulador: mediana 1.1 px, p90 4.2 px (423 medidas)
+[faixas] reta na imagem, borda esquerda contra o simulador: mediana 1.8 px, p90 4.6 px (423 medidas)
+[faixas] reta na imagem, borda direita contra o simulador: mediana 1.2 px, p90 4.4 px (423 medidas)
+[faixas] bloco C: curva esquerda p90 16.8, curva direita p90 8.7, reta esquerda p90 17.9, reta direita p90 15.7 (px)
+[faixas] bloco I: curva esquerda p90 2.9, curva direita p90 2.5, reta esquerda p90 2.7, reta direita p90 3.7 (px)
+[faixas] bloco S: curva esquerda p90 2.9, curva direita p90 2.8, reta esquerda p90 2.7, reta direita p90 3.1 (px)
+[faixas] linhas da faixa do veiculo: 23 com grau 2, 433 com grau 1 no chao, 0 so com a reta da imagem

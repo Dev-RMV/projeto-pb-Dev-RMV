@@ -1,0 +1,228 @@
+Torre pan/tilt acionada no Gazebo pelo ros2_control, com a mira calculada a partir do eixo de
+tilt: evidencias de 04/12/2026
+(WSL2 Ubuntu 22.04, ROS 2 Humble, Gazebo Classic 11, gazebo_ros2_control 0.4.10, ros2_controllers 2.54.1)
+
+== 1) Roteiro de reproducao, parte do robo, numa copia do repositorio sem build/install/log ==
+   SEM_EXTRAS=1 ./scripts/reproduzir.sh gui:=false rviz:=false
+
+   Starting >>> projeto_bloco_description
+   Starting >>> projeto_bloco_interfaces
+   Starting >>> tp4_extras
+   Starting >>> tp5_extras
+   Finished <<< tp4_extras [0.94s]
+   Finished <<< tp5_extras [0.94s]
+   Finished <<< projeto_bloco_description [7.59s]
+   Finished <<< projeto_bloco_interfaces [23.4s]
+   Starting >>> projeto_bloco
+   Finished <<< projeto_bloco [4.04s]
+   Summary: 5 packages finished [27.7s]
+
+   [INFO] [patrulha]: patrulha concluida: 5/5 postos alcancados, 3/3 disparos, 9.7 m em 88 s
+   Validacao offline da sessao de navegacao (dados do ros2 bag play)
+     duracao 90.9 s | percorrido 9.73 m | velocidade maxima 0.254 m/s
+     mensagens: {'scan': 909, 'odom': 2674, 'cmd_vel': 1459, 'amcl_pose': 176, 'arvore_estado': 909, 'patrulha_status': 14}
+     patrulha: 5 postos alcancados, 0 falhos, 3 disparos | fim postos=5/5 disparos=3/3 percorrido_m=9.73 duracao_s=88.0
+     AMCL x pose real (/odom do Gazebo): erro medio 0.061 m, maximo 0.103 m em 176 amostras
+     obstaculos a menos de 0.5 m no setor frontal de 60 graus: 1
+       1. t=63.12 s  distancia 0.458 m  arvore NAVEGANDO  parou em 0.25 s  ficou parado 2.21 s (PAUSADO 2.31 s)  em (0.963, 1.48)  -> OK
+     [OK] toda deteccao a menos de 0.5 m parou o robo em ate 1.5 s por pelo menos 2.0 s (minimo de 1 pausa)
+     [OK] /arvore/estado ficou PAUSADO nesses intervalos
+     [OK] todos os postos da patrulha alcancados
+     RESULTADO: APROVADO
+   [reproduzir] concluído (código 0)
+
+   Linhas do gazebo_ros2_control, do spawner e do servidor_engajar no reproduzir.log dessa execucao:
+   [INFO] [gazebo_ros2_control]: Loading joint: torre_pan_joint
+   [INFO] [gazebo_ros2_control]: Loading joint: torre_tilt_joint
+   [INFO] [gazebo_ros2_control]: Loaded gazebo_ros2_control.
+   [INFO] [servidor_engajar]: torre no Gazebo: comando de posicao em /controlador_torre/commands (ros2_control)
+   [INFO] [spawner_joint_state_broadcaster]: Configured and activated joint_state_broadcaster
+   [INFO] [spawner_joint_state_broadcaster]: Configured and activated controlador_torre
+   [INFO] [servidor_engajar]: goal aceito: classe="alvo" confianca>=0.50 tolerancia 15 px, travar 0.5 s, limite 10 s
+   [INFO] [servidor_engajar]: goal sucesso: DISPARO em alvo #19 com erro 0.7 px apos 0.9 s | ciclos 10 (com alvo 10), erro medio 17.6 px
+   [INFO] [servidor_engajar]: torre no Gazebo: pan +0.23 graus (comando +0.23), tilt -12.66 (-12.66); maior desvio entre junta e comando no goal: 0.00 graus
+   [INFO] [servidor_engajar]: mira: alvo a 1.02 m da camera pelo lidar (10 de 10 ciclos); paralaxe entre a camera e a torre compensada
+   [INFO] [servidor_engajar]: goal aceito: classe="alvo" confianca>=0.50 tolerancia 15 px, travar 0.5 s, limite 10 s
+   [INFO] [servidor_engajar]: goal sucesso: DISPARO em alvo #50 com erro 0.4 px apos 0.5 s | ciclos 6 (com alvo 6), erro medio 2.9 px
+   [INFO] [servidor_engajar]: torre no Gazebo: pan -0.85 graus (comando -0.85), tilt -11.85 (-11.85); maior desvio entre junta e comando no goal: 0.00 graus
+   [INFO] [servidor_engajar]: mira: alvo a 1.11 m da camera pelo lidar (6 de 6 ciclos); paralaxe entre a camera e a torre compensada
+   [INFO] [servidor_engajar]: goal aceito: classe="alvo" confianca>=0.50 tolerancia 15 px, travar 0.5 s, limite 10 s
+   [INFO] [servidor_engajar]: goal sucesso: DISPARO em alvo #73 com erro 0.7 px apos 0.6 s | ciclos 7 (com alvo 7), erro medio 6.4 px
+   [INFO] [servidor_engajar]: torre no Gazebo: pan -1.08 graus (comando -1.08), tilt -8.53 (-8.53); maior desvio entre junta e comando no goal: 0.00 graus
+   [INFO] [servidor_engajar]: mira: alvo a 1.30 m da camera pelo lidar (7 de 7 ciclos); paralaxe entre a camera e a torre compensada
+
+== 2) Outra execucao do sistema integrado, com nos de teste gravando o comando, a junta e o cano ==
+   ros2 launch projeto_bloco navegacao.launch.py gui:=false rviz:=false encerrar:=true
+   (os nos de teste e as cameras de observacao das capturas nao fazem parte do repositorio)
+
+   ros2 control list_controllers
+   joint_state_broadcaster joint_state_broadcaster/JointStateBroadcaster      active
+   controlador_torre       position_controllers/JointGroupPositionController  active
+
+   ros2 topic info -v (quem publica e quem assina; registrar_torre, capturar_obs e medir_impacto
+   sao os nos de teste)
+   --- /joint_states
+   Publisher count: 1
+   Node name: joint_state_publisher
+   Node namespace: /
+   Subscription count: 2
+   Node name: registrar_torre
+   Node namespace: /
+   Node name: robot_state_publisher
+   Node namespace: /
+   --- /controlador_torre/commands
+   Publisher count: 1
+   Node name: servidor_engajar
+   Node namespace: /
+   Subscription count: 3
+   Node name: registrar_torre
+   Node namespace: /
+   Node name: capturar_obs
+   Node namespace: /
+   Node name: controlador_torre
+   Node namespace: /
+   --- /joint_state_broadcaster/joint_states
+   Publisher count: 1
+   Node name: joint_state_broadcaster
+   Node namespace: /
+   Subscription count: 3
+   Node name: registrar_torre
+   Node namespace: /
+   Node name: joint_state_publisher
+   Node namespace: /
+   Node name: servidor_engajar
+   Node namespace: /
+   --- /scan
+   Publisher count: 1
+   Node name: lidar_controller
+   Node namespace: /
+   Subscription count: 5
+   Node name: amcl
+   Node namespace: /
+   Node name: local_costmap
+   Node namespace: /local_costmap
+   Node name: global_costmap
+   Node namespace: /global_costmap
+   Node name: servidor_engajar
+   Node namespace: /
+   Node name: arvore_navegacao
+   Node namespace: /
+
+   [INFO] [patrulha]: patrulha concluida: 5/5 postos alcancados, 3/3 disparos, 9.7 m em 88 s
+   [INFO] [servidor_engajar]: goal sucesso: DISPARO em alvo #6 com erro 0.3 px apos 1.0 s | ciclos 11 (com alvo 11), erro medio 15.9 px
+   [INFO] [servidor_engajar]: torre no Gazebo: pan +0.46 graus (comando +0.46), tilt -12.67 (-12.67); maior desvio entre junta e comando no goal: 0.00 graus
+   [INFO] [servidor_engajar]: mira: alvo a 1.01 m da camera pelo lidar (11 de 11 ciclos); paralaxe entre a camera e a torre compensada
+   [INFO] [servidor_engajar]: goal sucesso: DISPARO em alvo #35 com erro 0.5 px apos 0.5 s | ciclos 6 (com alvo 6), erro medio 4.0 px
+   [INFO] [servidor_engajar]: torre no Gazebo: pan -1.22 graus (comando -1.22), tilt -11.77 (-11.77); maior desvio entre junta e comando no goal: 0.00 graus
+   [INFO] [servidor_engajar]: mira: alvo a 1.11 m da camera pelo lidar (6 de 6 ciclos); paralaxe entre a camera e a torre compensada
+   [INFO] [servidor_engajar]: goal sucesso: DISPARO em alvo #58 com erro 0.7 px apos 0.7 s | ciclos 8 (com alvo 8), erro medio 5.7 px
+   [INFO] [servidor_engajar]: torre no Gazebo: pan -1.47 graus (comando -1.47), tilt -8.42 (-8.42); maior desvio entre junta e comando no goal: 0.00 graus
+   [INFO] [servidor_engajar]: mira: alvo a 1.29 m da camera pelo lidar (8 de 8 ciclos); paralaxe entre a camera e a torre compensada
+
+   Comando (/controlador_torre/commands) x junta lida do Gazebo (/joint_state_broadcaster/joint_states)
+   x junta no /joint_states que vai para o robot_state_publisher, durante a patrulha inteira:
+   amostras: comando 1755, medida 4326, /joint_states 1730, disparos 3
+   comandos distintos: 26; pan de -1.48 a +0.47 graus, tilt de -12.69 a +0.00 graus
+   atraso comando -> junta (dentro de 0,05 grau): mediana 34 ms, maximo 46 ms, em 26 de 26 comandos
+   erro junta - comando antes do comando seguinte: medio 0.0000 graus, maximo 0.0000 graus (26 comandos)
+     t (s)   comando pan/tilt (graus)   junta no Gazebo pan/tilt (graus)   /joint_states
+       0.13     +0.00   +0.00              +0.00   -0.00                   -0.00   +0.00
+      15.22     +0.25   -8.15              +0.25   -8.15                   +0.25   -8.15
+      15.42     +0.36  -11.08              +0.36  -11.08                   +0.36  -11.08
+      15.62     +0.41  -12.14              +0.41  -12.14                   +0.41  -12.14
+      15.82     +0.43  -12.54              +0.43  -12.54                   +0.43  -12.54
+      16.02     +0.46  -12.67              +0.46  -12.67                   +0.46  -12.67
+      34.94     -0.26  -12.29              -0.26  -12.29                   -0.26  -12.29
+      35.14     -0.96  -11.91              -0.96  -11.91                   -0.96  -11.91
+      35.34     -1.22  -11.77              -1.22  -11.77                   -1.22  -11.77
+      51.16     -1.35  -10.36              -1.35  -10.36                   -1.35  -10.36
+      51.36     -1.42   -9.06              -1.42   -9.06                   -1.42   -9.06
+      51.56     -1.45   -8.60              -1.45   -8.60                   -1.45   -8.60
+      51.76     -1.47   -8.42              -1.47   -8.42                   -1.47   -8.42
+      51.86     -1.48   -8.38              -1.48   -8.38                   -1.48   -8.38
+
+   Junta lida do Gazebo 0,6 s depois de cada disparo (instante das capturas), na ordem dos postos
+   (posto_alvo_2, posto_alvo_1, posto_alvo_3):
+   disparo 1: junta pan +0.47 tilt -12.69 graus | comando pan +0.47 tilt -12.69 graus
+   disparo 2: junta pan -1.27 tilt -11.74 graus | comando pan -1.27 tilt -11.74 graus
+   disparo 3: junta pan -1.48 tilt -8.38 graus | comando pan -1.48 tilt -8.38 graus
+
+== 3) Onde a linha do cano cruza a folha do alvo, a cada disparo ==
+   Medida do no de teste medir_impacto, sem usar a conta do servidor_engajar: a pose do cano e o
+   TF odom -> torre_tilt_link 0,4 s depois do disparo (odom -> base_footprint e a pose do robo no
+   mundo, do plugin das esteiras; as juntas da torre sao as lidas do Gazebo); o cano e o eixo x
+   desse frame; as folhas A4 estao onde o sala_patrulha.world as poe. Lado + = esquerda de quem
+   olha do robo; altura + = acima do centro. Os aneis do alvo tem 8,5 cm de raio.
+
+   a) execucao do item 2 (mira a partir do eixo de tilt e 2 s parado antes de engajar):
+   disparo 1: alvo_2 | cano cruza a folha a   0.2 cm do centro (lado  -0.2 cm, altura  +0.1 cm): dentro dos aneis (raio 8,5 cm) | eixo de tilt a 1.17 m da folha, folha a 1.02 m a frente da camera | robo em (1.51, -1.36), cano no mundo: azimute +14.6 elevacao +12.7 graus
+   disparo 2: alvo_1 | cano cruza a folha a   0.5 cm do centro (lado  +0.5 cm, altura  +0.2 cm): dentro dos aneis (raio 8,5 cm) | eixo de tilt a 1.27 m da folha, folha a 1.12 m a frente da camera | robo em (1.09, 0.19), cano no mundo: azimute +6.3 elevacao +11.7 graus
+   disparo 3: alvo_3 | cano cruza a folha a   0.5 cm do centro (lado  +0.4 cm, altura  +0.2 cm): dentro dos aneis (raio 8,5 cm) | eixo de tilt a 1.43 m da folha, folha a 1.29 m a frente da camera | robo em (1.65, 1.47), cano no mundo: azimute +6.2 elevacao +8.4 graus
+
+   b) mesma patrulha com a compensacao desligada depois de o no subir
+      (ros2 param set /servidor_engajar compensar_paralaxe false): camera e torre no mesmo ponto,
+      como era ate a manha de 04/12:
+   disparo 1: alvo_2 | cano cruza a folha a  13.0 cm do centro (lado  -0.3 cm, altura +13.0 cm): na folha, fora dos aneis | eixo de tilt a 1.20 m da folha, folha a 1.01 m a frente da camera | robo em (1.52, -1.36), cano no mundo: azimute +14.9 elevacao +18.8 graus
+   disparo 2: alvo_1 | cano cruza a folha a  13.0 cm do centro (lado  +0.2 cm, altura +13.0 cm): na folha, fora dos aneis | eixo de tilt a 1.29 m da folha, folha a 1.11 m a frente da camera | robo em (1.10, 0.17), cano no mundo: azimute +6.7 elevacao +17.4 graus
+   disparo 3: alvo_3 | cano cruza a folha a  12.0 cm do centro (lado  -0.2 cm, altura +12.0 cm): na folha, fora dos aneis | eixo de tilt a 1.47 m da folha, folha a 1.31 m a frente da camera | robo em (1.63, 1.48), cano no mundo: azimute +5.6 elevacao +12.8 graus
+   [INFO] [patrulha]: patrulha concluida: 5/5 postos alcancados, 3/3 disparos, 9.5 m em 86 s
+
+   c) patrulha com a compensacao ligada, antes de a patrulha ganhar a espera (engajava ao chegar,
+      com o robo recem-parado): o desvio que sobra e de lado
+   disparo 1: alvo_2 | cano cruza a folha a   3.3 cm do centro (lado  -3.3 cm, altura  +0.0 cm): dentro dos aneis (raio 8,5 cm) | eixo de tilt a 1.16 m da folha, folha a 1.01 m a frente da camera | robo em (1.52, -1.35), cano no mundo: azimute +12.9 elevacao +12.8 graus
+   disparo 2: alvo_1 | cano cruza a folha a   5.5 cm do centro (lado  +5.5 cm, altura  +0.3 cm): dentro dos aneis (raio 8,5 cm) | eixo de tilt a 1.25 m da folha, folha a 1.10 m a frente da camera | robo em (1.11, 0.18), cano no mundo: azimute +8.8 elevacao +11.9 graus
+   disparo 3: alvo_3 | cano cruza a folha a   5.2 cm do centro (lado  +5.2 cm, altura  +0.3 cm): dentro dos aneis (raio 8,5 cm) | eixo de tilt a 1.44 m da folha, folha a 1.29 m a frente da camera | robo em (1.65, 1.48), cano no mundo: azimute +7.6 elevacao +8.4 graus
+   [INFO] [patrulha]: patrulha concluida: 5/5 postos alcancados, 3/3 disparos, 9.6 m em 81 s
+
+== 4) Capturas (camera de observacao posta no mundo do Gazebo; quadro do sensor, nao da janela) ==
+   Da execucao do item 2.
+   gazebo_torre_engajando_1.jpg             posto_alvo_1, 0,6 s depois do disparo 2
+   gazebo_torre_engajando_2.jpg             posto_alvo_3, 0,6 s depois do disparo 3
+   gazebo_torre_posto_alvo_2_antes.jpg      posto_alvo_2, robo recem-chegado, ultimo quadro antes do 1o comando: torre em 0
+   gazebo_torre_posto_alvo_2_engajando.jpg  posto_alvo_2, mesma camera, 0,6 s depois do disparo 1
+
+== 5) Os outros dois launch files ==
+   ros2 launch projeto_bloco bringup.launch.py gui:=false rviz:=false
+   (TP3: SLAM Toolbox, piloto da demo e 3 engajamentos com o robo parado na origem; consultas
+   feitas ao fim da rota)
+
+   [INFO] [servidor_engajar]: torre no Gazebo: comando de posicao em /controlador_torre/commands (ros2_control)
+   [INFO] [servidor_engajar]: goal sucesso: DISPARO em alvo #1 com erro 0.9 px apos 0.8 s | ciclos 9 (com alvo 9), erro medio 14.6 px
+   [INFO] [servidor_engajar]: torre no Gazebo: pan +7.71 graus (comando +7.71), tilt -6.54 (-6.54); maior desvio entre junta e comando no goal: 0.00 graus
+   [INFO] [servidor_engajar]: mira: alvo a 2.06 m da camera pelo lidar (9 de 9 ciclos); paralaxe entre a camera e a torre compensada
+   [INFO] [servidor_engajar]: goal sucesso: DISPARO em alvo #1 com erro 0.0 px apos 0.5 s | ciclos 6 (com alvo 6), erro medio 0.2 px
+   [INFO] [servidor_engajar]: torre no Gazebo: pan +7.84 graus (comando +7.84), tilt -6.64 (-6.64); maior desvio entre junta e comando no goal: 0.00 graus
+   [INFO] [servidor_engajar]: mira: alvo a 2.06 m da camera pelo lidar (6 de 6 ciclos); paralaxe entre a camera e a torre compensada
+   [INFO] [servidor_engajar]: goal sucesso: DISPARO em alvo #1 com erro 0.0 px apos 0.5 s | ciclos 6 (com alvo 6), erro medio 0.0 px
+   [INFO] [servidor_engajar]: torre no Gazebo: pan +7.85 graus (comando +7.85), tilt -6.65 (-6.65); maior desvio entre junta e comando no goal: 0.00 graus
+   [INFO] [servidor_engajar]: mira: alvo a 2.06 m da camera pelo lidar (6 de 6 ciclos); paralaxe entre a camera e a torre compensada
+   [INFO] [piloto_demo]: rota concluida: robo parado
+   cano x folha nos tres disparos (medir_impacto):
+   disparo 1: alvo_1 | cano cruza a folha a   0.3 cm do centro (lado  -0.3 cm, altura  -0.2 cm): dentro dos aneis (raio 8,5 cm) | eixo de tilt a 2.21 m da folha, folha a 2.06 m a frente da camera | robo em (0.14, 0.00), cano no mundo: azimute +7.8 elevacao +6.6 graus
+   disparo 2: alvo_1 | cano cruza a folha a   0.0 cm do centro (lado  +0.0 cm, altura  +0.0 cm): dentro dos aneis (raio 8,5 cm) | eixo de tilt a 2.22 m da folha, folha a 2.06 m a frente da camera | robo em (0.14, 0.00), cano no mundo: azimute +7.8 elevacao +6.6 graus
+   disparo 3: alvo_1 | cano cruza a folha a   0.1 cm do centro (lado  +0.0 cm, altura  +0.1 cm): dentro dos aneis (raio 8,5 cm) | eixo de tilt a 2.22 m da folha, folha a 2.06 m a frente da camera | robo em (0.14, 0.00), cano no mundo: azimute +7.8 elevacao +6.7 graus
+   ros2 control list_controllers
+   joint_state_broadcaster joint_state_broadcaster/JointStateBroadcaster      active
+   controlador_torre       position_controllers/JointGroupPositionController  active
+   /odom, posicao (o diario de 27/10, sem a torre acionada, registra map -> base_footprint em
+   -0,58 e 0,98 ao fim da mesma rota em malha aberta)
+   x: -0.5980363322450684
+   y: 1.0007289825422654
+   ros2 run tf2_ros tf2_echo map emissor_link
+   At time 103.100000000
+   - Translation: [-0.662, 0.859, 0.161]
+   - Rotation: in Quaternion (xyzw) [-0.049, -0.032, -0.835, 0.547]
+   - Rotation: in RPY (radian) [-0.000, -0.116, -1.982]
+   /joint_states, campo position (4 rodas, torre_pan_joint, torre_tilt_joint; rad)
+   - 125.71314015622713
+   - 125.7050184154366
+   - 194.35402455974008
+   - 194.34497355456662
+   - 0.13696360956488185
+   - -0.11612660103152184
+
+   ros2 launch projeto_bloco tp2.launch.py show:=false rviz:=false     (TP2: video, sem Gazebo
+   e sem /scan: a mira fica como no TP2) e, em outro terminal, ros2 run projeto_bloco cliente_engajar
+
+   [INFO] [servidor_engajar]: torre sem Gazebo: juntas publicadas em /torre/joint_states
+   [INFO] [servidor_engajar]: goal sucesso: DISPARO em alvo #1 com erro 9.8 px apos 0.9 s | ciclos 10 (com alvo 10), erro medio 17.6 px

@@ -1,0 +1,13 @@
+Validacao offline da sessao de navegacao (dados do ros2 bag play)
+  duracao 97.2 s | percorrido 9.98 m | velocidade maxima 0.255 m/s
+  mensagens: {'scan': 972, 'odom': 2859, 'cmd_vel': 1632, 'amcl_pose': 201, 'arvore_estado': 972, 'patrulha_status': 14}
+  patrulha: 5 postos alcancados, 0 falhos, 3 disparos | fim postos=5/5 disparos=3/3 percorrido_m=8.88 duracao_s=95.8
+  odometria (/odom) x pose real (/pose_real do Gazebo): erro medio 0.919 m, maximo 1.43 m, no fim 1.414 m e 4.0 graus de yaw
+    as rodas indicam 1416 graus de giro e 8.88 m; o robo girou 1191 graus e andou 9.98 m
+  AMCL x pose real (/pose_real do Gazebo): erro medio 0.072 m, maximo 0.134 m, yaw medio 2.9 e maximo 7.0 graus em 201 amostras
+  obstaculos a menos de 0.5 m no setor frontal de 60 graus: 1
+    1. t=61.71 s  distancia 0.477 m  arvore NAVEGANDO  parou em 0.21 s  ficou parado 2.21 s (PAUSADO 2.31 s)  em (1.0, 1.312)  -> OK
+  [OK] toda deteccao a menos de 0.5 m parou o robo em ate 1.5 s por pelo menos 2.0 s (minimo de 1 pausa)
+  [OK] /arvore/estado ficou PAUSADO nesses intervalos
+  [OK] todos os postos da patrulha alcancados
+  RESULTADO: APROVADO

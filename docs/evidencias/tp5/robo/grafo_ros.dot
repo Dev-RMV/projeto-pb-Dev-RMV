@@ -1,0 +1,32 @@
+digraph grafo_ros {
+  rankdir=LR; nodesep=0.22; ranksep=0.3;
+  node [fontname="Helvetica", fontsize=15];
+  edge [fontname="Helvetica", fontsize=13];
+  "Gazebo" [shape=box, style="rounded,filled", fillcolor="#e9ebee", label="Gazebo Classic\n(robô simulado:\nesteiras, câmera, lidar,\ntorre com ros2_control)"];
+  "Nav2" [shape=box, style="rounded,filled", fillcolor="#e9ebee", label="Nav2\n(map_server, AMCL,\ncostmaps, planner,\ncontroller, bt_navigator)"];
+  "arvore_navegacao" [shape=ellipse, style=filled, fillcolor="#dbe7f6"];
+  "joint_state_publisher" [shape=ellipse, style=filled, fillcolor="#dbe7f6"];
+  "obstaculo_surpresa" [shape=ellipse, style=filled, fillcolor="#dbe7f6"];
+  "patrulha" [shape=ellipse, style=filled, fillcolor="#dbe7f6"];
+  "rastreador_yolo" [shape=ellipse, style=filled, fillcolor="#dbe7f6"];
+  "robot_state_publisher" [shape=ellipse, style=filled, fillcolor="#dbe7f6"];
+  "servidor_engajar" [shape=ellipse, style=filled, fillcolor="#dbe7f6"];
+  "Gazebo" -> "Nav2" [label="/odom\n/scan", color="#444444"];
+  "Gazebo" -> "arvore_navegacao" [label="/odom\n/scan", color="#444444"];
+  "Gazebo" -> "joint_state_publisher" [label="/gazebo/joint_states\n/joint_state_broadcaster/\njoint_states", color="#444444"];
+  "Gazebo" -> "obstaculo_surpresa" [label="/pose_real", color="#444444"];
+  "Gazebo" -> "patrulha" [label="/odom", color="#444444"];
+  "Gazebo" -> "rastreador_yolo" [label="/camera/image_raw", color="#444444"];
+  "Gazebo" -> "servidor_engajar" [label="/camera/image_raw\n/joint_state_broadcaster/\njoint_states\n/scan", color="#444444"];
+  "Nav2" -> "Gazebo" [label="/cmd_vel", color="#444444"];
+  "arvore_navegacao" -> "Gazebo" [label="/cmd_vel", color="#444444"];
+  "arvore_navegacao" -> "Nav2" [label="action\n/navigate_to_pose", color="#1f5aa6", fontcolor="#1f5aa6", penwidth=2];
+  "joint_state_publisher" -> "robot_state_publisher" [label="/joint_states", color="#444444"];
+  "obstaculo_surpresa" -> "Gazebo" [label="serviço\n/delete_entity\nserviço\n/spawn_entity", color="#b3541e", fontcolor="#b3541e", style=dashed];
+  "patrulha" -> "arvore_navegacao" [label="action\n/navegar_com_pausa", color="#1f5aa6", fontcolor="#1f5aa6", penwidth=2];
+  "patrulha" -> "servidor_engajar" [label="action /engajar_alvo", color="#1f5aa6", fontcolor="#1f5aa6", penwidth=2];
+  "patrulha" -> "servidor_engajar" [label="serviço\n/arma/controle", color="#b3541e", fontcolor="#b3541e", style=dashed];
+  "rastreador_yolo" -> "servidor_engajar" [label="/vision/deteccoes", color="#444444"];
+  "robot_state_publisher" -> "joint_state_publisher" [label="/robot_description", color="#444444"];
+  "servidor_engajar" -> "Gazebo" [label="/controlador_torre/\ncommands", color="#444444"];
+}

@@ -1,0 +1,34 @@
+$ ros2 doctor
+/opt/ros/humble/lib/python3.10/site-packages/ros2doctor/api/__init__.py: 118: UserWarning: Fail to call PackageCheck class functions.
+
+All 4 checks passed
+
+
+$ ros2 doctor --report
+/opt/ros/humble/lib/python3.10/site-packages/ros2doctor/api/__init__.py: 154: UserWarning: Fail to call PackageReport class functions.
+
+   NETWORK CONFIGURATION
+(omitido deste arquivo: enderecos IP e MAC das interfaces de rede da maquina)
+
+   PLATFORM INFORMATION
+system           : Linux
+platform info    : Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.35
+release          : 6.18.33.2-microsoft-standard-WSL2
+processor        : x86_64
+
+   QOS COMPATIBILITY LIST
+compatibility status    : No publisher/subscriber pairs found
+
+   RMW MIDDLEWARE
+middleware name    : rmw_fastrtps_cpp
+
+   ROS 2 INFORMATION
+distribution name      : humble
+distribution type      : ros2
+distribution status    : active
+release platforms      : {'rhel': ['8'], 'ubuntu': ['jammy']}
+
+   TOPIC LIST
+topic               : none
+publisher count     : 0
+subscriber count    : 0

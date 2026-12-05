@@ -1,0 +1,37 @@
+$ ros2 node list
+/camera_publisher
+/color_segmenter
+/face_features
+
+$ ros2 topic list -t
+/camera/image_raw [sensor_msgs/msg/Image]
+/parameter_events [rcl_interfaces/msg/ParameterEvent]
+/rosout [rcl_interfaces/msg/Log]
+/vision/faces [projeto_bloco_interfaces/msg/FaceArray]
+/vision/faces_image [sensor_msgs/msg/Image]
+/vision/mask [sensor_msgs/msg/Image]
+/vision/segmented [sensor_msgs/msg/Image]
+
+$ ros2 service list -t | grep vision
+/vision/face_status [projeto_bloco_interfaces/srv/FaceStatus]
+/vision/status [projeto_bloco_interfaces/srv/VisionStatus]
+
+$ ros2 topic hz /camera/image_raw      (10 s)
+average rate: 12.002
+	min: 0.043s max: 0.124s std dev: 0.00791s window: 89
+average rate: 12.002
+	min: 0.043s max: 0.124s std dev: 0.00847s window: 102
+
+$ ros2 service call /vision/status projeto_bloco_interfaces/srv/VisionStatus "{}"
+requester: making request: projeto_bloco_interfaces.srv.VisionStatus_Request()
+
+response:
+projeto_bloco_interfaces.srv.VisionStatus_Response(num_objects=1, colors=['azul', 'vermelho', 'verde', 'amarelo'], counts=[1, 0, 0, 0], frames_processed=169, message='1 objeto(s) no ultimo frame: azul=1, vermelho=0, verde=0, amarelo=0 (169 frames processados)')
+
+
+$ ros2 service call /vision/face_status projeto_bloco_interfaces/srv/FaceStatus "{}"
+requester: making request: projeto_bloco_interfaces.srv.FaceStatus_Request()
+
+response:
+projeto_bloco_interfaces.srv.FaceStatus_Response(num_faces=0, frames_processed=173, message='0 rosto(s) no ultimo frame (173 frames processados)')
+

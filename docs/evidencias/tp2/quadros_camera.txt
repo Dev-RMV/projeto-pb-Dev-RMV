@@ -1,0 +1,52 @@
+Chegada dos quadros de /camera/image_raw aos assinantes: medicao de 04/12/2026
+(WSL2 Ubuntu 22.04, ROS 2 Humble, rmw_fastrtps_cpp, perfil config/fastdds_profile.xml: so memoria
+compartilhada, segmento de 32 MB)
+
+Por que: em 28/09/2026 (TP2) o diario registrou que, a cada ~34 s, o /camera/image_raw ficava ~2,5 s sem
+chegar aos assinantes. O ponto ficou em aberto. Esta medicao repete a situacao com o perfil atual.
+
+Como: ros2 launch projeto_bloco tp2.launch.py (camera_publisher lendo ros2_ws/midia/alvos_dv20.mp4,
+1280x720 a 30 fps, QoS best effort; rastreador_yolo e servidor_engajar rodando junto). Um no assinante,
+com o mesmo QoS dos nos do projeto (sensor data, best effort), grava para cada quadro recebido o relogio
+monotonico, o relogio de parede e o carimbo do cabecalho. Um segundo processo amostra a cada 20 ms a
+diferenca entre o relogio de parede e o monotonico, para separar perda de quadros de ajuste do relogio
+do WSL. Os dois scripts de medicao nao fazem parte do repositorio.
+
+== 1) 150 s ==
+   quadros recebidos: 4501 em 150.0 s (relogio monotonico)
+   esperados a 30 fps: 4501  -> recebidos/esperados = 100.0%
+   intervalo entre chegadas (monotonico): mediana 33.2 ms, p99 39.1 ms, maximo 41.4 ms
+   intervalo entre chegadas (parede):     maximo 41.4 ms, minimo 25.3 ms
+   intervalo entre carimbos (publicador): maximo 36.9 ms, minimo 29.8 ms
+   
+   buracos na chegada (monotonico) maiores que 0,3 s:
+     nenhum
+   
+   saltos no relogio de parede vistos entre dois quadros (parede - monotonico > 0,2 s em modulo):
+     nenhum
+   
+   ajustes do relogio de parede (amostrado a cada 20 ms, degrau > 0,05 s):
+     nenhum
+   deriva total (parede - monotonico) no periodo: +0.000 s em 150 s
+
+== 2) 600 s ==
+   quadros recebidos: 18001 em 600.0 s (relogio monotonico)
+   esperados a 30 fps: 18001  -> recebidos/esperados = 100.0%
+   intervalo entre chegadas (monotonico): mediana 33.2 ms, p99 40.1 ms, maximo 43.8 ms
+   intervalo entre chegadas (parede):     maximo 43.8 ms, minimo 23.4 ms
+   intervalo entre carimbos (publicador): maximo 43.1 ms, minimo 26.2 ms
+   
+   buracos na chegada (monotonico) maiores que 0,3 s:
+     nenhum
+   
+   saltos no relogio de parede vistos entre dois quadros (parede - monotonico > 0,2 s em modulo):
+     nenhum
+   
+   ajustes do relogio de parede (amostrado a cada 20 ms, degrau > 0,05 s):
+     nenhum
+   deriva total (parede - monotonico) no periodo: +0.000 s em 600 s
+
+Leitura: nas duas medicoes chegaram todos os quadros publicados, sem nenhum intervalo maior que 44 ms,
+e o relogio do WSL nao teve ajuste. A perda periodica de setembro nao se repetiu. A medicao nao diz por
+que ela existia: de la para ca o perfil deixou de registrar o UDP (23/11/2026), e os saltos do relogio do
+WSL observados em 30/11/2026 (1,3 a 2,4 s a cada 32 s) nao aconteceram durante estas medicoes.

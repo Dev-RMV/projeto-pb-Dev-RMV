@@ -1,0 +1,68 @@
+{
+  "duracao_s": 97.2,
+  "percorrido_m": 9.98,
+  "velocidade_max_m_s": 0.255,
+  "mensagens": {
+    "scan": 972,
+    "odom": 2859,
+    "cmd_vel": 1632,
+    "amcl_pose": 201,
+    "arvore_estado": 972,
+    "patrulha_status": 14
+  },
+  "postos_alcancados": 5,
+  "postos_falhos": 0,
+  "disparos": 3,
+  "fim_da_patrulha": "fim postos=5/5 disparos=3/3 percorrido_m=8.88 duracao_s=95.8",
+  "referencia": "/pose_real",
+  "erro_odometria": {
+    "amostras": 2859,
+    "medio_m": 0.919,
+    "max_m": 1.43,
+    "final_m": 1.414,
+    "yaw_medio_graus": 13.1,
+    "yaw_max_graus": 30.8,
+    "yaw_final_graus": 4.0
+  },
+  "odometria_x_real": {
+    "percorrido_odom_m": 8.88,
+    "percorrido_real_m": 9.98,
+    "giro_odom_graus": 1416.0,
+    "giro_real_graus": 1191.0
+  },
+  "erro_amcl": {
+    "amostras": 201,
+    "medio_m": 0.072,
+    "max_m": 0.134,
+    "final_m": 0.07,
+    "yaw_medio_graus": 2.9,
+    "yaw_max_graus": 7.0,
+    "yaw_final_graus": 0.9
+  },
+  "pausas": [
+    {
+      "distancia_m": 0.477,
+      "reacao_s": 0.21,
+      "parado_s": 2.21,
+      "pausado_arvore_s": 2.31,
+      "x": 1.0,
+      "y": 1.312,
+      "estado_arvore": "NAVEGANDO",
+      "ok": true,
+      "t_s": 61.71
+    }
+  ],
+  "criterios": {
+    "distancia_parada_m": 0.5,
+    "espera_s": 2.0,
+    "reacao_max_s": 1.5,
+    "setor_graus": 60.0,
+    "pausas_min": 1
+  },
+  "validado": {
+    "pausa_por_obstaculo": true,
+    "estado_da_arvore": true,
+    "postos": true
+  },
+  "aprovado": true
+}

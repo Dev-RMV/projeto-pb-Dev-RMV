@@ -16,8 +16,10 @@ Bringup: `./scripts/reproduzir.sh` num clone limpo (`gui:=false rviz:=false`, c�
 | `gazebo_torre_visao.jpg` | `/torre/visao`: a mira do `servidor_engajar` na simulação |
 | `engajamentos_tp3.csv` | Result do action client na simulação (uma linha por goal) |
 | `segmentacao_video.jpg` | `/vision/segmented` no vídeo do robô (`alvos_dv20.mp4`, 1280×720): 4 instâncias com confiança 0,90-0,94, 25 ms por quadro |
-| `labels_seg_mosaico.jpg` | Conferência dos polígonos de segmentação gerados sem re-render (`C:\_fotos\gerador\gerar_labels_seg.py`): máscara vermelha a 50% e contorno amarelo em imagens de validação |
-| `treino_seg_results.png` | Curvas do treino do YOLOv8n-seg (`treino/runs/alvo_yolov8n_seg_416/results.png`) |
+| `labels_seg_mosaico.jpg` | Conferência dos polígonos de segmentação gerados sem re-render (`scripts/alvos/gerador/gerar_labels_seg.py`): máscara vermelha a 50% e contorno amarelo em imagens de validação |
+| `treino_seg_results.png` | Curvas do treino do YOLOv8n-seg (o `results.png` de `treino_alvo_yolov8n_seg_416/`) |
+| `treino_alvo_yolov8n_seg_416/` | Treino da segmentação por instância (YOLOv8n-seg 416, 100 épocas, 27/10/2026) sobre `datasets/alvos_seg/`: `results.csv` e `results.png`, matrizes de confusão, curvas de precisão e recall de caixa e de máscara, mosaicos de validação com as máscaras, `args.yaml` e `treino_seg.log`. Os pesos são o `alvo_yolov8n_seg_416.pt` do pacote |
+| `treino_alvo_yolov8n_416/` | Treino do detector leve (YOLOv8n 416, 100 épocas, 23/10/2026) sobre `datasets/alvos/`: as mesmas saídas do Ultralytics e a pasta `analise/`. Os pesos são o `alvo_yolov8n_416.pt` do pacote |
 | `arquitetura_veicular.svg` | Figura própria da arquitetura E/E veicular (Ethernet / CAN FD / LIN) e do Robô Sniper, usada na análise da tarefa 4 |
 
 As capturas do Gazebo e do RViz em uso, com o terminal do comando único, aparecem também no vídeo.

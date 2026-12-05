@@ -1,0 +1,82 @@
+Mensagem do Nav2 "Failed to get result for follow_path in node halt!": onde aparece, de onde vem,
+teste dirigido e correcao (04/12/2026)
+(WSL2 Ubuntu 22.04, ROS 2 Humble, nav2_bt_navigator 1.1.20, Gazebo Classic 11)
+
+== 1) Onde aparece: a pausa por obstaculo, numa patrulha (navegacao.launch.py) ==
+   A behavior tree do projeto (arvore_navegacao) cancela o goal; o bt_navigator escreve a mensagem
+   e, cerca de 20 ms depois, o controller_server confirma o cancelamento e para o robo. Patrulha de
+   04/12 com default_server_timeout: 20 (terminou com 5/5 postos e 3/3 disparos):
+   [arvore_navegacao] [WARN] [1796399155.784132778] [arvore_navegacao]: CaminhoLivre: FAILURE  (obstaculo a 0.47 m, limite 0.50 m)
+   [arvore_navegacao] [WARN] [1796399155.785002241] [arvore_navegacao]: NavegarParaPose: interrompido - goal cancelado no Nav2
+   [arvore_navegacao] [INFO] [1796399155.786376810] [arvore_navegacao]: --- raiz: RUNNING ---  (PAUSADO)
+   [bt_navigator] [ERROR] [1796399155.808431934] [bt_navigator_navigate_to_pose_rclcpp_node]: Failed to get result for follow_path in node halt!
+   [bt_navigator] [INFO] [1796399155.808572555] [bt_navigator]: [navigate_to_pose] [ActionServer] Client requested to cancel the goal. Cancelling.
+   [bt_navigator] [INFO] [1796399155.808945454] [bt_navigator]: Goal canceled
+   [controller_server] [INFO] [1796399155.828885849] [controller_server]: Goal was canceled. Stopping the robot.
+
+== 2) De onde vem: /opt/ros/humble/include/nav2_behavior_tree/bt_action_node.hpp, halt() ==
+     void halt() override
+     {
+       if (should_cancel_goal()) {
+         auto future_result = action_client_->async_get_result(goal_handle_);
+         auto future_cancel = action_client_->async_cancel_goal(goal_handle_);
+         if (callback_group_executor_.spin_until_future_complete(future_cancel, server_timeout_) !=
+           rclcpp::FutureReturnCode::SUCCESS)
+         {
+           RCLCPP_ERROR(
+             node_->get_logger(),
+             "Failed to cancel action server for %s", action_name_.c_str());
+         }
+   
+         if (callback_group_executor_.spin_until_future_complete(future_result, server_timeout_) !=
+           rclcpp::FutureReturnCode::SUCCESS)
+         {
+           RCLCPP_ERROR(
+             node_->get_logger(),
+             "Failed to get result for %s in node halt!", action_name_.c_str());
+         }
+   
+         on_cancelled();
+       }
+   
+       setStatus(BT::NodeStatus::IDLE);
+     }
+   server_timeout_ vem do parametro default_server_timeout do bt_navigator (config/nav2.yaml).
+   O controller_server roda a controller_frequency: 20.0, e so ve o cancelamento no ciclo seguinte
+   (ate 50 ms). Com 20 ms de espera, o resultado chega depois de o bt_navigator desistir.
+
+== 3) Teste dirigido (no de teste, fora do repositorio): 30 goals navigate_to_pose mandados direto
+      ao bt_navigator, cada um cancelado 1,5 a 2,5 s depois de aceito, com o robo andando ==
+   ros2 launch projeto_bloco navegacao.launch.py gui:=false rviz:=false patrulhar:=false \
+        arvore:=false surpresa:=false nav_params:=<copia do nav2.yaml com o valor de cada linha>
+
+   a) codigo do commit d679031 (entrega do TP5, antes da torre no Gazebo), default_server_timeout: 20
+     30 goals, 28 cancelados com o robo andando, 2 terminaram antes, 0 recusados, 0 com outro status
+     pedido de cancelamento -> resultado do navigate_to_pose: mediana 30 ms, minimo 10 ms, maximo 40 ms
+     no log do launch: "Failed to get result for follow_path in node halt!" 19 vez(es); "Goal canceled" do bt_navigator 28; outras linhas [ERROR] 0
+   b) codigo atual, default_server_timeout: 20
+     30 goals, 26 cancelados com o robo andando, 4 terminaram antes, 0 recusados, 0 com outro status
+     pedido de cancelamento -> resultado do navigate_to_pose: mediana 30 ms, minimo 4 ms, maximo 39 ms
+     no log do launch: "Failed to get result for follow_path in node halt!" 15 vez(es); "Goal canceled" do bt_navigator 26; outras linhas [ERROR] 0
+   c) codigo atual, default_server_timeout: 100
+     30 goals, 29 cancelados com o robo andando, 1 terminaram antes, 0 recusados, 0 com outro status
+     pedido de cancelamento -> resultado do navigate_to_pose: mediana 39 ms, minimo 10 ms, maximo 61 ms
+     no log do launch: "Failed to get result for follow_path in node halt!" 0 vez(es); "Goal canceled" do bt_navigator 29; outras linhas [ERROR] 0
+   d) codigo atual, default_server_timeout: 100, com o Gazebo e o RViz abertos (gui:=true rviz:=true)
+     30 goals, 27 cancelados com o robo andando, 3 terminaram antes, 0 recusados, 0 com outro status
+     pedido de cancelamento -> resultado do navigate_to_pose: mediana 31 ms, minimo 10 ms, maximo 57 ms
+     no log do launch: "Failed to get result for follow_path in node halt!" 0 vez(es); "Goal canceled" do bt_navigator 27; outras linhas [ERROR] 2
+     (as outras linhas [ERROR] sao do RViz: uma ao criar o mapa e uma ao encerrar; ver torre_janelas.txt)
+
+== 4) Roteiro de reproducao com o valor novo (config/nav2.yaml: default_server_timeout: 100) ==
+   SEM_EXTRAS=1 ./scripts/reproduzir.sh gui:=false rviz:=false, numa copia sem build/install/log
+   [INFO] [patrulha]: patrulha concluida: 5/5 postos alcancados, 3/3 disparos, 9.8 m em 90 s
+   RESULTADO: APROVADO
+   [reproduzir] concluído (código 0)
+   no reproduzir.log: cancelamentos de goal pela behavior tree 1; "Failed to get result" 0; linhas [ERROR] 0
+   [arvore_navegacao] [WARN] [1796400414.756016474] [arvore_navegacao]: NavegarParaPose: interrompido - goal cancelado no Nav2
+   [arvore_navegacao] [INFO] [1796400414.756336176] [arvore_navegacao]: --- raiz: RUNNING ---  (PAUSADO)
+   [controller_server] [INFO] [1796400414.762509569] [controller_server]: Goal was canceled. Stopping the robot.
+   [controller_server] [INFO] [1796400414.762571242] [controller_server]: [follow_path] [ActionServer] Client requested to cancel the goal. Cancelling.
+   [bt_navigator] [INFO] [1796400414.762725193] [bt_navigator]: [navigate_to_pose] [ActionServer] Client requested to cancel the goal. Cancelling.
+   [bt_navigator] [INFO] [1796400414.762828858] [bt_navigator]: Goal canceled

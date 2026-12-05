@@ -1,0 +1,62 @@
+Sistema integrado com as janelas do Gazebo e do RViz abertas (gui:=true rviz:=true), 04/12/2026
+(WSL2 com WSLg, Ubuntu 22.04, ROS 2 Humble, Gazebo Classic 11, GPU RTX 4070 Ti SUPER)
+
+   ros2 launch projeto_bloco navegacao.launch.py gui:=true rviz:=true encerrar:=true
+
+   Conferido por dados, sem olhar a tela: os processos das janelas, a patrulha, o ponto em que o
+   cano cruza a folha, o comando x a junta, o TF da torre que o RViz recebe e o fator de tempo
+   real. Os nos de teste (registrar_torre, medir_impacto, conferir_tf_torre) nao fazem parte do
+   repositorio. O que so a tela mostra (a torre girando no Gazebo, o modelo e o mapa no RViz)
+   nao esta coberto aqui.
+
+== 1) Processos das janelas durante a patrulha (ps) ==
+   --- 15 s depois dos controladores
+   20 s no ar, 36.6 % de CPU, 545 MB: gzserver
+   20 s no ar, 24.6 % de CPU, 393 MB: gzclient
+   17 s no ar, 30.8 % de CPU, 316 MB: /opt/ros/humble/lib/rviz2/rviz2
+   --- 60 s depois dos controladores
+   66 s no ar, 34.2 % de CPU, 545 MB: gzserver
+   66 s no ar, 24.5 % de CPU, 396 MB: gzclient
+   63 s no ar, 34.8 % de CPU, 321 MB: /opt/ros/humble/lib/rviz2/rviz2
+   GPU: 25 %, 1739 MiB
+
+== 2) Patrulha e engajamentos ==
+   [INFO] [servidor_engajar]: goal sucesso: DISPARO em alvo #17 com erro 0.8 px apos 0.9 s | ciclos 10 (com alvo 10), erro medio 17.6 px
+   [INFO] [servidor_engajar]: torre no Gazebo: pan +1.22 graus (comando +1.22), tilt -12.60 (-12.60); maior desvio entre junta e comando no goal: 0.00 graus
+   [INFO] [servidor_engajar]: mira: alvo a 1.01 m da camera pelo lidar (10 de 10 ciclos); paralaxe entre a camera e a torre compensada
+   [INFO] [servidor_engajar]: goal sucesso: DISPARO em alvo #45 com erro 0.7 px apos 0.5 s | ciclos 6 (com alvo 6), erro medio 5.4 px
+   [INFO] [servidor_engajar]: torre no Gazebo: pan -1.27 graus (comando -1.27), tilt -11.96 (-11.96); maior desvio entre junta e comando no goal: 0.00 graus
+   [INFO] [servidor_engajar]: mira: alvo a 1.10 m da camera pelo lidar (6 de 6 ciclos); paralaxe entre a camera e a torre compensada
+   [INFO] [servidor_engajar]: goal sucesso: DISPARO em alvo #69 com erro 0.9 px apos 0.6 s | ciclos 7 (com alvo 7), erro medio 7.1 px
+   [INFO] [servidor_engajar]: torre no Gazebo: pan -2.48 graus (comando -2.48), tilt -8.44 (-8.44); maior desvio entre junta e comando no goal: 0.00 graus
+   [INFO] [servidor_engajar]: mira: alvo a 1.31 m da camera pelo lidar (7 de 7 ciclos); paralaxe entre a camera e a torre compensada
+   [INFO] [patrulha]: patrulha concluida: 5/5 postos alcancados, 3/3 disparos, 9.7 m em 87 s
+
+== 3) Onde a linha do cano cruza a folha do alvo (medir_impacto, pelo TF) ==
+   disparo 1: alvo_2 | cano cruza a folha a   0.2 cm do centro (lado  -0.2 cm, altura  -0.0 cm): dentro dos aneis (raio 8,5 cm) | eixo de tilt a 1.17 m da folha, folha a 1.02 m a frente da camera | robo em (1.52, -1.38), cano no mundo: azimute +15.4 elevacao +12.7 graus
+   disparo 2: alvo_1 | cano cruza a folha a   0.7 cm do centro (lado  +0.6 cm, altura  +0.2 cm): dentro dos aneis (raio 8,5 cm) | eixo de tilt a 1.25 m da folha, folha a 1.10 m a frente da camera | robo em (1.11, 0.18), cano no mundo: azimute +7.0 elevacao +11.9 graus
+   disparo 3: alvo_3 | cano cruza a folha a   0.6 cm do centro (lado  +0.4 cm, altura  +0.4 cm): dentro dos aneis (raio 8,5 cm) | eixo de tilt a 1.44 m da folha, folha a 1.31 m a frente da camera | robo em (1.64, 1.49), cano no mundo: azimute +5.4 elevacao +8.4 graus
+
+== 4) Comando x junta lida do Gazebo (registrar_torre) ==
+   amostras: comando 1805, medida 4458, /joint_states 1782, disparos 3
+   comandos distintos: 24; pan de -2.50 a +1.24 graus, tilt de -12.66 a +0.00 graus
+   atraso comando -> junta (dentro de 0,05 grau): mediana 26 ms, maximo 28 ms, em 24 de 24 comandos
+   erro junta - comando antes do comando seguinte: medio 0.0000 graus, maximo 0.0000 graus (24 comandos)
+
+== 5) O que o RViz recebe da torre e o tempo real (conferir_tf_torre) ==
+   /joint_states: Publisher count: 1 (joint_state_publisher)
+   torre_pan_link: 893 amostras em 89.1 s de simulacao (10.0 Hz), angulo de -2.51 a +1.24 graus | carimbos para tras: 0 | alternancias entre dois valores (vai e volta de mais de 0.3 grau em menos de 0.5 s): 0
+   torre_tilt_link: 893 amostras em 89.1 s de simulacao (10.0 Hz), angulo de -12.66 a +0.00 graus | carimbos para tras: 0 | alternancias entre dois valores (vai e volta de mais de 0.3 grau em menos de 0.5 s): 0
+   /clock: 89.1 s de simulacao em 89.3 s de relogio: fator de tempo real medio 1.00, minimo 1.00 em janelas de 200 mensagens
+
+== 6) Linhas de erro do log do launch (594 linhas) ==
+   [ERROR]: 2 | process has died: 1 | Traceback: 0 | "Failed to get result" do Nav2: 0
+   linha 294:[rviz2-20] [ERROR] [1796400222.406712395] [rviz2]: Vertex Program:rviz/glsl120/indexed_8bit_image.vert Fragment Program:rviz/glsl120/indexed_8bit_image.frag GLSL link resu
+   linha 295:[rviz2-20] active samplers with a different type refer to the same texture image unit
+   linha 469:[INFO] [launch.user]: [navegacao] patrulha terminou: encerrando o launch
+   linha 472:[INFO] [rviz2-20]: sending signal 'SIGINT' to process[rviz2-20]
+   linha 594:[ERROR] [rviz2-20]: process has died [pid 2337, exit code -11, cmd '/opt/ros/humble/lib/rviz2/rviz2 -d /home/rmv/pb_ws/install/projeto_bloco/share/projeto_bloco/rviz/naveg
+   As duas linhas [ERROR] sao do RViz. A primeira sai quando ele cria o mapa (linha anterior do
+   log: Trying to create a map of size 119 x 119), no programa de video que pinta o mapa; se o
+   mapa aparece certo, so a tela diz. A segunda e o rviz2 terminando com falha de segmentacao
+   depois de receber o SIGINT do encerramento, com a patrulha ja concluida (ultima linha do log).

@@ -1,0 +1,20 @@
+$ colcon build
+Starting >>> projeto_bloco_description
+Starting >>> projeto_bloco_interfaces
+Starting >>> tp4_extras
+Starting >>> tp5_extras
+Finished <<< tp4_extras [0.77s]
+Finished <<< tp5_extras [0.77s]
+Finished <<< projeto_bloco_description [8.69s]
+Finished <<< projeto_bloco_interfaces [21.3s]
+Starting >>> projeto_bloco
+Finished <<< projeto_bloco [2.64s]
+
+Summary: 5 packages finished [24.3s]
+
+$ colcon list
+projeto_bloco	src/projeto_bloco	(ros.ament_python)
+projeto_bloco_description	src/projeto_bloco_description	(ros.ament_cmake)
+projeto_bloco_interfaces	src/projeto_bloco_interfaces	(ros.ament_cmake)
+tp4_extras	src/tp4_extras	(ros.ament_python)
+tp5_extras	src/tp5_extras	(ros.ament_python)

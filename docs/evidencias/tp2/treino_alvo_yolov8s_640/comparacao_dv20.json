@@ -1,0 +1,29 @@
+{
+ "camera_DV20": {
+  "borda_p10": 1.75,
+  "borda_p20": 2.25,
+  "ruido": 0.15,
+  "cor": {
+   "B": 165.5,
+   "G": 163.3,
+   "R": 160.2,
+   "R/G": 0.981,
+   "B/G": 1.014
+  }
+ },
+ "render_limpo": {
+  "borda_p10": 1.0,
+  "borda_p20": 1.25,
+  "ruido": 0.16
+ },
+ "render_degradado_treino": {
+  "borda_p10": 2.0,
+  "borda_p20": 2.25,
+  "ruido": 0.13
+ },
+ "render_degradado_sempre": {
+  "borda_p10": 2.0,
+  "borda_p20": 2.25,
+  "ruido": 0.1
+ }
+}
